@@ -1,0 +1,114 @@
+import { z } from "zod";
+import { baseProcedure, createTRPCRouter } from '../init';
+import { TRPCError } from "@trpc/server";
+import { Vibrant } from "node-vibrant/node";
+
+export const tmdbRouter = createTRPCRouter({
+    searchMovieByName: baseProcedure
+            .input(z.object({
+                query: z.string().min(1, "Movie name is required")
+            }))
+            .query(async ({ input }) => {
+                console.log("Searching movie:", input.query);
+
+                const url = `https://api.themoviedb.org/3/search/movie?query=${encodeURIComponent(input.query)}`;
+
+                try {
+                    const res = await fetch(url, {
+                        method: "GET",
+                        headers: {
+                            accept: "application/json",
+                            Authorization: `Bearer ${process.env.TMDB_ACCESS_TOKEN}`,
+                        },
+                    });
+
+                    if (!res.ok) {
+                        throw new Error(`TMDb error: ${res.status} ${res.statusText}`);
+                    }
+
+                    return await res.json();
+                } catch (error: any) {
+                    throw new TRPCError({
+                        code: "INTERNAL_SERVER_ERROR",
+                        message: error.message || "Unexpected TMDb API error",
+                    });
+                }
+            }),
+    searchMovieById: baseProcedure
+            .input(z.object({
+                query: z.number().int()
+            }))
+            .query(async ({ input }) => {
+                const url = `https://api.themoviedb.org/3/movie/${encodeURIComponent(input.query)}`;
+
+                try {
+                    const res = await fetch(url, {
+                        method: "GET",
+                        headers: {
+                            accept: "application/json",
+                            Authorization: `Bearer ${process.env.TMDB_ACCESS_TOKEN}`,
+                        },
+                    });
+
+                    if (!res.ok) {
+                        throw new Error(`TMDb error: ${res.status} ${res.statusText}`);
+                    }
+
+                    const movie = await res.json();
+
+                    // Only try color extraction if backdrop_path exists
+                    if (movie.backdrop_path) {
+                        const imageUrl = `https://image.tmdb.org/t/p/original${movie.backdrop_path}`;
+                        const imgRes = await fetch(imageUrl);
+                        const arrayBuffer = await imgRes.arrayBuffer();
+                        const buffer = Buffer.from(arrayBuffer);
+
+                        const palette = await Vibrant.from(buffer).getPalette();
+                        movie.colors = {
+                            vibrant: palette.Vibrant?.hex || null,
+                            darkVibrant: palette.DarkVibrant?.hex || null,
+                            lightVibrant: palette.LightVibrant?.hex || null,
+                            muted: palette.Muted?.hex || null,
+                            darkMuted: palette.DarkMuted?.hex || null,
+                            lightMuted: palette.LightMuted?.hex || null,
+                        };
+                    } else {
+                        movie.colors = null;
+                    }
+
+                    return movie;
+                } catch (error: any) {
+                    throw new TRPCError({
+                        code: "INTERNAL_SERVER_ERROR",
+                        message: error.message || "Unexpected TMDb API error",
+                    });
+                }
+            }),
+    searchCrew: baseProcedure
+            .input(z.object({
+                query: z.number().int()
+            }))
+            .query(async ({ input }) => {
+                const url = `https://api.themoviedb.org/3/movie/${encodeURIComponent(input.query)}/credits`;
+
+                try {
+                    const res = await fetch(url, {
+                        method: "GET",
+                        headers: {
+                            accept: "application/json",
+                            Authorization: `Bearer ${process.env.TMDB_ACCESS_TOKEN}`,
+                        },
+                    });
+
+                    if (!res.ok) {
+                        throw new Error(`TMDb error: ${res.status} ${res.statusText}`);
+                    }
+                    return await res.json();
+                } catch (error: any) {
+                    throw new TRPCError({
+                        code: "INTERNAL_SERVER_ERROR",
+                        message: error.message || "Unexpected TMDb API error",
+                    });
+                }
+            }),
+    });

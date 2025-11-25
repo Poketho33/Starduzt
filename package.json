@@ -3,12 +3,11 @@
   "private": true,
   "scripts": {
     "build:web": "pnpm --filter=@repo/prisma run prisma:migrate:deploy && pnpm --filter=web run build",
-    "build:api": "pnpm --filter=@repo/prisma run prisma:migrate:deploy && pnpm --filter=api run build",
     "build:prisma": "pnpm --filter=@repo/prisma run build",
     "build:trpc": "pnpm --filter=@repo/trpc run build",
-    "build": "pnpm run build:trpc && pnpm run build:prisma && pnpm run build:api && pnpm run build:web",
+    "build": "pnpm run build:trpc && pnpm run build:prisma && pnpm run build:web",
     "prisma:generate": "pnpm --filter=@repo/prisma run prisma:generate",
-    "dev": "turbo run dev --parallel",
+    "dev": "turbo run dev",
     "lint": "turbo run lint",
     "format": "prettier --write \"**/*.{ts,tsx,md}\"",
     "check-types": "turbo run check-types"

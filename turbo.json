@@ -22,6 +22,6 @@
       "persistent": true
     }
   },
-  "globalEnv": ["AUTH_SECRET", "DATABASE_URL", "API_JWT_SECRET", "WEB_URL"]
+  "globalEnv": ["AUTH_SECRET", "DATABASE_URL"]
 }
 
