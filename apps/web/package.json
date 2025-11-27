@@ -23,6 +23,7 @@
     "bcryptjs": "^3.0.2",
     "lucide-react": "^0.503.0",
     "node-vibrant": "^4.0.3",
+    "color": "^5.0.0",
     "clsx": "^2.1.1",
     "next": "15.1.7",
     "next-auth": "^4.24.11",

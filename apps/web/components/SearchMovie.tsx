@@ -63,7 +63,7 @@ export default function SearchMovie() {
 
                         return (
                             <React.Fragment key={movie.id}>
-                                <Link href={`/${slug}`}>
+                                <Link href={`/movies/${slug}`}>
                                     <div className="flex flex-row p-2 rounded-lg shadow items-center gap-4 hover:bg-gray-700 cursor-pointer transition-colors">
                                         <div className="rounded w-[75px] h-[112px] relative overflow-hidden min-w-[75px] bg-gray-900">
                                             {movie.poster_path ? (
