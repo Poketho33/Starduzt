@@ -13,7 +13,9 @@ interface TRPCReactProviderProps {
 export default function Providers({ children, session }: TRPCReactProviderProps) {
   return (
     <SessionProvider session={session}>
-      <TRPCProvider>{children}</TRPCProvider>
+      <TRPCProvider>
+        {children}
+      </TRPCProvider>
     </SessionProvider>
   );
 }

@@ -36,12 +36,12 @@ export default function SearchMovie() {
         : [];
 
     return (
-        <div className="flex items-center justify-center flex-col gap-4 p-4 w-screen">
+        <div className="flex items-center justify-center flex-col gap-4">
             <input
                 value={movieName}
                 onChange={(e) => setMovieName(e.target.value)}
                 placeholder="Movie Name"
-                className="p-2 rounded w-full max-w-md mt-8"
+                className="p-2 rounded w-full max-w-md"
             />
 
             {searchQuery.isLoading && <p className="text-white">Loading...</p>}
