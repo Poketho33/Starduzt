@@ -13,23 +13,21 @@ export default function Header() {
   return (
     <>
       {search ? (
-        <div className="fixed inset-0 z-50 bg-black flex flex-col overflow-y-auto">
+        <div className="fixed inset-0 z-50 bg-black flex flex-row justify-end items-start overflow-y-auto">
+          <SearchMovie onClose={() => setSearch(false)} />
+          
           <button
             onClick={() => setSearch(false)}
-            className="text-white p-4 text-xl self-end"
+            className="text-white text-xl absolute top-4 right-8"
           >
             ✕
           </button>
-          
-          <div className="flex justify-center">
-            <SearchMovie />
-          </div>
         </div>
       
       ) : (
 
-      <header className="w-full shadow-md py-4 px-8">
-        <nav className="flex justify-between items-center">
+          <header className="w-full py-4 px-8 fixed z-40" >
+            <nav className="flex justify-between items-center">
           <Link href="/" className="text-xl font-bold text-gray-800 hover:text-blue-600 transition-colors">
             Superblog
           </Link>

@@ -5,6 +5,7 @@ import { useState, useEffect } from "react";
 import React from "react";
 import Link from "next/link";
 import Image from 'next/image';
+import clsx from 'clsx';
 
 type Movie = {
     id: number;
@@ -15,9 +16,10 @@ type Movie = {
     popularity: number;
 };
 
-export default function SearchMovie() {
+export default function SearchMovie({ onClose }: { onClose: () => void }) {
     const [movieName, setMovieName] = useState("");
     const [debouncedName, setDebouncedName] = useState("");
+    const [searching, setSearching] = useState(false);
 
     useEffect(() => {
         const handler = setTimeout(() => {
@@ -36,13 +38,16 @@ export default function SearchMovie() {
         : [];
 
     return (
-        <div className="flex items-center justify-center flex-col gap-4">
+        <div className="flex items-center justify-center flex-col w-full gap-4 py-4">
             <input
+                id="movie-search"
                 value={movieName}
                 onChange={(e) => setMovieName(e.target.value)}
                 placeholder="Movie Name"
-                className="p-2 rounded w-[300px] bg-black"
+                className="p-2 rounded w-[300px] bg-black border-none outline-none"
             />
+
+            <div className="w-[300px] h-[2px] -mt-2 bg-white"></div>
 
             {searchQuery.isLoading && <p className="text-white">Loading...</p>}
             {searchQuery.error && (
@@ -63,7 +68,7 @@ export default function SearchMovie() {
 
                         return (
                             <React.Fragment key={movie.id}>
-                                <Link href={`/movies/${slug}`}>
+                                <Link href={`/movies/${slug}`} onClick={onClose}>
                                     <div className="flex flex-row p-2 rounded-lg shadow items-center gap-4 hover:bg-gray-700 cursor-pointer transition-colors">
                                         <div className="rounded w-[75px] h-[112px] relative overflow-hidden min-w-[75px] bg-gray-900">
                                             {movie.poster_path ? (
