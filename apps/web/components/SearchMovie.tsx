@@ -41,7 +41,7 @@ export default function SearchMovie() {
                 value={movieName}
                 onChange={(e) => setMovieName(e.target.value)}
                 placeholder="Movie Name"
-                className="p-2 rounded w-full max-w-md"
+                className="p-2 rounded w-[300px] bg-black"
             />
 
             {searchQuery.isLoading && <p className="text-white">Loading...</p>}
@@ -50,7 +50,7 @@ export default function SearchMovie() {
             )}
 
             {sortedResults.length > 0 && (
-                <div className="flex flex-col gap-2 w-full max-w-4xl mt-6">
+                <div className="flex flex-col gap-2 w-full max-w-4xl mt-2">
                     <p className="text-white font-semibold text-xl mb-1">Movies</p>
                     {sortedResults.map((movie: Movie, index) => {
                         // Create slug "title-year-id" : "ratatouille-2007-2062"
