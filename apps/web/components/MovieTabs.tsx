@@ -76,8 +76,8 @@ export default function MovieTabs({ accentColor = "#fff", movie }: MovieTabsProp
     const castNum = searchQuery.data?.cast.length || 0;
 
     return (
-        <div className="relative w-full p-8 min-h-[550px]">
-            <div className="flex justify-center">
+        <div className="relative w-full min-h-[550px]">
+            <div className="flex justify-center p-8">
                 <button
                     ref={tabRefs.about}
                     onClick={() => setActiveTab("about")}
@@ -121,7 +121,7 @@ export default function MovieTabs({ accentColor = "#fff", movie }: MovieTabsProp
             </div>
 
             <span
-                className="absolute h-[2px] bg-white transition-all duration-300"
+                className="absolute h-[2px] bg-white transition-all duration-300 -mt-8"
                 style={{
                     width: underlineStyle.width,
                     left: underlineStyle.left,
@@ -131,36 +131,41 @@ export default function MovieTabs({ accentColor = "#fff", movie }: MovieTabsProp
 
             <div className="mt-4 text-white">
                 {activeTab === "about" &&
-                    <div className="pt-[100px] flex items-end justify-center">
-                        {movie.poster_path ? (
-                            <Image
-                                src={`https://image.tmdb.org/t/p/w300${movie.poster_path}`}
-                                alt={`${movie.title} poster`}
-                                width={300}
-                                height={130}
-                                style={{ position: "absolute", bottom: "0", left: "0"}}
-                            />
-                        ) : (
-                            <div className="w-full h-full flex items-center justify-center text-gray-400 text-xs select-none">
-                                No Image
-                            </div>
-                        )}
-                        {
-                            movie.overview ? (
-                                <p className='max-w-[600px] pl-5'>{movie.overview}</p>
+                    <div className="">
+                        <div className="relative w-full p-8 min-h-[450px] flex justify-center">
+                            {movie.poster_path ? (
+                                <Image
+                                    src={`https://image.tmdb.org/t/p/w300${movie.poster_path}`}
+                                    alt={`${movie.title} poster`}
+                                    width={300}
+                                    height={130}
+                                    style={{ position: "absolute", bottom: "0", left: "0" }}
+                                />
                             ) : (
-                                <p className='max-w-[600px]'>No description for this movie</p>
-                            )
-                        }
-                        {logo && (
-                            <Image
-                                src={`https://image.tmdb.org/t/p/original${logo.file_path}`}
-                                alt={`${movie.title} logo`}
-                                width={350}
-                                height={100}
-                                style={{ position: "absolute", bottom: "30px", right: "30px" }}
-                            />
-                        )}
+                                <div className="w-[300px] h-full flex items-center justify-center text-gray-400 text-xs select-none absolute top-0 left-0">
+                                    No Image
+                                </div>
+                            )}
+                            {
+                                movie.overview ? (
+                                    <p className='max-w-[600px] pl-5 pt-5'>{movie.overview}</p>
+                                ) : (
+                                    <p className='max-w-[600px]'>No description for this movie</p>
+                                )
+                            }
+                            {logo && (
+                                <Image
+                                    src={`https://image.tmdb.org/t/p/original${logo.file_path}`}
+                                    alt={`${movie.title} logo`}
+                                    width={350}
+                                    height={100}
+                                    style={{ position: "absolute", bottom: "30px", right: "30px" }}
+                                />
+                            )}
+                        </div>
+                        <div className="h-[200px]" style={{ backgroundColor: accentColor }}>
+                            
+                        </div>
                     </div>
                 }
 

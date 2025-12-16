@@ -24,7 +24,7 @@ export default function SearchMovie({ onClose }: { onClose: () => void }) {
     useEffect(() => {
         const handler = setTimeout(() => {
             setDebouncedName(movieName.trim());
-        }, 800);
+        }, 500);
         return () => clearTimeout(handler);
     }, [movieName]);
 
