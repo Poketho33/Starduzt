@@ -40,6 +40,8 @@ export const tmdbRouter = createTRPCRouter({
             }))
             .query(async ({ input }) => {
                 const url = `https://api.themoviedb.org/3/movie/${encodeURIComponent(input.query)}`;
+                const imagesUrl = `https://api.themoviedb.org/3/movie/${encodeURIComponent(input.query)}/images`
+              
 
                 try {
                     const res = await fetch(url, {
@@ -50,11 +52,22 @@ export const tmdbRouter = createTRPCRouter({
                         },
                     });
 
-                    if (!res.ok) {
+                    const resImg = await fetch(imagesUrl, {
+                        method: "GET",
+                        headers: {
+                            accept: "application/json",
+                            Authorization: `Bearer ${process.env.TMDB_ACCESS_TOKEN}`,
+                        },
+                    });
+
+                    if (!res.ok || !resImg.ok) {
                         throw new Error(`TMDb error: ${res.status} ${res.statusText}`);
                     }
 
                     const movie = await res.json();
+                    const images = await resImg.json();
+
+                    movie.logos = images.logos ?? [];
 
                     // Only try color extraction if backdrop_path exists
                     if (movie.backdrop_path) {
@@ -85,30 +98,68 @@ export const tmdbRouter = createTRPCRouter({
                 }
             }),
     searchCrew: baseProcedure
-            .input(z.object({
-                query: z.number().int()
-            }))
-            .query(async ({ input }) => {
-                const url = `https://api.themoviedb.org/3/movie/${encodeURIComponent(input.query)}/credits`;
+        .input(z.object({
+            query: z.number().int()
+        }))
+        .query(async ({ input }) => {
+            const url = `https://api.themoviedb.org/3/movie/${encodeURIComponent(input.query)}/credits`;
 
-                try {
-                    const res = await fetch(url, {
-                        method: "GET",
-                        headers: {
-                            accept: "application/json",
-                            Authorization: `Bearer ${process.env.TMDB_ACCESS_TOKEN}`,
-                        },
-                    });
+            try {
+                const res = await fetch(url, {
+                    method: "GET",
+                    headers: {
+                        accept: "application/json",
+                        Authorization: `Bearer ${process.env.TMDB_ACCESS_TOKEN}`,
+                    },
+                });
 
-                    if (!res.ok) {
-                        throw new Error(`TMDb error: ${res.status} ${res.statusText}`);
-                    }
-                    return await res.json();
-                } catch (error: any) {
-                    throw new TRPCError({
-                        code: "INTERNAL_SERVER_ERROR",
-                        message: error.message || "Unexpected TMDb API error",
-                    });
+                if (!res.ok) {
+                    throw new Error(`TMDb error: ${res.status} ${res.statusText}`);
                 }
-            }),
-    });
+                return await res.json();
+            } catch (error: any) {
+                throw new TRPCError({
+                    code: "INTERNAL_SERVER_ERROR",
+                    message: error.message || "Unexpected TMDb API error",
+                });
+            }
+        }),
+    
+    getMovieTrailer: baseProcedure
+        .input(z.object({
+            movieId: z.number().int(),
+        }))
+        .query(async ({ input }) => {
+            const url = `https://api.themoviedb.org/3/movie/${input.movieId}/videos`;
+
+            try {
+                const res = await fetch(url, {
+                    method: "GET",
+                    headers: {
+                        accept: "application/json",
+                        Authorization: `Bearer ${process.env.TMDB_ACCESS_TOKEN}`,
+                    },
+                });
+
+                if (!res.ok) {
+                    throw new Error(`TMDb error: ${res.status} ${res.statusText}`);
+                }
+
+                const data = await res.json();
+
+                // Filter for trailers hosted on YouTube
+                const trailer = data.results.find(
+                    (vid: any) => vid.type === "Trailer" && vid.site === "YouTube"
+                );
+
+                return {
+                    trailerKey: trailer ? trailer.key : null,
+                };
+            } catch (error: any) {
+                throw new TRPCError({
+                    code: "INTERNAL_SERVER_ERROR",
+                    message: error.message || "Unexpected TMDb API error",
+                });
+            }
+        }),
+});

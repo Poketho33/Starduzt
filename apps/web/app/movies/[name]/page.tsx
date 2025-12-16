@@ -22,17 +22,28 @@ type MovieColors = {
     lightMuted: string | null;
 };
 
-type MovieById = {
+type MovieLogo = {
+    file_path: string;
+    width: number;
+    height: number;
+    aspect_ratio: number;
+    iso_639_1: string | null;
+};
+
+export type MovieById = {
     id: number;
     title: string;
     backdrop_path: string | null;
     release_date?: string;
     runtime?: number;
-    overview?: string;
     tagline?: string;
     popularity: number;
     genres: Genre[];
     colors: MovieColors | null;
+
+    overview?: string;
+    poster_path: string | null;
+    logos?: MovieLogo[];
 };
 
 function formatRuntime(minutes?: number) {
@@ -147,9 +158,8 @@ export default function MoviePage() {
                     ))}
                 </div>
                 <p className='font-semibold text-gray-400 mt-5'>{movie.tagline}</p>
-                <p className='max-w-[530px] text-[0.9rem] line-clamp-4'>{movie.overview}</p>
             </div>
-            <MovieTabs accentColor={mutedColor} movieId={idNumber} />
+            <MovieTabs accentColor={mutedColor} movie={movie} />
         </div>
     );
 }

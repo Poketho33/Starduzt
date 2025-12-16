@@ -3,13 +3,14 @@ import { trpc } from '../trpc/client';
 import { notFound } from 'next/navigation';
 import Image from 'next/image';
 import clsx from "clsx";
+import type { MovieById } from "../app/movies/[name]/page";
 
 // all available tabs
-type TabKey = "availability" | "credits" | "collection";
+type TabKey = "about" | "availability" | "credits" | "collection";
 
 type MovieTabsProps = {
     accentColor?: string;
-    movieId?: number;
+    movie: MovieById;
 };
 
 type Credits = {
@@ -27,8 +28,16 @@ type Credits = {
     }>;
 };
 
-export default function MovieTabs({ accentColor = "#fff", movieId = 0 }: MovieTabsProps) {
-    const [activeTab, setActiveTab] = useState<TabKey>("availability");
+export default function MovieTabs({ accentColor = "#fff", movie }: MovieTabsProps) {
+    const movieId = movie.id;
+    const logo =
+        movie.logos?.find(l => l.iso_639_1 === 'en') ??
+        movie.logos?.[0] ??
+        null;
+
+    console.log(logo);
+
+    const [activeTab, setActiveTab] = useState<TabKey>("about");
     const [hoverTab, setHoverTab] = useState<TabKey | null>(null);
     const [underlineStyle, setUnderlineStyle] = useState<React.CSSProperties>({});
 
@@ -36,6 +45,7 @@ export default function MovieTabs({ accentColor = "#fff", movieId = 0 }: MovieTa
     const [showAllCrew, setshowAllCrew] = useState(false);
 
     const tabRefs: Record<TabKey, React.RefObject<HTMLButtonElement | null>> = {
+        about: useRef<HTMLButtonElement>(null),
         availability: useRef<HTMLButtonElement>(null),
         credits: useRef<HTMLButtonElement>(null),
         collection: useRef<HTMLButtonElement>(null),
@@ -66,8 +76,18 @@ export default function MovieTabs({ accentColor = "#fff", movieId = 0 }: MovieTa
     const castNum = searchQuery.data?.cast.length || 0;
 
     return (
-        <div className="relative w-full p-8">
+        <div className="relative w-full p-8 min-h-[550px]">
             <div className="flex justify-center">
+                <button
+                    ref={tabRefs.about}
+                    onClick={() => setActiveTab("about")}
+                    onMouseEnter={() => setHoverTab("about")}
+                    onMouseLeave={() => setHoverTab(null)}
+                    className={`pb-2 px-3 font-medium ${activeTab === "about" ? "text-white" : "text-gray-400"
+                        }`}
+                >
+                    About
+                </button>
                 <button
                     ref={tabRefs.availability}
                     onClick={() => setActiveTab("availability")}
@@ -110,6 +130,40 @@ export default function MovieTabs({ accentColor = "#fff", movieId = 0 }: MovieTa
             />
 
             <div className="mt-4 text-white">
+                {activeTab === "about" &&
+                    <div className="pt-[100px] flex items-end justify-center">
+                        {movie.poster_path ? (
+                            <Image
+                                src={`https://image.tmdb.org/t/p/w300${movie.poster_path}`}
+                                alt={`${movie.title} poster`}
+                                width={300}
+                                height={130}
+                                style={{ position: "absolute", bottom: "0", left: "0"}}
+                            />
+                        ) : (
+                            <div className="w-full h-full flex items-center justify-center text-gray-400 text-xs select-none">
+                                No Image
+                            </div>
+                        )}
+                        {
+                            movie.overview ? (
+                                <p className='max-w-[600px] pl-5'>{movie.overview}</p>
+                            ) : (
+                                <p className='max-w-[600px]'>No description for this movie</p>
+                            )
+                        }
+                        {logo && (
+                            <Image
+                                src={`https://image.tmdb.org/t/p/original${logo.file_path}`}
+                                alt={`${movie.title} logo`}
+                                width={350}
+                                height={100}
+                                style={{ position: "absolute", bottom: "30px", right: "30px" }}
+                            />
+                        )}
+                    </div>
+                }
+
                 {activeTab === "availability" &&
                     <p>Availability content here...</p>
                 }
