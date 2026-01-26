@@ -1,4 +1,4 @@
-import Trending from '../components/Trending'
+import Trending from '../components/MoviePage/Trailers'
 
 
 export default async function Home() {

@@ -5,6 +5,8 @@ import Image from 'next/image';
 import clsx from "clsx";
 import type { MovieById } from "../app/movies/[name]/page";
 
+import AboutMovie from "./MoviePage/AboutMovie"
+
 // all available tabs
 type TabKey = "about" | "availability" | "credits" | "collection";
 
@@ -30,12 +32,6 @@ type Credits = {
 
 export default function MovieTabs({ accentColor = "#fff", movie }: MovieTabsProps) {
     const movieId = movie.id;
-    const logo =
-        movie.logos?.find(l => l.iso_639_1 === 'en') ??
-        movie.logos?.[0] ??
-        null;
-
-    console.log(logo);
 
     const [activeTab, setActiveTab] = useState<TabKey>("about");
     const [hoverTab, setHoverTab] = useState<TabKey | null>(null);
@@ -131,42 +127,7 @@ export default function MovieTabs({ accentColor = "#fff", movie }: MovieTabsProp
 
             <div className="mt-4 text-white">
                 {activeTab === "about" &&
-                    <div className="">
-                        <div className="relative w-full p-8 min-h-[450px] flex justify-center">
-                            {movie.poster_path ? (
-                                <Image
-                                    src={`https://image.tmdb.org/t/p/w300${movie.poster_path}`}
-                                    alt={`${movie.title} poster`}
-                                    width={300}
-                                    height={130}
-                                    style={{ position: "absolute", bottom: "0", left: "0" }}
-                                />
-                            ) : (
-                                <div className="w-[300px] h-full flex items-center justify-center text-gray-400 text-xs select-none absolute top-0 left-0">
-                                    No Image
-                                </div>
-                            )}
-                            {
-                                movie.overview ? (
-                                    <p className='max-w-[600px] pl-5 pt-5'>{movie.overview}</p>
-                                ) : (
-                                    <p className='max-w-[600px]'>No description for this movie</p>
-                                )
-                            }
-                            {logo && (
-                                <Image
-                                    src={`https://image.tmdb.org/t/p/original${logo.file_path}`}
-                                    alt={`${movie.title} logo`}
-                                    width={350}
-                                    height={100}
-                                    style={{ position: "absolute", bottom: "30px", right: "30px" }}
-                                />
-                            )}
-                        </div>
-                        <div className="h-[200px]" style={{ backgroundColor: accentColor }}>
-                            
-                        </div>
-                    </div>
+                    <AboutMovie accentColor={accentColor} movie={movie}/>
                 }
 
                 {activeTab === "availability" &&

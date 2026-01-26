@@ -79,11 +79,11 @@ export const tmdbRouter = createTRPCRouter({
                         const palette = await Vibrant.from(buffer).getPalette();
                         movie.colors = {
                             vibrant: palette.Vibrant?.hex || null,
-                            darkVibrant: palette.DarkVibrant?.hex || null,
-                            lightVibrant: palette.LightVibrant?.hex || null,
-                            muted: palette.Muted?.hex || null,
-                            darkMuted: palette.DarkMuted?.hex || null,
-                            lightMuted: palette.LightMuted?.hex || null,
+                            // darkVibrant: palette.DarkVibrant?.hex || null,
+                            // lightVibrant: palette.LightVibrant?.hex || null,
+                            // muted: palette.Muted?.hex || null,
+                            // darkMuted: palette.DarkMuted?.hex || null,
+                            // lightMuted: palette.LightMuted?.hex || null,
                         };
                     } else {
                         movie.colors = null;
