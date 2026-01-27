@@ -11,7 +11,6 @@ import AboutMovie from "./MoviePage/AboutMovie"
 type TabKey = "about" | "availability" | "credits" | "collection";
 
 type MovieTabsProps = {
-    accentColor?: string;
     movie: MovieById;
 };
 
@@ -30,8 +29,9 @@ type Credits = {
     }>;
 };
 
-export default function MovieTabs({ accentColor = "#fff", movie }: MovieTabsProps) {
+export default function MovieTabs({ movie }: MovieTabsProps) {
     const movieId = movie.id;
+    const accentColor = movie.colors.vibrant;
 
     const [activeTab, setActiveTab] = useState<TabKey>("about");
     const [hoverTab, setHoverTab] = useState<TabKey | null>(null);
@@ -127,7 +127,7 @@ export default function MovieTabs({ accentColor = "#fff", movie }: MovieTabsProp
 
             <div className="mt-4 text-white">
                 {activeTab === "about" &&
-                    <AboutMovie accentColor={accentColor} movie={movie}/>
+                    <AboutMovie movie={movie}/>
                 }
 
                 {activeTab === "availability" &&

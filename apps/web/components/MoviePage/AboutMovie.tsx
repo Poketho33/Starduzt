@@ -1,14 +1,14 @@
 import Image from 'next/image';
 import type { MovieById } from "../../app/movies/[name]/page";
 import Trailers from './Trailers';
+import Awards from './Awards';
 
 type MovieTabsProps = {
-    accentColor?: string;
     movie: MovieById;
 };
 
 
-export default function MovieTabs({ accentColor = "#fff", movie }: MovieTabsProps) {
+export default function MovieTabs({ movie }: MovieTabsProps) {
     const logo =
         movie.logos?.find(l => l.iso_639_1 === 'en') ??
         movie.logos?.[0] ??
@@ -50,11 +50,21 @@ export default function MovieTabs({ accentColor = "#fff", movie }: MovieTabsProp
                         />
                     )}
                 </div>
-                <div className="min-h-[200px]" style={{ backgroundColor: accentColor }}>
+                <div className="min-h-[200px]" style={{ backgroundColor: movie.colors.vibrant }}>
                     <Trailers movieId={movie.id} />
                 </div>
 
-                <div className="min-h-[200px] bg-background"></div>
+                <div className="min-h-[200px] bg-background">
+                    <Awards movieId={movie.id} />
+                </div>
+
+                {/* <div className="min-h-[200px]" style={{ backgroundColor: accentColor }}>
+                    <Trailers movieId={movie.id} />
+                </div> */}
+
+                <div className="min-h-[200px]" style={{ backgroundColor: movie.colors.darkMuted }}>
+
+                </div>
             </div>
         </div>
     )

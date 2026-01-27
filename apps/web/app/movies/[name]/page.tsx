@@ -15,12 +15,12 @@ type Genre = {
 };
 
 type MovieColors = {
-    vibrant: string | null;
-    darkVibrant: string | null;
-    lightVibrant: string | null;
-    muted: string | null;
-    darkMuted: string | null;
-    lightMuted: string | null;
+    vibrant: string;
+    darkMuted: string;
+    // darkVibrant: string | null;
+    // lightVibrant: string | null;
+    // muted: string | null;
+    // lightMuted: string | null;
 };
 
 type MovieLogo = {
@@ -40,7 +40,7 @@ export type MovieById = {
     tagline?: string;
     popularity: number;
     genres: Genre[];
-    colors: MovieColors | null;
+    colors: MovieColors;
 
     overview?: string;
     poster_path: string | null;
@@ -107,10 +107,6 @@ export default function MoviePage() {
         .replace(/[^a-z0-9]+/g, "-")}-${year}-${movie.id}`;
     if (params.name !== correctSlug) return null;
 
-    const mutedColor = Color(movie.colors?.vibrant || '#383838ff')
-        .desaturate(0.6)
-        .string();
-
     const releaseYear = movie.release_date
         ? new Date(movie.release_date).getFullYear()
         : null;
@@ -155,7 +151,7 @@ export default function MoviePage() {
                         <p
                             key={genre.id}
                             className="inline-block text-gray-100 p-[6px] rounded-lg text-[0.9rem] font-medium bg-opacity-0"
-                            style={{ backgroundColor: mutedColor }}
+                            style={{ backgroundColor: movie.colors.vibrant }}
                         >
                             {genre.name}
                         </p>
@@ -175,7 +171,7 @@ export default function MoviePage() {
                 </div>
             </div>
 
-            <MovieTabs accentColor={mutedColor} movie={movie} />
+            <MovieTabs movie={movie} />
         </div>
     );
 }

@@ -2,6 +2,7 @@ import { z } from "zod";
 import { baseProcedure, createTRPCRouter } from '../init';
 import { TRPCError } from "@trpc/server";
 import { Vibrant } from "node-vibrant/node";
+import Color from 'color';
 
 export const tmdbRouter = createTRPCRouter({
     searchMovieByName: baseProcedure
@@ -11,7 +12,7 @@ export const tmdbRouter = createTRPCRouter({
             .query(async ({ input }) => {
                 console.log("Searching movie:", input.query);
 
-                const url = `https://api.themoviedb.org/3/search/movie?query=${encodeURIComponent(input.query)}`;
+                const url = `https://api.themoviedb.org/3/search/movie?query=${encodeURIComponent(input.query)}&include_adult=false`;
 
                 try {
                     const res = await fetch(url, {
@@ -78,15 +79,18 @@ export const tmdbRouter = createTRPCRouter({
 
                         const palette = await Vibrant.from(buffer).getPalette();
                         movie.colors = {
-                            vibrant: palette.Vibrant?.hex || null,
+                            vibrant: Color(palette.Vibrant?.hex || 'rgb(222, 184, 88)').desaturate(0.6).string(),
                             // darkVibrant: palette.DarkVibrant?.hex || null,
                             // lightVibrant: palette.LightVibrant?.hex || null,
                             // muted: palette.Muted?.hex || null,
-                            // darkMuted: palette.DarkMuted?.hex || null,
+                            darkMuted: Color(palette.DarkVibrant?.hex || 'rgb(123, 47, 11)').desaturate(0.6).string(),
                             // lightMuted: palette.LightMuted?.hex || null,
                         };
                     } else {
-                        movie.colors = null;
+                        movie.colors = {
+                            vibrant: 'rgb(221, 192, 120)',
+                            darkMuted: 'rgb(77, 54, 43)'
+                        };
                     }
 
                     return movie;
