@@ -2,6 +2,7 @@ import Image from 'next/image';
 import type { MovieById } from "../../app/movies/[name]/page";
 import Trailers from './Trailers';
 import Awards from './Awards';
+import Collection from './Collection';
 
 type MovieTabsProps = {
     movie: MovieById;
@@ -58,12 +59,8 @@ export default function MovieTabs({ movie }: MovieTabsProps) {
                     <Awards movieId={movie.id} />
                 </div>
 
-                {/* <div className="min-h-[200px]" style={{ backgroundColor: accentColor }}>
-                    <Trailers movieId={movie.id} />
-                </div> */}
-
                 <div className="min-h-[200px]" style={{ backgroundColor: movie.colors.darkMuted }}>
-
+                    <Collection movie={movie}/>
                 </div>
             </div>
         </div>

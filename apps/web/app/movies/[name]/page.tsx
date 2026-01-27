@@ -14,6 +14,11 @@ type Genre = {
     name: string;
 };
 
+type Collection = {
+    id: number;
+    name: string;
+};
+
 type MovieColors = {
     vibrant: string;
     darkMuted: string;
@@ -41,6 +46,7 @@ export type MovieById = {
     popularity: number;
     genres: Genre[];
     colors: MovieColors;
+    belongs_to_collection: Collection | null;
 
     overview?: string;
     poster_path: string | null;

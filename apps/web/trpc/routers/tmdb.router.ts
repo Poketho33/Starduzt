@@ -166,4 +166,33 @@ export const tmdbRouter = createTRPCRouter({
                 });
             }
         }),
+
+    getMovieCollection: baseProcedure
+        .input(z.object({
+            collectionId: z.number().int(),
+        }))
+        .query(async ({ input }) => {
+            const url = `https://api.themoviedb.org/3/collection/${input.collectionId}`;
+
+            try {
+                const res = await fetch(url, {
+                    method: "GET",
+                    headers: {
+                        accept: "application/json",
+                        Authorization: `Bearer ${process.env.TMDB_ACCESS_TOKEN}`,
+                    },
+                });
+
+                if (!res.ok) {
+                    throw new Error(`TMDb error: ${res.status} ${res.statusText}`);
+                }
+
+                return await res.json();
+            } catch (error: any) {
+                throw new TRPCError({
+                    code: "INTERNAL_SERVER_ERROR",
+                    message: error.message || "Unexpected TMDb API error",
+                });
+            }
+        }),
 });
