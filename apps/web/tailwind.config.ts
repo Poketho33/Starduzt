@@ -12,6 +12,28 @@ export default {
         background: "var(--background)",
         foreground: "var(--foreground)",
       },
+
+      // keyframes animation for favorite
+      keyframes: {
+        favoritePop: {
+          "0%": {
+            scale: "1",
+          },
+          "29%": {
+            display: "block",
+          },
+          "30%": {
+            scale: "0",
+            display: "none",
+          },
+          "100%": {
+            scale: "1",
+          },
+        },
+      },
+      animation: {
+        favoritePop: "favoritePop 600ms ease-out forwards",
+      },
     },
   },
   plugins: [  ],
