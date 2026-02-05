@@ -187,6 +187,19 @@ export default function MoviePage() {
                             className={`stroke-[3px] ${favorite ? "fill-yellow-400 stroke-yellow-400 " : "stroke-white"}`}
                         />
                     </svg>
+
+                    <svg xmlns="http://www.w3.org/2000/svg" width="15" height={15 / 55 * 52} viewBox="-2 -2 60 58"
+                        className={`
+                            absolute -top-2 -left-3
+                            hover:rotate-[30deg] transition-rotate duration-300 cursor-pointer
+                            ${favoriteAnimation === "enter" ? "scale-1" : "scale-0"}    
+                        `}
+                        fill={movie.colors.vibrant}
+                    >
+                        <path
+                            d="M24.2065 2.07295C25.1046 -0.690981 29.0148 -0.690971 29.9129 2.07296L34.2441 15.4033C34.6458 16.6393 35.7976 17.4762 37.0973 17.4762L51.1136 17.4762C54.0198 17.4762 55.2281 21.1951 52.877 22.9033L41.5375 31.1418C40.4861 31.9058 40.0461 33.2599 40.4477 34.4959L44.779 47.8263C45.6771 50.5902 42.5136 52.8886 40.1625 51.1804L28.823 42.9418C27.7716 42.1778 26.3478 42.1778 25.2963 42.9418L13.9569 51.1804C11.6057 52.8886 8.44231 50.5902 9.34037 47.8263L13.6716 34.4959C14.0733 33.2599 13.6333 31.9058 12.5818 31.1418L1.24239 22.9033C-1.10875 21.1951 0.099585 17.4762 3.00575 17.4762L17.0221 17.4762C18.3217 17.4762 19.4736 16.6393 19.8752 15.4033L24.2065 2.07295Z"
+                        />
+                    </svg>
                     {/* Custom movie svg */}
                     <svg
                         xmlns="http://www.w3.org/2000/svg"
@@ -195,10 +208,10 @@ export default function MoviePage() {
                         viewBox="0 0 24 24"
                         className={`
                             absolute top-0 left-0
-                            transition-all duration-500
+                            
                             ${favoriteAnimation === "enter"
-                                                        ? "opacity-100 scale-1"
-                                                        : "opacity-0 scale-0"}
+                                                        ? "animate-favoritePopMovieSVG"
+                                                        : "scale-0"}
                         `}
                         onTransitionEnd={() => {
                             if (favoriteAnimation === "enter") {

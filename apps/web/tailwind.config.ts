@@ -19,20 +19,37 @@ export default {
           "0%": {
             scale: "1",
           },
-          "29%": {
-            display: "block",
-          },
-          "30%": {
+          "15%": {
             scale: "0",
-            display: "none",
+          },
+          "85%": {
+            scale: "0",
           },
           "100%": {
             scale: "1",
           },
         },
+        favoritePopMovieSVG: {
+          "0%": {
+            scale: "0",
+          },
+          "15%": {
+            scale: "0",
+          },
+          "30%": {
+            scale: "1",
+          },
+          "85%": {
+            scale: "1",
+          },
+          "100%": {
+            scale: "0",
+          },
+        },
       },
       animation: {
-        favoritePop: "favoritePop 600ms ease-out forwards",
+        favoritePop: "favoritePop 1200ms ease-out forwards",
+        favoritePopMovieSVG: "favoritePopMovieSVG 1200ms ease-out forwards"
       },
     },
   },
