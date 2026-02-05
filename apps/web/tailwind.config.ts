@@ -1,4 +1,5 @@
 import type { Config } from "tailwindcss";
+import { transform } from "zod";
 
 export default {
   content: [
@@ -36,7 +37,99 @@ export default {
           "15%": {
             scale: "0",
           },
+          "35%": {
+            scale: "1",
+          },
+          "80%": {
+            scale: "1",
+          },
+          "100%": {
+            scale: "0",
+          },
+        },
+
+        favoritePopStar_1: {
+          "0%": {
+            scale: "0",
+            rotate: "0deg",
+          },
+          "15%": {
+            scale: "0",
+            rotate: "0deg",
+          },
           "30%": {
+            scale: "1",
+          },
+          "55%": {
+            scale: "1",
+          },
+          "70%": {
+            scale: "0",
+            rotate: "60deg",
+          },
+          "100%": {
+            scale: "0",
+            rotate: "60deg",
+          },
+        },
+        favoritePopStar_2: {
+          "0%": {
+            scale: "0",
+            rotate: "0deg",
+          },
+          "30%": {
+            scale: "0",
+            rotate: "0deg",
+          },
+          "45%": {
+            scale: "1",
+          },
+          "70%": {
+            scale: "1",
+          },
+          "85%": {
+            scale: "0",
+            rotate: "-60deg",
+          },
+          "100%": {
+            scale: "0",
+            rotate: "-60deg",
+          },
+        },
+        favoritePopStar_3: {
+          "0%": {
+            scale: "0",
+            rotate: "0deg",
+          },
+          "30%": {
+            scale: "0",
+            rotate: "0deg",
+          },
+          "45%": {
+            scale: "1",
+          },
+          "70%": {
+            scale: "1",
+          },
+          "85%": {
+            scale: "0",
+            rotate: "60deg",
+          },
+          "100%": {
+            scale: "0",
+            rotate: "60deg",
+          },
+        },
+        favoritePopStar_4: {
+          "0%": {
+            scale: "0",
+            rotate: "0deg",
+          },
+          "45%": {
+            scale: "0",
+            rotate: "0deg",
+          },
+          "60%": {
             scale: "1",
           },
           "85%": {
@@ -44,12 +137,19 @@ export default {
           },
           "100%": {
             scale: "0",
+            rotate: "-60deg",
           },
         },
       },
       animation: {
-        favoritePop: "favoritePop 1200ms ease-out forwards",
-        favoritePopMovieSVG: "favoritePopMovieSVG 1200ms ease-out forwards"
+        // favorite animation
+        favoritePop: "favoritePop 900ms ease-out forwards",
+        favoritePopMovieSVG: "favoritePopMovieSVG 900ms ease-out forwards",
+        // stars - favorite animation 
+        favoritePopStar_1: "favoritePopStar_1 900ms ease-out forwards",
+        favoritePopStar_2: "favoritePopStar_2 900ms ease-out forwards",
+        favoritePopStar_3: "favoritePopStar_3 900ms ease-out forwards",
+        favoritePopStar_4: "favoritePopStar_4 900ms ease-out forwards"
       },
     },
   },
