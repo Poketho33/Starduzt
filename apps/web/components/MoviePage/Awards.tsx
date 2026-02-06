@@ -1,4 +1,4 @@
-import { trpc } from "../../trpc/client";
+// import { trpc } from "../../trpc/client";
 
 import { Carattere } from "next/font/google";
 
@@ -16,6 +16,7 @@ export default function Awards({ movieId }: MovieTabsProps) {
     return (
         <div className={`p-8 flex justify-center ${carattere.className }`}>
             <h2 className="font-bold text-[3rem]">Awards</h2>
+            <p>{movieId}</p>
         </div>
     );
 }

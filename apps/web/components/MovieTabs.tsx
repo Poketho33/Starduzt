@@ -38,7 +38,7 @@ export default function MovieTabs({ movie }: MovieTabsProps) {
     const [underlineStyle, setUnderlineStyle] = useState<React.CSSProperties>({});
 
     const [showAllCast, setshowAllCast] = useState(false);
-    const [showAllCrew, setshowAllCrew] = useState(false);
+    // const [showAllCrew, setshowAllCrew] = useState(false);
 
     const tabRefs: Record<TabKey, React.RefObject<HTMLButtonElement | null>> = {
         about: useRef<HTMLButtonElement>(null),

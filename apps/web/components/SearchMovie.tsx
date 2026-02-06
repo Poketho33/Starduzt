@@ -5,7 +5,6 @@ import { useState, useEffect } from "react";
 import React from "react";
 import Link from "next/link";
 import Image from 'next/image';
-import clsx from 'clsx';
 
 type Movie = {
     id: number;
@@ -19,7 +18,7 @@ type Movie = {
 export default function SearchMovie({ onClose }: { onClose: () => void }) {
     const [movieName, setMovieName] = useState("");
     const [debouncedName, setDebouncedName] = useState("");
-    const [searching, setSearching] = useState(false);
+    // const [searching, setSearching] = useState(false);
 
     useEffect(() => {
         const handler = setTimeout(() => {
