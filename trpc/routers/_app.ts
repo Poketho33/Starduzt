@@ -1,9 +1,9 @@
-import { userRouter } from "./user.router";
+// import { userRouter } from "./user.router";
 import { tmdbRouter } from "./tmdb.router";
 import { createTRPCRouter } from '../init';
 
 export const appRouter = createTRPCRouter({
-  user: userRouter,
+  // user: userRouter,
   tmdb: tmdbRouter,
 });
 
