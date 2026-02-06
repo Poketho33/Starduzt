@@ -1,23 +1,14 @@
 "use client";
 
-// import { SessionProvider } from "next-auth/react";
 import { ReactNode } from 'react';
-// import { Session } from 'next-auth';
-import { TRPCProvider } from "../trpc/client";
+import { TRPCProvider } from "@/trpc/client";
 
 interface TRPCReactProviderProps {
   children: ReactNode;
-  session: string | null;
 }
 
-export default function Providers({ children, session }: TRPCReactProviderProps) {
+export default function Providers({ children }: TRPCReactProviderProps) {
   return (
-    // <SessionProvider session={session}>
-    //   <TRPCProvider>
-    //     {children}
-    //   </TRPCProvider>
-    // </SessionProvider>
-
     <TRPCProvider>
       {children}
     </TRPCProvider>

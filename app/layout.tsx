@@ -5,8 +5,6 @@ import Providers from "./providers";
 import type { Metadata } from "next";
 import "./globals.css";
 import type { ReactNode } from 'react';
-// import { getServerSession } from "next-auth/next";
-// import { authOptions } from "../auth/auth";
 
 export const metadata: Metadata = {
   title: "Create Next App",
@@ -14,12 +12,10 @@ export const metadata: Metadata = {
 };
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
-  const session = "user_1";
-
   return (
     <html lang="en">
       <body>
-        <Providers session={session}>
+        <Providers>
           <div className="min-h-screen flex flex-col">
             <Header/>
             <main className="flex-1">{children}</main>
