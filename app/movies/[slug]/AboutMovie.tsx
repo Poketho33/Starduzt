@@ -1,5 +1,5 @@
 import Image from 'next/image';
-import type { MovieById } from "../../app/movies/[name]/page";
+import type { MovieById } from "./page";
 import Trailers from './Trailers';
 import Awards from './Awards';
 import Collection from './Collection';

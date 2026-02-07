@@ -22,6 +22,8 @@
       "persistent": true
     }
   },
-  "globalEnv": ["AUTH_SECRET", "DATABASE_URL", "TMDB_ACCESS_TOKEN"]
+  "globalEnv": ["BETTER_AUTH_SECRET", "BETTER_AUTH_BASE_URL", "DATABASE_URL", "TMDB_ACCESS_TOKEN",
+                "GITHUB_CLIENT_ID", "GITHUB_CLIENT_SECRET"
+  ]
 }
 

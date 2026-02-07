@@ -1,6 +1,6 @@
 'use client'
 
-import { trpc } from "../../trpc/client";
+import { trpc } from "@/trpc/client";
 // import { useState } from "react";
 
 type MovieTabsProps = {

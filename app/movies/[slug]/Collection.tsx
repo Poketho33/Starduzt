@@ -1,7 +1,7 @@
-import { trpc } from "../../trpc/client";
+import { trpc } from "@/trpc/client";
 
-import type { MovieById } from "../../app/movies/[name]/page";
-import MovieCard from "../MovieCard";
+import type { MovieById } from "./page";
+import MovieCard from "@/components/MovieCard";
 
 
 type Part = {

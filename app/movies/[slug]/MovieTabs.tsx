@@ -1,11 +1,13 @@
+'use client';
+
 import React, { useState, useRef, useEffect } from "react";
-import { trpc } from '../trpc/client';
+import { trpc } from '@/trpc/client';
 import { notFound } from 'next/navigation';
 import Image from 'next/image';
 import clsx from "clsx";
-import type { MovieById } from "../app/movies/[name]/page";
+import type { MovieById } from "./page";
 
-import AboutMovie from "./MoviePage/AboutMovie"
+import AboutMovie from "./AboutMovie"
 
 // all available tabs
 type TabKey = "about" | "availability" | "credits" | "collection";
