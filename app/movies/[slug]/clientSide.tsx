@@ -1,6 +1,6 @@
 'use client';
 
-import { trpc } from "@/trpc/client";
+// import { trpc } from "@/trpc/client";
 import { useEffect, useState, useRef } from 'react';
 
 import gsap from 'gsap';
