@@ -100,6 +100,7 @@ export default async function MoviePage({
                         fill
                         style={{ objectFit: 'cover' }}
                         priority
+                        fetchPriority='high'
                     />
                 </div>
             )}
