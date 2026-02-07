@@ -2,9 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { createAuthClient } from "better-auth/client";
-
-const authClient = createAuthClient();
+import { authClient } from "@/lib/auth-client";
 
 export default function GitHubSignInPage() {
   const router = useRouter();

@@ -85,9 +85,6 @@ export default async function MoviePage({
         redirect(`/${correctSlug}`);
     }
 
-    // const releaseYear = movie.release_date
-    //     ? new Date(movie.release_date).getFullYear()
-    //     : null;
     const runtimeFormatted = formatRuntime(movie.runtime);
 
     return (

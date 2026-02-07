@@ -1,9 +1,7 @@
-import { createAuthClient } from "better-auth/client";
+"use client";
 
-const authClient = createAuthClient();
+import { createAuthClient } from "better-auth/react";
 
-export const signIn = async () => {
-    await authClient.signIn.social({
-        provider: "github",
-    });
-};
+export const authClient = createAuthClient();
+
+// export type Session = typeof authClient.$Infer.Session;

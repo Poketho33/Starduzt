@@ -1,12 +1,22 @@
 "use client";
 
 import Link from "next/link";
-// import { useSession, signOut } from "next-auth/react";
-import { useState } from "react"
+import { authClient } from "@/lib/auth-client";
+import { useState, useEffect } from "react"
 import SearchMovie from './SearchMovie'
 
 export default function Header() {
-  // const { data: session } = useSession();
+  const {
+    data: session,
+    // isPending, //loading state
+    // error, //error object
+    // refetch //refetch the session
+  } = authClient.useSession()
+
+  useEffect(() => {
+    console.log("SESSION OBJECT:", session);
+    console.log("cookies:", document.cookie); // safe on client only
+  }, [session]);
 
   const [search, setSearch] = useState(false);
 
@@ -48,25 +58,19 @@ export default function Header() {
                 <path d="M17 10C17 13.866 13.866 17 10 17C6.13401 17 3 13.866 3 10C3 6.13401 6.13401 3 10 3C13.866 3 17 6.13401 17 10Z" />
               </svg>
             </button>
-            {/* {session ? (
+            {session ? (
               <>
                 <div className="flex items-center space-x-4">
                   <div className="text-sm text-gray-500">
                     <div>{session.user?.email}</div>
                   </div>
-                  <button
-                    onClick={() => signOut()}
-                    className="bg-red-500 text-white px-4 py-2 rounded-lg hover:bg-red-600 transition"
-                  >
-                    Sign Out
-                  </button>
                 </div>
               </>
             ) : (
               <Link href="/login" className="bg-blue-500 text-white px-4 py-2 rounded-lg hover:bg-blue-600 transition">
                 Sign In
               </Link>
-            )} */}
+            )}
           </div>
         </nav>
       </header>

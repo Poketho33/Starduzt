@@ -1,5 +1,4 @@
 import type { Config } from "tailwindcss";
-import { transform } from "zod";
 
 export default {
   content: [
