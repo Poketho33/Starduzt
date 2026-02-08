@@ -24,7 +24,10 @@ type HeaderProps = {
 
 export default function MoviePage({ movie } : HeaderProps) {
     const TRPC_SET_FAVORITE_MOVIE = trpc.user.setFavorite.useMutation();
-
+    const { data, isLoading } = trpc.user.getFavorite.useQuery(
+        { tmdbId: movie.id },
+        { enabled: !!movie.id }
+    );
 
     // Buttons
     const [favorite, setFavorite] = useState(false);
@@ -44,6 +47,12 @@ export default function MoviePage({ movie } : HeaderProps) {
             movie.colors.darkMuted
         );
     }, [movie.colors]);
+
+    useEffect(() => {
+        if (!isLoading && data) {
+            setFavorite(data.isFavorite);
+        }
+    }, [isLoading, data]);
     
 
     useEffect(() => {

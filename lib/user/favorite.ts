@@ -1,6 +1,6 @@
 import { prisma } from '@/prisma';
 
-export default async function SetFavoriteMovie({
+export async function SetFavoriteMovie({
     userId,
     movieTMDBId,
     movieURL
@@ -40,3 +40,36 @@ export default async function SetFavoriteMovie({
         return { success: false, error };
     }
 }
+
+
+
+export async function GetFavoriteMovie({
+    userId,
+    movieTMDBId,
+}: {
+    userId: string;
+    movieTMDBId: number;
+}) {
+    try {
+        const profile = await prisma.userProfile.findUnique({
+            where: { userId },
+            include: {
+                favoriteMovies: {
+                    where: {
+                        tmdbId: movieTMDBId,
+                    },
+                    select: { id: true },
+                },
+            },
+        });
+
+        return {
+            success: true,
+            isFavorite: (profile?.favoriteMovies.length ?? 0) > 0,
+        };
+    } catch (error) {
+        console.error("Error getting favorite movie:", error);
+        return { success: false, error, isFavorite: false };
+    }
+  }
+  
