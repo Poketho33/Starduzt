@@ -99,6 +99,7 @@ export default async function MoviePage({
                         priority
                         fetchPriority='high'
                     />
+                    
                 </div>
             )}
 
@@ -125,8 +126,7 @@ export default async function MoviePage({
                     {movie.genres && movie.genres.map((genre: Genre) => (
                         <p
                             key={genre.id}
-                            className="inline-block text-gray-100 p-[6px] rounded-lg text-[0.9rem] font-medium bg-opacity-0"
-                            style={{ backgroundColor: movie.colors.vibrant }}
+                            className="bg-secondary inline-block text-gray-100 p-[6px] rounded-lg text-[0.9rem] font-medium bg-opacity-0"
                         >
                             {genre.name}
                         </p>
@@ -134,7 +134,7 @@ export default async function MoviePage({
                 </div>
                 <p className='font-semibold text-gray-400 mt-4'>{movie.tagline}</p>
                 
-                <ClientSide/>
+                <ClientSide movie={movie}/>
             </div>
 
             <MovieTabs movie={movie} />

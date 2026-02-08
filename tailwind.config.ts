@@ -11,6 +11,8 @@ export default {
       colors: {
         background: "var(--background)",
         foreground: "var(--foreground)",
+        secondary: "var(--secondary)",
+        tertiary: "var(--tertiary)",
       },
 
       // keyframes animation for favorite

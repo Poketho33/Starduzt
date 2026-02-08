@@ -17,13 +17,31 @@ M20.8849 12.8724L21.5191 11.8854C27.0907 4.37843 29.8265 0.692288 33.1258 0.0891
 
 type AnimState = "idle" | "enter" | "exit";
 
-export default function MoviePage() {
+import type { MovieById } from './page';
+type HeaderProps = {
+    movie: MovieById;
+};
+
+export default function MoviePage({ movie } : HeaderProps) {
     // Buttons
     const [favorite, setFavorite] = useState(false);
     const [favoriteAnimation, setFavoriteAnimation] = useState<AnimState>("idle");
 
     // Morph ref
     const moviePathRef = useRef<SVGPathElement | null>(null);
+
+    // change colors globally
+    useEffect(() => {
+        document.documentElement.style.setProperty(
+            "--secondary",
+            movie.colors.vibrant
+        );
+        document.documentElement.style.setProperty(
+            "--tertiary",
+            movie.colors.darkMuted
+        );
+    }, [movie.colors]);
+    
 
     useEffect(() => {
         if (favoriteAnimation !== "enter" || !moviePathRef.current) return;
