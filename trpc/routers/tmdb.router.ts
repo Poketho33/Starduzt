@@ -15,11 +15,16 @@ export const tmdbRouter = createTRPCRouter({
                 const url = `https://api.themoviedb.org/3/search/movie?query=${encodeURIComponent(input.query)}&include_adult=false`;
 
                 try {
+                    const accessToken = process.env.TMDB_ACCESS_TOKEN;
+                    if (!accessToken) {
+                        throw new Error("TMDB_ACCESS_TOKEN is not set in environment variables");
+                    }
+
                     const res = await fetch(url, {
                         method: "GET",
                         headers: {
                             accept: "application/json",
-                            Authorization: `Bearer ${process.env.TMDB_ACCESS_TOKEN}`,
+                            Authorization: `Bearer ${accessToken}`,
                         },
                     });
 

@@ -1,13 +1,19 @@
+import 'server-only';
+
 import { initTRPC } from '@trpc/server';
-// import { getServerSession } from 'next-auth';
-// import { authOptions } from '../auth/auth';
+import { auth } from '@/lib/auth';
+import { headers } from "next/headers";
 
 // Context is called for every request
 export async function createTRPCContext() {
-  // const session = await getServerSession(authOptions);
+  "use server";
+  const session = await auth.api.getSession({
+    headers: await headers(), 
+  });
+
 
   return {
-    user: "user_1",
+    user: session?.user,
   };
 }
 

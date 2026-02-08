@@ -2,7 +2,6 @@
 
 import { trpc } from "@/trpc/client";
 import { useEffect, useState, useRef } from 'react';
-import { authClient } from "@/lib/auth-client";
 
 import gsap from 'gsap';
 import { MorphSVGPlugin } from "gsap/MorphSVGPlugin";
@@ -24,13 +23,6 @@ type HeaderProps = {
 };
 
 export default function MoviePage({ movie } : HeaderProps) {
-    const {
-        data: session,
-        isPending,
-        // error, //error object
-        // refetch //refetch the session
-    } = authClient.useSession()
-
     const TRPC_SET_FAVORITE_MOVIE = trpc.user.setFavorite.useMutation();
 
 
@@ -102,10 +94,9 @@ export default function MoviePage({ movie } : HeaderProps) {
                 // hover:rotate-[30deg] transition-rotate
                 onClick={() => {
                     setFavorite((prev) => !prev);
-                    if (!favorite && session?.user.id) {
+                    if (!favorite) {
                         setFavoriteAnimation("enter");
                         TRPC_SET_FAVORITE_MOVIE.mutate({
-                            userId: session.user.id,
                             tmdbId: movie.id,
                             movieURL: movie.backdrop_path ?? undefined
                         });

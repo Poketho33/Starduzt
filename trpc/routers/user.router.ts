@@ -7,14 +7,13 @@ export const userRouter = createTRPCRouter({
     setFavorite: protectedProcedure
     .input(
       z.object({
-        userId: z.string().min(1),
         tmdbId: z.number(),
         movieURL: z.string().min(1).optional(),
       })
     )
-    .mutation(async ({ input }) => {
+    .mutation(async ({ input, ctx }) => {
         const result = await SetFavoriteMovie({
-            userId: input.userId,
+          userId: ctx.user.id,
             movieTMDBId: input.tmdbId,
             movieURL: input.movieURL ?? null,
         });
