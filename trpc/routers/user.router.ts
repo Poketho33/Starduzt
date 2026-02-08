@@ -1,38 +1,24 @@
-// import { z } from "zod";
-// import { baseProcedure, createTRPCRouter } from '../init';
-// import { prisma } from "../../prisma/index";
-// import { hash } from "bcryptjs";
+import { z } from "zod";
+import { protectedProcedure, createTRPCRouter } from '@/trpc/init';
 
-// export const userRouter = createTRPCRouter({
-//   add: baseProcedure
-//     .input(
-//       z.object({
-//         email: z.email(),
-//         password: z
-//           .string()
-//           .min(6)
-//           .max(100)
-//           .regex(
-//             /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]).+$/
-//           ),
-//       })
-//     )
-//     .mutation(async ({ input }) => {
-//       console.log("Adding user with email on server:", input.email);
-//       try {
-//         const hashedPassword = await hash(input.password, 10);
-//         return await prisma.user.create({
-//           data: {
-//             email: input.email,
-//             password: hashedPassword
-//           },
-//           select: {
-//             id: true,
-//             email: true,
-//           },
-//         });
-//       } catch (error) {
-//         throw new Error("Failed to create user");
-//       }
-//     }),
-// });
+import SetFavoriteMovie from "@/lib/user/favorite";
+
+export const userRouter = createTRPCRouter({
+    setFavorite: protectedProcedure
+    .input(
+      z.object({
+        userId: z.string().min(1),
+        tmdbId: z.number(),
+        movieURL: z.string().min(1).optional(),
+      })
+    )
+    .mutation(async ({ input }) => {
+        const result = await SetFavoriteMovie({
+            userId: input.userId,
+            movieTMDBId: input.tmdbId,
+            movieURL: input.movieURL ?? null,
+        });
+
+        return result;
+    }),
+});

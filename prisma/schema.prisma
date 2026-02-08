@@ -25,6 +25,9 @@ model User {
   accounts      Account[]
   
   @@map("user")
+
+
+  profile   UserProfile?
 }
 
 model Session {
@@ -73,4 +76,21 @@ model Verification {
 
   @@index([identifier])
   @@map("verification")
+}
+
+
+
+model UserProfile {
+  id     String  @id @default(cuid())
+  userId String  @unique
+  favoriteMovies Movie[]  @relation("FavoriteMovies")
+
+  user   User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Movie {
+  id      String        @id @default(cuid())
+  tmdbId  Int           @unique
+  imgURL  String?
+  profiles UserProfile[] @relation("FavoriteMovies")
 }
