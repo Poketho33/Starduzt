@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { protectedProcedure, createTRPCRouter } from '@/trpc/init';
 
-import { GetFavoriteMovie, SetFavoriteMovie } from "@/lib/user/favorite";
+import { GetFavoriteMovie, RemoveFavoriteMovie, SetFavoriteMovie } from "@/lib/user/favorite";
 
 export const userRouter = createTRPCRouter({
     setFavorite: protectedProcedure
@@ -29,6 +29,21 @@ export const userRouter = createTRPCRouter({
       )
       .query(async ({ input, ctx }) => {
         const result = await GetFavoriteMovie({
+          userId: ctx.user.id,
+          movieTMDBId: input.tmdbId,
+        });
+
+        return result;
+      }),
+
+    removeFavorite: protectedProcedure
+      .input(
+        z.object({
+          tmdbId: z.number(),
+        })
+      )
+      .mutation(async ({ input, ctx }) => {
+        const result = await RemoveFavoriteMovie({
           userId: ctx.user.id,
           movieTMDBId: input.tmdbId,
         });

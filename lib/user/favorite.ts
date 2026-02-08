@@ -34,7 +34,7 @@ export async function SetFavoriteMovie({
             }
         });
 
-        return { success: true, movie };
+        return { success: true };
     } catch (error) {
         console.error('Error setting favorite movie:', error);
         return { success: false, error };
@@ -71,5 +71,29 @@ export async function GetFavoriteMovie({
         console.error("Error getting favorite movie:", error);
         return { success: false, error, isFavorite: false };
     }
-  }
+}
   
+
+export async function RemoveFavoriteMovie({
+    userId,
+    movieTMDBId,
+}: {
+    userId: string;
+    movieTMDBId: number;
+}) {
+    try {
+        await prisma.userProfile.update({
+            where: { userId: userId },
+            data: {
+                favoriteMovies: {
+                    disconnect: { tmdbId: movieTMDBId }
+                }
+            }
+        });
+
+        return { success: true };
+    } catch (error) {
+        console.error('Error setting favorite movie:', error);
+        return { success: false, error };
+    }
+}

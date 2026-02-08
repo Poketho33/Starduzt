@@ -1,6 +1,6 @@
 import 'server-only';
 
-import { initTRPC } from '@trpc/server';
+import { initTRPC, TRPCError } from '@trpc/server';
 import { auth } from '@/lib/auth';
 import { headers } from "next/headers";
 
@@ -21,7 +21,10 @@ const t = initTRPC.context<typeof createTRPCContext>().create();
 
 const isAuthed = t.middleware(({ ctx, next }) => {
   if (!ctx.user) {
-    throw new Error("Not authenticated");
+    throw new TRPCError({
+      code: "UNAUTHORIZED",
+      message: "Not authenticated",
+    });
   }
   return next({ ctx: { user: ctx.user } });
 });

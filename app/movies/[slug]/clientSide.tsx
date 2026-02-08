@@ -24,6 +24,7 @@ type HeaderProps = {
 
 export default function MoviePage({ movie } : HeaderProps) {
     const TRPC_SET_FAVORITE_MOVIE = trpc.user.setFavorite.useMutation();
+    const TRPC_REMOVE_FAVORITE_MOVIE = trpc.user.removeFavorite.useMutation();
     const { data, isLoading } = trpc.user.getFavorite.useQuery(
         { tmdbId: movie.id },
         { enabled: !!movie.id }
@@ -85,7 +86,6 @@ export default function MoviePage({ movie } : HeaderProps) {
                 ease: "power2.in",
             });
 
-        // ✅ Return a proper cleanup function
         return () => {
             tl.kill();
         };
@@ -100,7 +100,6 @@ export default function MoviePage({ movie } : HeaderProps) {
                         hover:scale-[1.1] transition-scale duration-300 cursor-pointer
                         ${favoriteAnimation === "enter" ? "animate-favoritePop" : ""}    
                     `}
-                // hover:rotate-[30deg] transition-rotate
                 onClick={() => {
                     setFavorite((prev) => !prev);
                     if (!favorite) {
@@ -108,6 +107,10 @@ export default function MoviePage({ movie } : HeaderProps) {
                         TRPC_SET_FAVORITE_MOVIE.mutate({
                             tmdbId: movie.id,
                             movieURL: movie.backdrop_path ?? undefined
+                        });
+                    }else{
+                        TRPC_REMOVE_FAVORITE_MOVIE.mutate({
+                            tmdbId: movie.id,
                         });
                     }
                 }}
