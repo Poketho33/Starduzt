@@ -37,9 +37,9 @@ export default function Collection({ movie }: MovieTabsProps) {
     if (!collection) return null;
     
     return (
-        <div className="p-8 flex justify-start">
-            <h2 className="font-bold text-[2rem]">{movie.belongs_to_collection ? `Part of the ${movie.belongs_to_collection.name}` : ""}</h2>
-            <div className="flex items-center justify-center gap-x-6">
+        <div className="p-8 flex justify-between">
+            <h2 className="font-bold text-[2rem] max-w-[300px]">{movie.belongs_to_collection ? `Part of the ${movie.belongs_to_collection.name}` : ""}</h2>
+            <div className="flex items-center justify-start gap-x-6 max-w-[850px] overflow-x-auto custom-scrollbar pb-3">
                 {collection.parts.map(part => (
                     <MovieCard
                         key={part.id}

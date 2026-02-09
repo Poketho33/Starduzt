@@ -93,7 +93,7 @@ export async function RemoveFavoriteMovie({
 
         return { success: true };
     } catch (error) {
-        console.error('Error setting favorite movie:', error);
+        console.error('Error removing favorite movie:', error);
         return { success: false, error };
     }
 }

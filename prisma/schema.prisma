@@ -81,16 +81,20 @@ model Verification {
 
 
 model UserProfile {
-  id     String  @id @default(cuid())
-  userId String  @unique
-  favoriteMovies Movie[]  @relation("FavoriteMovies")
+  id        String @id @default(cuid())
+  userId    String @unique
 
-  user   User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  favoriteMovies Movie[] @relation("FavoriteMovies")
+  watchList      Movie[] @relation("WatchListMovies")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
 model Movie {
-  id      String        @id @default(cuid())
-  tmdbId  Int           @unique
-  imgURL  String?
-  profiles UserProfile[] @relation("FavoriteMovies")
+  id     String @id @default(cuid())
+  tmdbId Int    @unique
+  imgURL String?
+
+  favoritedBy UserProfile[] @relation("FavoriteMovies")
+  watchlistedBy UserProfile[] @relation("WatchListMovies")
 }
