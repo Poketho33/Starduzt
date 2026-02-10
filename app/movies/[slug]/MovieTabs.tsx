@@ -59,7 +59,7 @@ export default function MovieTabs({ movie }: MovieTabsProps) {
                 left: currentRef.offsetLeft,
             });
         }
-    }, [activeTab, hoverTab, tabRefs]);
+    }, [activeTab, hoverTab]);
 
     const searchQuery = trpc.tmdb.searchCrew.useQuery<Credits>(
         { query: movieId },
