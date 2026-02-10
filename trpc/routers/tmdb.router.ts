@@ -5,6 +5,12 @@ import Color from 'color';
 
 import { SearchByUrl } from '@/lib/tmdb/search';
 
+type TMDBVideo = {
+    key: string;
+    site: string;
+    type: string;
+};
+
 export const tmdbRouter = createTRPCRouter({
     // Search
     searchMovieByName: baseProcedure
@@ -85,7 +91,7 @@ export const tmdbRouter = createTRPCRouter({
             });
 
             const trailer = data.results.find(
-                (vid: any) => vid.type === "Trailer" && vid.site === "YouTube"
+                (vid: TMDBVideo) => vid.type === "Trailer" && vid.site === "YouTube"
             );
 
             return {

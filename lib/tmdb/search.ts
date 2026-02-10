@@ -22,10 +22,17 @@ export async function SearchByUrl({
         }
 
         return await res.json();
-    } catch (error: any) {
+    } catch (error: unknown) {
+        if (error instanceof TRPCError) {
+            throw error;
+        }
+
         throw new TRPCError({
             code: "INTERNAL_SERVER_ERROR",
-            message: error.message || "Unexpected TMDb API error",
+            message:
+                error instanceof Error
+                    ? error.message
+                    : "Unexpected TMDb API error",
         });
     }
 }

@@ -36,10 +36,17 @@ export async function SetFavoriteMovie({
         });
 
         return { success: true };
-    } catch (error: any) {
+    } catch (error: unknown) {
+        if (error instanceof TRPCError) {
+            throw error;
+        }
+
         throw new TRPCError({
             code: "INTERNAL_SERVER_ERROR",
-            message: error.message || "Unexpected TMDb API error",
+            message:
+                error instanceof Error
+                    ? error.message
+                    : "Unexpected TMDb API error",
         });
     }
 }
@@ -70,10 +77,17 @@ export async function GetFavoriteMovie({
             success: true,
             isFavorite: (profile?.favoriteMovies.length ?? 0) > 0,
         };
-    } catch (error: any) {
+    } catch (error: unknown) {
+        if (error instanceof TRPCError) {
+            throw error;
+        }
+
         throw new TRPCError({
             code: "INTERNAL_SERVER_ERROR",
-            message: error.message || "Unexpected TMDb API error",
+            message:
+                error instanceof Error
+                    ? error.message
+                    : "Unexpected TMDb API error",
         });
     }
 }
@@ -97,10 +111,17 @@ export async function RemoveFavoriteMovie({
         });
 
         return { success: true };
-    } catch (error: any) {
+    } catch (error: unknown) {
+        if (error instanceof TRPCError) {
+            throw error;
+        }
+
         throw new TRPCError({
             code: "INTERNAL_SERVER_ERROR",
-            message: error.message || "Unexpected TMDb API error",
+            message:
+                error instanceof Error
+                    ? error.message
+                    : "Unexpected TMDb API error",
         });
     }
 }
