@@ -7,7 +7,8 @@ import Image from 'next/image';
 import clsx from "clsx";
 import type { MovieById } from "./page";
 
-import AboutMovie from "./AboutMovie"
+import AboutMovie from "./AboutMovie";
+import Availability from "./Availability";
 
 // all available tabs
 type TabKey = "about" | "availability" | "credits" | "collection";
@@ -58,7 +59,7 @@ export default function MovieTabs({ movie }: MovieTabsProps) {
                 left: currentRef.offsetLeft,
             });
         }
-    }, [activeTab, hoverTab]);
+    }, [activeTab, hoverTab, tabRefs]);
 
     const searchQuery = trpc.tmdb.searchCrew.useQuery<Credits>(
         { query: movieId },
@@ -133,7 +134,7 @@ export default function MovieTabs({ movie }: MovieTabsProps) {
                 }
 
                 {activeTab === "availability" &&
-                    <p>Availability content here...</p>
+                    <Availability movie={movie}/>
                 }
 
                 {/* 

@@ -1,4 +1,5 @@
 import { prisma } from '@/prisma';
+import { TRPCError } from "@trpc/server";
 
 export async function SetFavoriteMovie({
     userId,
@@ -35,9 +36,11 @@ export async function SetFavoriteMovie({
         });
 
         return { success: true };
-    } catch (error) {
-        console.error('Error setting favorite movie:', error);
-        return { success: false, error };
+    } catch (error: any) {
+        throw new TRPCError({
+            code: "INTERNAL_SERVER_ERROR",
+            message: error.message || "Unexpected TMDb API error",
+        });
     }
 }
 
@@ -67,9 +70,11 @@ export async function GetFavoriteMovie({
             success: true,
             isFavorite: (profile?.favoriteMovies.length ?? 0) > 0,
         };
-    } catch (error) {
-        console.error("Error getting favorite movie:", error);
-        return { success: false, error, isFavorite: false };
+    } catch (error: any) {
+        throw new TRPCError({
+            code: "INTERNAL_SERVER_ERROR",
+            message: error.message || "Unexpected TMDb API error",
+        });
     }
 }
   
@@ -92,8 +97,10 @@ export async function RemoveFavoriteMovie({
         });
 
         return { success: true };
-    } catch (error) {
-        console.error('Error removing favorite movie:', error);
-        return { success: false, error };
+    } catch (error: any) {
+        throw new TRPCError({
+            code: "INTERNAL_SERVER_ERROR",
+            message: error.message || "Unexpected TMDb API error",
+        });
     }
 }

@@ -1,0 +1,31 @@
+import { TRPCError } from "@trpc/server";
+
+export async function SearchByUrl({
+    tmdbUrl
+}: {
+    tmdbUrl: string;
+}) {
+    try {
+        const res = await fetch(tmdbUrl, {
+            method: "GET",
+            headers: {
+                accept: "application/json",
+                Authorization: `Bearer ${process.env.TMDB_ACCESS_TOKEN}`,
+            },
+        });
+
+        if (!res.ok) {
+            throw new TRPCError({
+                code: "INTERNAL_SERVER_ERROR",
+                message: `TMDb error: ${res.status} ${res.statusText}`,
+            });
+        }
+
+        return await res.json();
+    } catch (error: any) {
+        throw new TRPCError({
+            code: "INTERNAL_SERVER_ERROR",
+            message: error.message || "Unexpected TMDb API error",
+        });
+    }
+}
