@@ -126,7 +126,7 @@ export const tmdbRouter = createTRPCRouter({
             return res;
         }),
 
-    // availability
+    // Availability
     getAvailability: baseProcedure
         .input(z.object({
             query: z.int(),

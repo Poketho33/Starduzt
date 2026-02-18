@@ -1,6 +1,7 @@
 'use client';
 
 import { trpc } from "@/trpc/client";
+import { authClient } from "@/lib/auth-client";
 import { useEffect, useState, useRef } from 'react';
 
 import gsap from 'gsap';
@@ -31,18 +32,23 @@ type HeaderProps = {
 };
 
 export default function MoviePage({ movie } : HeaderProps) {
+    const {
+        data: session,
+        isPending: sessionIsPending,
+    } = authClient.useSession()
+
     const TRPC_SET_FAVORITE_MOVIE = trpc.user.setFavorite.useMutation();
     const TRPC_REMOVE_FAVORITE_MOVIE = trpc.user.removeFavorite.useMutation();
     const { data: data_favorite, isLoading: isLoading_favorite } = trpc.user.getFavorite.useQuery(
         { tmdbId: movie.id },
-        { enabled: !!movie.id }
+        { enabled: !!session && !!movie.id }
     );
 
     const TRPC_SET_WATCHLIST_MOVIE = trpc.user.setWatchListMovie.useMutation();
     const TRPC_REMOVE_WATCHLIST_MOVIE = trpc.user.removeWatchListMovie.useMutation();
     const { data: data_watchList, isLoading: isLoading_watchList } = trpc.user.getWatchListMovie.useQuery(
         { tmdbId: movie.id },
-        { enabled: !!movie.id }
+        { enabled: !!session && !!movie.id }
     );
 
     // Buttons
@@ -129,13 +135,28 @@ export default function MoviePage({ movie } : HeaderProps) {
 
     return (
         <div className="my-5 relative flex gap-x-4">
-            <div className="">
+            <div className="relative group">
+                {!session && (
+                    <div className="
+                        pointer-events-none
+                        absolute -top-10 left-1/2 -translate-x-1/2
+                        rounded bg-black px-2 py-1
+                        text-xs text-white
+                        opacity-0 transition
+                        group-hover:opacity-100
+                        ">
+                        Log in to favorite this movie
+                    </div>
+                )}
                 <svg xmlns="http://www.w3.org/2000/svg" width="40" height={40 / 55 * 52} viewBox="-2 -2 60 58"
                     className={`
                             hover:scale-[1.1] transition-scale duration-300 cursor-pointer
                             ${favoriteAnimation === "enter" ? "animate-favoritePop" : ""}    
                         `}
                     onClick={() => {
+                        if (!session) {
+                            return;
+                        }
                         setFavorite((prev) => !prev);
                         if (!favorite) {
                             setFavoriteAnimation("enter");
@@ -232,12 +253,27 @@ export default function MoviePage({ movie } : HeaderProps) {
                 </svg>
             </div>
             {/* watch list button */}
-            <div className="">
+            <div className="relative group">
+                {!session && (
+                    <div className="
+                        pointer-events-none
+                        absolute -top-10 left-1/2 -translate-x-1/2
+                        rounded bg-black px-2 py-1
+                        text-xs text-white
+                        opacity-0 transition
+                        group-hover:opacity-100
+                        ">
+                        Log in to favorite this movie
+                    </div>
+                )}
                 <svg    xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 32 32"
                         className={`
                             hover:scale-[1.1] transition-scale duration-300 cursor-pointer  
                         `}
                         onClick={() => {
+                            if (!session) {
+                                return;
+                            }
                             setWatchList((prev) => !prev);
                             if (!watchList) {
                                 TRPC_SET_WATCHLIST_MOVIE.mutate({

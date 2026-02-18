@@ -1,0 +1,9 @@
+
+
+export function slugifyUsername(username: string): string {
+    return username
+        .toLowerCase()
+        .trim()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-+|-+$/g, "");
+}

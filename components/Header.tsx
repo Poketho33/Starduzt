@@ -3,9 +3,11 @@
 import Link from "next/link";
 import { authClient } from "@/lib/auth-client";
 import { useState } from "react"
-import SearchMovie from './SearchMovie'
-
 import Image from "next/image";
+
+import SearchMovie from './SearchMovie'
+import { slugifyUsername } from '@/lib/user/slugifyUsername';
+
 
 export default function Header() {
   const {
@@ -64,7 +66,7 @@ export default function Header() {
                   (session ? (
                     <>
                       <div className="flex items-center space-x-4">
-                        <div className="text-sm text-gray-500">
+                        <Link className="text-sm text-gray-500" href={`/user/${slugifyUsername(session.user.name)}`}>
                           {session.user?.image && 
                             <Image
                               src={session.user?.image}
@@ -75,7 +77,7 @@ export default function Header() {
                           }
 
                           {/* <div>{session.user?.email}</div> */}
-                        </div>
+                        </Link>
                       </div>
                     </>
                   ) : (
