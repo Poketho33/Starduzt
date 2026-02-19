@@ -4,33 +4,39 @@ import * as d3 from "d3";
 import { feature } from "topojson-client";
 import versor from "versor";
 import { useState, useEffect, useMemo, useRef } from 'react';
+import type { Dispatch, SetStateAction, RefObject } from "react";
+import type { D3DragEvent } from "d3";
 
 const width = 500;
 const height = 500;
 
 
-function createDragBehavior(projectionRef, setRotation) {
-    let v0, q0, r0;
+function createDragBehavior({
+    projectionRef,
+    setRotation,
+    canvasRef,
+}: {
+    projectionRef: RefObject<d3.GeoProjection | null>;
+    setRotation: Dispatch<SetStateAction<[number, number, number?]>>;
+    canvasRef: RefObject<HTMLCanvasElement | null>;
+}) {
+    let v0: [number, number, number] | undefined;
+    let q0: number[] | undefined;
+    let r0: [number, number, number] | undefined;
 
-    function dragstarted(event) {
+    function dragstarted(event: D3DragEvent<HTMLCanvasElement, unknown, unknown>) {
         const projection = projectionRef.current;
         if (!projection) return;
-        
-        const rect = event.sourceEvent.target.getBoundingClientRect();
 
-        const x = event.sourceEvent.clientX - rect.left;
-        const y = event.sourceEvent.clientY - rect.top;
+        const [x, y] = d3.pointer(event, canvasRef.current);
 
         r0 = projection.rotate();
         v0 = versor.cartesian(projection.rotate(r0).invert([x, y]));
         q0 = versor(r0);
     }
 
-    function dragged(event) {
-        const rect = event.sourceEvent.target.getBoundingClientRect();
-
-        const x = event.sourceEvent.clientX - rect.left;
-        const y = event.sourceEvent.clientY - rect.top;
+    function dragged(event: D3DragEvent<HTMLCanvasElement, unknown, unknown>) {
+        const [x, y] = d3.pointer(event, canvasRef.current);
 
         const projection = projectionRef.current;
         if (!projection || !v0) return;
@@ -147,7 +153,7 @@ export default function WorldMap({ ISOcountries, countryProviderMap, secondaryCo
         const handleWheel = (event: WheelEvent) => {
             if (isMouseOver) {
                 setZoom(prev => {
-                    return Math.min(Math.max(prev - event.deltaY / 2, 100), 2000);
+                    return Math.min(Math.max(prev - event.deltaY / 2, 100), 2500);
                 });
                 // Here you can zoom, rotate, or trigger any effect
                 event.preventDefault();
@@ -165,7 +171,11 @@ export default function WorldMap({ ISOcountries, countryProviderMap, secondaryCo
         if (!canvasRef.current) return;
 
         const canvas = d3.select(canvasRef.current);
-        const dragBehavior = createDragBehavior(projectionRef, setRotation);
+        const dragBehavior = createDragBehavior({
+            projectionRef,
+            setRotation,
+            canvasRef,
+          });
 
         canvas.call(dragBehavior);
 
@@ -199,7 +209,7 @@ export default function WorldMap({ ISOcountries, countryProviderMap, secondaryCo
 
             const area = d3.geoArea(feature);
 
-            // If very small country → draw circle instead
+            // If very small country => draw circle instead
             if (area < 0.00001) {
                 const centroid = projection(d3.geoCentroid(feature));
                 if (!centroid) return;

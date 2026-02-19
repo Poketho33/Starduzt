@@ -5,12 +5,6 @@ import Color from 'color';
 
 import { SearchByUrl } from '@/lib/tmdb/search';
 
-type TMDBVideo = {
-    key: string;
-    site: string;
-    type: string;
-};
-
 export const tmdbRouter = createTRPCRouter({
     // Search
     searchMovieByName: baseProcedure
@@ -86,17 +80,10 @@ export const tmdbRouter = createTRPCRouter({
         .query(async ({ input }) => {
             const url = `https://api.themoviedb.org/3/movie/${input.movieId}/videos`;
 
-            const data = await SearchByUrl({
+            const res = await SearchByUrl({
                 tmdbUrl: url,
             });
-
-            const trailer = data.results.find(
-                (vid: TMDBVideo) => vid.type === "Trailer" && vid.site === "YouTube"
-            );
-
-            return {
-                trailerKey: trailer ? trailer.key : null,
-            };
+            return res;
         }),
 
     getMovieCollection: baseProcedure
