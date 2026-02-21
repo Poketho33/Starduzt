@@ -59,7 +59,7 @@ export default function MovieTabs({ movie }: MovieTabsProps) {
                     <Awards movieId={movie.id} />
                 </div>
 
-                <div className="min-h-[200px]" style={{ backgroundColor: movie.colors.darkMuted }}>
+                <div className="" style={{ backgroundColor: movie.colors.darkMuted }}>
                     <Collection movie={movie}/>
                 </div>
             </div>

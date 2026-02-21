@@ -27,19 +27,18 @@ export default function Collection({ movie }: MovieTabsProps) {
 
     const searchQuery = collectionId
         ? trpc.tmdb.getMovieCollection.useQuery(
-            { collectionId },
-            { enabled: true }
+            { collectionId }
         )
         : null;
 
     const collection: MovieCollection = searchQuery?.data;
 
-    if (!collection) return null;
+    if (!collection?.parts) return null;
     
     return (
-        <div className="p-8 flex justify-between">
-            <h2 className="font-bold text-[2rem] max-w-[300px]">{movie.belongs_to_collection ? `Part of the ${movie.belongs_to_collection.name}` : ""}</h2>
-            <div className="flex items-center justify-start gap-x-6 max-w-[850px] overflow-x-auto custom-scrollbar pb-3">
+        <div className="p-8 flex flex-col items-center gap-y-8 w-full">
+            <h2 className="font-bold text-4xl">{movie.belongs_to_collection ? `${movie.belongs_to_collection.name}` : ""}</h2>
+            <div className="w-full flex items-center justify-end gap-x-6 overflow-x-auto custom-scrollbar pb-3">
                 {collection.parts.map(part => (
                     <MovieCard
                         key={part.id}
