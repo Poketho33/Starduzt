@@ -23,6 +23,22 @@ type MovieColors = {
     darkMuted: string;
 };
 
+// movie by id (TMDB) type
+type Credits = {
+    cast: Array<{
+        credit_id: string;
+        name: string;
+        character: string;
+        profile_path?: string;
+    }>;
+    crew: Array<{
+        credit_id: string;
+        name: string;
+        job: string;
+        profile_path?: string;
+    }>;
+};
+
 type MovieLogo = {
     file_path: string;
     width: number;
@@ -31,7 +47,7 @@ type MovieLogo = {
     iso_639_1: string | null;
 };
 
-export type MovieById = {
+type MovieByIdPartial = {
     id: number;
     title: string;
     backdrop_path: string | null;
@@ -45,7 +61,13 @@ export type MovieById = {
 
     overview?: string;
     poster_path: string | null;
-    logos?: MovieLogo[];
+};
+
+export type MovieById = MovieByIdPartial & {
+    images?: {
+        logos?: MovieLogo[];
+    };
+    credits?: Credits;
 };
 
 type paramsType = Promise<{ slug: string }>;
@@ -69,7 +91,7 @@ export default async function MoviePage({
 
     const movie = await trpc.tmdb.searchMovieById({
         query: id,
-    });
+    }) as MovieById;
 
     if (!movie) notFound();
 

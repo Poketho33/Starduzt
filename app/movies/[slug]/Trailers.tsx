@@ -66,19 +66,21 @@ export default function Trending({ movieId }: MovieTabsProps) {
                     </div>
                 )}
 
-                <div className="flex gap-4 flex-col overflow-y-auto overflow-x-hidden h-full">
+                <div className="flex gap-4 flex-col overflow-y-auto overflow-x-hidden h-full custom-scrollbar pr-2">
                     {data?.results
                         .map((video: TMDBVideo) => (
-                            <Image
-                                key={video.key}
-                                width={250}
-                                height={145}
-                                title={video.name}
-                                onClick={() => setSelected(video)}
-                                src={`https://img.youtube.com/vi/${video.key}/mqdefault.jpg`}
-                                alt={video.name}
-                                className={video === selected ? "cursor-pointer rounded-xl border-4 border-white" : "cursor-pointer rounded-xl"}
-                            />
+                            <div className="max-w-[250px]" key={video.key}>
+                                <Image
+                                    width={250}
+                                    height={145}
+                                    title={video.name}
+                                    onClick={() => setSelected(video)}
+                                    src={`https://img.youtube.com/vi/${video.key}/mqdefault.jpg`}
+                                    alt={video.name}
+                                    className={video === selected ? "cursor-pointer rounded-xl border-4 border-white" : "cursor-pointer rounded-xl"}
+                                />
+                                <p className="text-sm font-semibold">{video.name}</p>
+                            </div>
                         ))}
                 </div>
             </div>
