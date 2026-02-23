@@ -26,7 +26,7 @@ export const tmdbRouter = createTRPCRouter({
                 query: z.int()
             }))
             .query(async ({ input }) => {
-                const url = `https://api.themoviedb.org/3/movie/${encodeURIComponent(input.query)}?append_to_response=credits,images`;
+                const url = `https://api.themoviedb.org/3/movie/${encodeURIComponent(input.query)}?append_to_response=credits,images,videos`;
               
                 const movie = await SearchByUrl({
                     tmdbUrl: url,
@@ -64,21 +64,9 @@ export const tmdbRouter = createTRPCRouter({
                 return {
                     ...movie,
                     colors,
+                    videos: movie.videos?.results ?? []
                 };
             }),
-    
-    getMovieTrailer: baseProcedure
-        .input(z.object({
-            movieId: z.int(),
-        }))
-        .query(async ({ input }) => {
-            const url = `https://api.themoviedb.org/3/movie/${input.movieId}/videos`;
-
-            const res = await SearchByUrl({
-                tmdbUrl: url,
-            });
-            return res;
-        }),
 
     getMovieCollection: baseProcedure
         .input(z.object({

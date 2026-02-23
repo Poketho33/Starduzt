@@ -5,7 +5,7 @@ export default function Footer() {
 
 
     return (
-        <div className="min-h-[400px] bg-background relative overflow-hidden p-12 lg:px-16 flex flex-row justify-between">
+        <div className="min-h-[400px] bg-background relative overflow-hidden p-12 lg:px-16 flex flex-row justify-between border-t-2">
             <svg width="100%" viewBox="0 0 1850 340" fill="none" xmlns="http://www.w3.org/2000/svg" 
                 className="absolute -bottom-20 left-0 stroke-tertiary"
             >

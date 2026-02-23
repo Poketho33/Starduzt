@@ -18,6 +18,14 @@ type Collection = {
     name: string;
 };
 
+export type TMDBVideo = {
+    key: string;
+    site: string;
+    type: string;
+    official: boolean;
+    name: string;
+};
+
 type MovieColors = {
     vibrant: string;
     darkMuted: string;
@@ -68,6 +76,7 @@ export type MovieById = MovieByIdPartial & {
         logos?: MovieLogo[];
     };
     credits?: Credits;
+    videos: TMDBVideo[];
 };
 
 type paramsType = Promise<{ slug: string }>;

@@ -1,36 +1,22 @@
 'use client'
 
-import { trpc } from "@/trpc/client";
 import Image from "next/image";
 import { useEffect, useState } from "react";
-
-type TMDBVideo = {
-    key: string;
-    site: string;
-    type: string;
-    official: boolean;
-    name: string;
-};
+import type { MovieById, TMDBVideo } from "./page";
 
 type MovieTabsProps = {
-    movieId: number;
+    movie: MovieById;
 };
 
-export default function Trending({ movieId }: MovieTabsProps) {
-    const { data, isLoading, error } =
-        trpc.tmdb.getMovieTrailer.useQuery(
-            { movieId },
-            { enabled: !!movieId }
-        );
-
+export default function Trending({ movie }: MovieTabsProps) {
     const trailer =
-        data?.results?.find(
+        movie.videos.find(
             (vid: TMDBVideo) =>
                 vid.type === "Trailer" &&
                 vid.site === "YouTube" &&
                 vid.official === true
         ) ??
-        data?.results?.find(
+        movie.videos.find(
             (vid: TMDBVideo) =>
                 vid.type === "Trailer" &&
                 vid.site === "YouTube"
@@ -43,9 +29,6 @@ export default function Trending({ movieId }: MovieTabsProps) {
             setSelected(trailer);
         }
     }, [trailer]);
-
-    if (isLoading) return <p>Loading trailer...</p>;
-    if (error) return <p>Something went wrong.</p>;
 
     return (
         <div className="p-12 lg:px-16">
@@ -62,12 +45,12 @@ export default function Trending({ movieId }: MovieTabsProps) {
                             title={selected.name}
                             allowFullScreen
                         />
-                        <h2 className="font-bold text-xl mt-2">{selected.name}</h2>
+                        <h2 className="font-bold text-xl mt-2 max-w-[700px] line-clamp-1">{selected.name}</h2>
                     </div>
                 )}
 
                 <div className="flex gap-4 flex-col overflow-y-auto overflow-x-hidden h-full custom-scrollbar pr-2">
-                    {data?.results
+                    {movie.videos
                         .map((video: TMDBVideo) => (
                             <div className="max-w-[250px]" key={video.key}>
                                 <Image
@@ -79,7 +62,7 @@ export default function Trending({ movieId }: MovieTabsProps) {
                                     alt={video.name}
                                     className={video === selected ? "cursor-pointer rounded-xl border-4 border-white" : "cursor-pointer rounded-xl"}
                                 />
-                                <p className="text-sm font-semibold">{video.name}</p>
+                                <p className="text-sm font-semibold line-clamp-2">{video.name}</p>
                             </div>
                         ))}
                 </div>

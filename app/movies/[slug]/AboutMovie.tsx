@@ -4,12 +4,15 @@ import Trailers from './Trailers';
 import Awards from './Awards';
 import Collection from './Collection';
 
+import type { TabKey } from './MovieTabs';
+
 type MovieTabsProps = {
+    setActiveTab: React.Dispatch<React.SetStateAction<TabKey>>;
     movie: MovieById;
 };
 
 
-export default function MovieTabs({ movie }: MovieTabsProps) {
+export default function MovieTabs({ setActiveTab, movie }: MovieTabsProps) {
     // check for english logo if available
     const logo =
         movie.images?.logos?.find(l => l.iso_639_1 === 'en') ??
@@ -58,14 +61,14 @@ export default function MovieTabs({ movie }: MovieTabsProps) {
 
     return (
         <>
-            <div className="relative w-full p-8 min-h-[450px] flex justify-center">
+            <div className="relative w-full p-8 min-h-[450px] flex justify-center mt-8">
                 {movie.poster_path ? (
                     <Image
                         src={`https://image.tmdb.org/t/p/w300${movie.poster_path}`}
                         alt={`${movie.title} poster`}
                         width={300}
                         height={130}
-                        style={{ position: "absolute", bottom: "0", left: "0" }}
+                        className='absolute bottom-0 left-0'
                     />
                 ) : (
                     <div className="w-[300px] h-full flex items-center justify-center text-gray-400 text-xs select-none absolute top-0 left-0">
@@ -73,7 +76,7 @@ export default function MovieTabs({ movie }: MovieTabsProps) {
                     </div>
                 )}
 
-                <div className="max-w-[600px] p-5 space-y-12">
+                <div className="max-w-[600px] px-5 space-y-12">
                     {movie.overview ? (
                         <p className=''>{movie.overview}</p>
                     ) : (
@@ -110,21 +113,51 @@ export default function MovieTabs({ movie }: MovieTabsProps) {
                         alt={`${movie.title} logo`}
                         width={350}
                         height={100}
-                        style={{ position: "absolute", bottom: "30px", right: "30px" }}
+                        className="absolute right-[30px] bottom-[30px]"
                     />
                 )}
             </div>
             <div className="min-h-[200px]" style={{ backgroundColor: movie.colors.vibrant }}>
-                <Trailers movieId={movie.id} />
+                <Trailers movie={movie} />
             </div>
 
-            <div className="min-h-[200px] bg-background">
-                <Awards movieId={movie.id} />
+            {/* Main Cast */}
+            <div className="py-8 flex flex-col items-center gap-y-4 relative">
+                <h2 className="text-2xl font-semibold">Main Cast</h2>
+                <div className="flex flex-row gap-x-8 pb-10">
+                    {movie.credits?.cast
+                        .slice(0, 6)
+                        .map(c => (
+                            <div key={c.credit_id} className='flex items-center flex-col'>
+                                <div className="w-[125px] h-[125px] overflow-hidden rounded-full inset-0 flex items-center justify-center">
+                                    {c.profile_path ? (
+                                        <Image
+                                            src={`https://image.tmdb.org/t/p/w200${c.profile_path}`}
+                                            alt={c.name}
+                                            height={125}
+                                            width={125}
+                                            style={{ objectFit: "cover" }}
+                                            className='pt-4 mb-2'
+                                            priority
+                                        />
+                                    ) : (
+                                        <div className="w-full h-full flex items-center justify-center bg-gray-600 text-black text-xs select-none">
+                                            No Image
+                                        </div>
+                                    )}
+                                </div>
+                                <div className="">
+                                    <p className="font-semibold">{c.name}</p>
+                                    <p className="text-[0.9rem] text-gray-400">{c.character}</p>
+                                </div>
+                            </div>
+                        ))}
+                </div>
+                <p onClick={() => setActiveTab("credits")} className="absolute bottom-4 right-[100px] border-b-2 cursor-pointer">Full Cast & Crew</p>
             </div>
 
-            <div className="" style={{ backgroundColor: movie.colors.darkMuted }}>
-                <Collection movie={movie} />
-            </div>
+            <Awards movieId={movie.id} />
+            <Collection movie={movie} />
         </>
     )
 }

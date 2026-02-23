@@ -8,7 +8,7 @@ import Availability from "./Availability";
 import Credits from "./Credits";
 
 // all available tabs
-type TabKey = "about" | "availability" | "credits" | "more_like_this";
+export type TabKey = "about" | "availability" | "credits" | "more_like_this";
 
 type MovieTabsProps = {
     movie: MovieById;
@@ -93,22 +93,20 @@ export default function MovieTabs({ movie }: MovieTabsProps) {
                 }}
             />
 
-            <div className="mt-4 text-white">
-                {activeTab === "about" &&
-                    <AboutMovie movie={movie}/>
-                }
+            {activeTab === "about" &&
+                <AboutMovie setActiveTab={setActiveTab} movie={movie}/>
+            }
 
-                {activeTab === "availability" &&
-                    <Availability movie={movie}/>
-                }
-                {activeTab === "credits" &&
-                    <Credits movieId={movie.id} />
-                }
+            {activeTab === "availability" &&
+                <Availability movie={movie}/>
+            }
+            {activeTab === "credits" &&
+                <Credits movieId={movie.id} />
+            }
 
-                {activeTab === "more_like_this" &&
-                    <p>More like more_like_this content here...</p>
-                }
-            </div>
+            {activeTab === "more_like_this" &&
+                <p>More like more_like_this content here...</p>
+            }
         </div>
     );
 }
