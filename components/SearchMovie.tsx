@@ -37,16 +37,18 @@ export default function SearchMovie({ onClose }: { onClose: () => void }) {
         : [];
 
     return (
-        <div className="flex items-center justify-center flex-col w-full gap-4 py-4">
-            <input
-                id="movie-search"
-                value={movieName}
-                onChange={(e) => setMovieName(e.target.value)}
-                placeholder="Movie Name"
-                className="p-2 rounded w-[300px] bg-black border-none outline-none"
-            />
+        <div className="flex items-start flex-col">
+            <div className="absolute left-6 bottom-3">
+                <input
+                    id="movie-search"
+                    value={movieName}
+                    onChange={(e) => setMovieName(e.target.value)}
+                    placeholder="Movie Name"
+                    className="p-2 ml-2 w-[300px] bg-transparent border-none outline-none placeholder:text-white"
+                />
 
-            <div className="w-[300px] h-[2px] -mt-2 bg-white"></div>
+                <div className="w-[300px] h-[2px] -mt-1 ml-2 bg-white"></div>
+            </div>
 
             {searchQuery.isLoading && <p className="text-white">Loading...</p>}
             {searchQuery.error && (
