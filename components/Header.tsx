@@ -49,9 +49,9 @@ export default function Header() {
     : [];
 
   return (
-    <header className="w-full py-4 px-8 fixed z-40" >
+    <header className="w-full py-4 px-8 fixed z-40 pointer-events-none">
       <nav className="flex justify-between items-start">
-        <Link href="/" className="text-xl font-bold text-gray-800 hover:text-blue-600 transition-colors">
+        <Link href="/" className="pointer-events-auto text-xl font-bold text-gray-800 hover:text-blue-600 transition-colors">
           Superblog
         </Link>
         <div className={`bg-secondary px-4 rounded-full 
@@ -64,7 +64,7 @@ export default function Header() {
             {/* top items */}
             <div className="flex flex-row items-center justify-between h-[60px]">
               {search && (
-                <div className="">
+                <div className="pointer-events-auto">
                   <input
                     id="movie-search"
                     value={movieName}
@@ -80,7 +80,7 @@ export default function Header() {
               <div className="flex flex-row items-center space-x-4">
                 <button
                   onClick={() => { setSearch(prev => !prev); setDebouncedName(""); setMovieName("") }}
-                  className="flex items-center p-1"
+                  className="flex items-center p-1 pointer-events-auto"
                 >
                   <svg
                     xmlns="http://www.w3.org/2000/svg"
@@ -113,7 +113,7 @@ export default function Header() {
                   ) :
                   (session ? (
                     <>
-                      <div className="flex items-center">
+                      <div className="flex items-center pointer-events-auto">
                         <Link href={`/user/${slugifyUsername(session.user.name)}`}>
                           {session.user?.image &&
                             <Image
@@ -144,7 +144,7 @@ export default function Header() {
             )}
 
             {sortedResults.length > 0 && (
-              <div className="max-h-[85vh] overflow-y-auto flex flex-col gap-2 mt-4">
+              <div className="max-h-[85vh] overflow-y-auto custom-scrollbar flex flex-col gap-2 mt-4">
                 <p className="text-white font-semibold text-xl">Movies</p>
                 {sortedResults.map((movie: Movie, index) => {
                   // Get slug "title-year-id" : "ratatouille-2007-2062"
@@ -155,20 +155,20 @@ export default function Header() {
 
                   return (
                     <React.Fragment key={movie.id}>
-                      <Link href={`/movies/${slug}`} onClick={() => setSearch(false)}>
-                        <div className="flex flex-row px-2 pb-3 rounded-lg items-center gap-4 hover:bg-gray-700 cursor-pointer transition-colors">
-                          <div className="rounded-lg w-[75px] h-[112px] relative">
+                      <Link href={`/movies/${slug}`} className='pointer-events-auto' onClick={() => { setSearch(false); setDebouncedName(""); setMovieName("") }}>
+                        <div className="group flex flex-row px-2 pb-3 rounded-lg items-center gap-4 cursor-pointer">
+                          <div className="w-[75px] h-[112px] relative">
                             {movie.poster_path ? (
                               <Image
                                 src={`https://image.tmdb.org/t/p/w300${movie.poster_path}`}
                                 alt={`${movie.title} poster`}
                                 fill
-                                style={{ objectFit: 'cover' }}
                                 priority
                                 sizes="75px"
+                                className='rounded-md object-cover group-hover:shadow-[7px_7px_0px_-2px_rgba(256,256,256,1)] transition-shadow duration-300'
                               />
                             ) : (
-                                <div className="w-full h-full flex items-center justify-center text-gray-400 text-xs select-none bg-gray-700">
+                                <div className="rounded-md group-hover:shadow-[7px_7px_0px_-2px_rgba(256,256,256,1)] transition-shadow duration-300 w-full h-full flex items-center justify-center text-gray-400 text-xs select-none bg-gray-700">
                                 No Image
                               </div>
                             )}

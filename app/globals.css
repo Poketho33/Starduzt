@@ -25,6 +25,7 @@ body {
 
 /* WebKit browsers */
 .custom-scrollbar::-webkit-scrollbar {
+  width: 8px;
   height: 8px;
 }
 
@@ -43,6 +44,6 @@ body {
 
 /* Firefox */
 .custom-scrollbar {
-  scrollbar-width: thin;
+  scrollbar-width: auto;
   scrollbar-color: rgba(255,255,255,0.4) transparent;
 }

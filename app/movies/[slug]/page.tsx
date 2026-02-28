@@ -3,6 +3,7 @@ import 'server-only';
 import { notFound, redirect } from "next/navigation";
 import { trpc } from "@/trpc/server";
 import Image from 'next/image';
+import { slugifyMovie } from '@/lib/tmdb/slugifyMovie';
 
 import MovieTabs from './MovieTabs';
 import ClientSide from './clientSide';
@@ -105,12 +106,9 @@ export default async function MoviePage({
     if (!movie) notFound();
 
     const year = movie.release_date
-        ? movie.release_date.split("-")[0]
-        : "unknown";
-
-    const correctSlug = `${movie.title
-        .toLowerCase()
-        .replace(/[^a-z0-9]+/g, "-")}-${year}-${movie.id}`;
+    ? movie.release_date.split("-")[0]
+    : "unknown";
+    const correctSlug = slugifyMovie(movie.title, year, movie.id);
 
     if (slug !== correctSlug) {
         redirect(`/${correctSlug}`);

@@ -124,9 +124,9 @@ export default function MovieTabs({ setActiveTab, movie }: MovieTabsProps) {
             {/* Main Cast */}
             <div className="py-8 flex flex-col items-center gap-y-4 relative">
                 <h2 className="text-2xl font-semibold">Main Cast</h2>
-                <div className="flex flex-row gap-x-8 pb-10">
+                <div className="flex flex-row gap-x-10 pb-10">
                     {movie.credits?.cast
-                        .slice(0, 6)
+                        .slice(0, 5)
                         .map(c => (
                             <div key={c.credit_id} className='flex items-center flex-col'>
                                 <div className="w-[125px] h-[125px] overflow-hidden rounded-full inset-0 flex items-center justify-center">

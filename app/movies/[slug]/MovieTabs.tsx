@@ -101,7 +101,7 @@ export default function MovieTabs({ movie }: MovieTabsProps) {
                 <Availability movie={movie}/>
             }
             {activeTab === "credits" &&
-                <Credits movieId={movie.id} />
+                <Credits movie={movie} />
             }
 
             {activeTab === "more_like_this" &&

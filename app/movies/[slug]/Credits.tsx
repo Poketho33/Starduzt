@@ -1,9 +1,7 @@
 'use client'
 
-import { useState } from "react";
-import { trpc } from '@/trpc/client';
 import Image from 'next/image';
-import clsx from "clsx";
+import type { MovieById } from "./page";
 
 type Credits = {
     cast: Array<{
@@ -21,100 +19,82 @@ type Credits = {
 };
 
 type MovieTabsProps = {
-    movieId: number;
+    movie: MovieById;
 };
 
-export default function Credits({ movieId }: MovieTabsProps) {
-    const searchQuery = trpc.tmdb.searchCrew.useQuery<Credits>(
-        { query: movieId },
-        {
-            enabled: !!movieId,
-        }
-    );
-
-    const crewNum = searchQuery.data?.crew.length || 0;
-    const castNum = searchQuery.data?.cast.length || 0;
-
-    const [showAllCast, setshowAllCast] = useState(false);
-    // const [showAllCrew, setshowAllCrew] = useState(false);
+export default function Credits({ movie }: MovieTabsProps) {
+    const crewNum = movie.credits?.crew.length || 0;
+    const castNum = movie.credits?.cast.length || 0;
 
     return (
-        <>
-        {searchQuery.isLoading && <p>Loading credits...</p>}
-        {searchQuery.error && <p>Error loading credits</p>}
+        <div className='flex flex-row gap-x-12 px-12 py-6 w-full'>
+            <div className="w-[50%]">
+                <h2 className="text-xl font-semibold mb-4">
+                    Cast ({castNum})
+                </h2>
 
-        {/* Crew */}
-        <h2 className="text-xl font-semibold mb-4">
-            Crew ({crewNum})
-        </h2>
-
-        {/* Cast */}
-        <h2 className="text-xl font-semibold mb-4">
-            Cast ({castNum})
-        </h2>
-
-        {searchQuery.data && searchQuery.data.cast.length > 16 && !showAllCast ? (
-            <button
-                onClick={() => setshowAllCast(true)}
-                className="mt-4 px-4 py-2 bg-gray-700 rounded hover:bg-gray-600"
-            >
-                Show More
-            </button>
-        ) : (
-            <button
-                onClick={() => setshowAllCast(false)}
-                className="mt-4 px-4 py-2 bg-gray-700 rounded hover:bg-gray-600"
-            >
-                Show Less
-            </button>
-        )}
-
-        {searchQuery.data && (
-                <>
-                    <div
-                        className={clsx(
-                            "relative w-full overflow-hidden",
-                            !showAllCast && "max-h-[300px]"
-                        )}
-                    >
-                        <div className="grid lg:grid-cols-8 gap-4">
-                            {searchQuery.data.cast
-                                .slice(0, showAllCast ? searchQuery.data.cast.length : 16)
-                                .map(c => (
-                                    <div key={c.credit_id}>
-                                        <div className="w-[130px] h-[160px] overflow-hidden rounded inset-0 flex items-center justify-center pt-3 mb-2">
-                                            {c.profile_path ? (
-                                                <Image
-                                                    src={`https://image.tmdb.org/t/p/w200${c.profile_path}`}
-                                                    alt={c.name}
-                                                    height={160}
-                                                    width={130}
-                                                    style={{ objectFit: "cover" }}
-                                                    priority
-                                                />
-                                            ) : (
-                                                <div className="w-full h-full flex items-center justify-center text-gray-400 text-xs select-none">
-                                                    No Image
-                                                </div>
-                                            )}
-                                        </div>
-                                        <p className="font-semibold">{c.name}</p>
-                                        <p className="text-[0.9rem] text-gray-400">{c.character}</p>
+                {movie.credits && (
+                    <div className="grid lg:grid-cols-4 gap-2 gap-y-4">
+                        {movie.credits.cast
+                            .map(c => (
+                                <div key={c.credit_id}>
+                                    <div className="w-[120px] h-[150px] overflow-hidden rounded-md inset-0 flex items-center justify-center pt-3 mb-2">
+                                        {c.profile_path ? (
+                                            <Image
+                                                src={`https://image.tmdb.org/t/p/w200${c.profile_path}`}
+                                                alt={c.name}
+                                                height={150}
+                                                width={120}
+                                                className='object-cover'
+                                                priority
+                                            />
+                                        ) : (
+                                            <div className="w-full h-full flex items-center justify-center text-gray-400 text-xs select-none">
+                                                No Image
+                                            </div>
+                                        )}
                                     </div>
-                                ))}
-                        </div>
-
-                        {/* gradient overlay if not showing all cast */}
-                        {!showAllCast && (
-                            <div className="absolute bottom-0 left-0 right-0 h-16 pointer-events-none"
-                                style={{
-                                    background: "linear-gradient(to top, rgba(0,0,0,0.8), transparent)"
-                                }}
-                            />
-                        )}
+                                    <p className="font-semibold">{c.name}</p>
+                                    <p className="text-[0.9rem] text-gray-400">{c.character}</p>
+                                </div>
+                            ))}
                     </div>
-                </>
-        )}
-    </>
+                )}
+            </div>
+
+
+            <div className="w-[50%]">
+                <h2 className="text-xl font-semibold mb-4">
+                    Crew ({crewNum})
+                </h2>
+                {movie.credits && (
+                    <div className="grid lg:grid-cols-4 gap-2 gap-y-4">
+                        {movie.credits.crew
+                            .map(c => (
+                                <div key={c.credit_id}>
+                                    <div className="w-[120px] h-[150px] overflow-hidden rounded-md inset-0 flex items-center justify-center pt-3 mb-2">
+                                        {c.profile_path ? (
+                                            <Image
+                                                src={`https://image.tmdb.org/t/p/w200${c.profile_path}`}
+                                                alt={c.name}
+                                                height={150}
+                                                width={120}
+                                                className='object-cover'
+                                                priority
+                                            />
+                                        ) : (
+                                            <div className="w-full h-full flex items-center justify-center text-gray-400 text-xs select-none">
+                                                No Image
+                                            </div>
+                                        )}
+                                    </div>
+                                    <p className="font-semibold">{c.name}</p>
+                                    <p className="text-[0.9rem] text-gray-400">{c.job}</p>
+                                </div>
+                            ))}
+                    </div>
+                )}
+            </div>
+        </div>
     );
 }
