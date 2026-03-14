@@ -7,6 +7,14 @@ import { useState, useEffect, useMemo, useRef } from 'react';
 import type { Dispatch, SetStateAction, RefObject } from "react";
 import type { D3DragEvent } from "d3";
 
+type WorldMapProps = {
+    ISOcountries: {
+        numericToAlpha2: (code: string | number) => string;
+    };
+    countryProviderMap: Record<string, any>;
+    secondaryColor: string;
+};
+
 const width = 500;
 const height = 500;
 
@@ -54,8 +62,11 @@ function createDragBehavior({
 }
 
 
-export default function WorldMap({ ISOcountries, countryProviderMap, secondaryColor }: any) {
-
+export default function WorldMap({
+    ISOcountries,
+    countryProviderMap,
+    secondaryColor,
+}: WorldMapProps){
     const [world, setWorld] = useState<any>(null);
     const [worldLowRes, setWorldLowRes] = useState<any>(null);
     const canvasRef = useRef<HTMLCanvasElement | null>(null);

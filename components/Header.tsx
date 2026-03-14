@@ -59,7 +59,7 @@ export default function Header() {
                         transition-width duration-700 ease-in-out
                         overflow-x-hidden
                         ${search ? "w-[550px]" : ""}
-                        rounded-3xl
+                        rounded-2xl
         `}>
             {/* top items */}
             <div className="flex flex-row items-center justify-between h-[60px]">
