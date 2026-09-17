@@ -54,7 +54,7 @@ export default function Header() {
         <Link href="/" className="pointer-events-auto text-xl font-bold text-gray-800 hover:text-blue-600 transition-colors">
           Superblog
         </Link>
-        <div className={`bg-secondary px-4 rounded-full 
+        <div className={`bg-secondary px-2 rounded-full 
                         shadow-[5px_5px_10px_rgba(0,0,0,0.15)] 
                         transition-width duration-700 ease-in-out
                         overflow-x-hidden
@@ -64,7 +64,7 @@ export default function Header() {
             {/* top items */}
             <div className="flex flex-row items-center justify-between h-[60px]">
               {search && (
-                <div className="pointer-events-auto">
+                <div className="pointer-events-auto pl-4">
                   <input
                     id="movie-search"
                     value={movieName}
@@ -118,9 +118,10 @@ export default function Header() {
                           {session.user?.image &&
                             <Image
                               src={session.user?.image}
-                              width={30}
-                              height={30}
+                              width={45}
+                              height={45}
                               alt="user profile icon"
+                              className='rounded-full'
                             />
                           }
                         </Link>

@@ -6,6 +6,10 @@ import { headers } from "next/headers";
 import { slugifyUsername } from '@/lib/user/slugifyUsername';
 import { redirect } from 'next/navigation'
 
+import Image from 'next/image';
+
+import Favorite from './Favorite';
+
 type paramsType = Promise<{ slug: string }>;
 
 export default async function UserPage({
@@ -26,9 +30,30 @@ export default async function UserPage({
 
     
     return (
-        <div className="">
-            <p className="">{session?.user.name}</p>
-            <p className="">{slugifyUsername("John Doe 22")}</p>
+        <div className="pt-[150px] px-[175px] flex flex-row space-x-20">
+            {/* Fixed on the left */}
+            <div className="space-y-4">
+                {session.user?.image &&
+                    <Image
+                        src={session.user?.image}
+                        width={200}
+                        height={200}
+                        alt="user profile icon"
+                        className='rounded-full'
+                    />
+                }
+                <p className="font-bold text-xl">{session?.user.name}</p>
+                <div className="">hi, I'm the creator of this website. </div>
+                <button className="bg-secondary">Edit profile</button>
+
+                {/* Amount of follower / following */}
+                {/* Achievements maybe? */}
+            </div>
+
+            <Favorite slug={slug}/>
+            <div className="">
+
+            </div>
         </div>
     )
 }
