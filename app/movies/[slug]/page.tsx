@@ -90,7 +90,7 @@ export default async function MoviePage({
     return (
         <div className="relative">
             {movie.backdrop_path && (
-                <div className="w-full max-h-[550px] absolute inset-0">
+                <div className="w-full h-[650px] absolute inset-0">
                     <Image
                         src={`https://image.tmdb.org/t/p/original${movie.backdrop_path}`}
                         alt={`${movie.title} backdrop`}
@@ -104,14 +104,14 @@ export default async function MoviePage({
             )}
 
             <div
-                className="relative h-[550px] p-8 pb-10 text-white flex flex-col justify-end"
+                className="relative h-[650px] p-8 pb-6 text-white flex flex-col justify-end"
                 style={{
                     backgroundImage:
                         `linear-gradient(to right, var(--background) 20%, rgba(0,0,0,0) 60%)`,
                 }}
             >
                 <h1
-                    className='font-bold text-6xl max-w-[420px] max-h-[200px] line-clamp-3 mb-4 pb-1 overflow-hidden'
+                    className='font-bold text-6xl max-w-[620px] max-h-[200px] line-clamp-3 mb-4 pb-1 overflow-hidden'
                     style={{
                         textWrap: "pretty",
                     }}
