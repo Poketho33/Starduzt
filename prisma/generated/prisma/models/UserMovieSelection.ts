@@ -259,7 +259,7 @@ export type UserMovieSelectionScalarWhereWithAggregatesInput = {
 export type UserMovieSelectionCreateInput = {
   id?: string
   order: number
-  userProfile: Prisma.UserProfileCreateNestedOneWithoutPersonalSelectionsInput
+  userProfile: Prisma.UserProfileCreateNestedOneWithoutPersonalSelectionInput
   movie: Prisma.MovieCreateNestedOneWithoutSelectedByInput
 }
 
@@ -273,7 +273,7 @@ export type UserMovieSelectionUncheckedCreateInput = {
 export type UserMovieSelectionUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   order?: Prisma.IntFieldUpdateOperationsInput | number
-  userProfile?: Prisma.UserProfileUpdateOneRequiredWithoutPersonalSelectionsNestedInput
+  userProfile?: Prisma.UserProfileUpdateOneRequiredWithoutPersonalSelectionNestedInput
   movie?: Prisma.MovieUpdateOneRequiredWithoutSelectedByNestedInput
 }
 
@@ -482,7 +482,7 @@ export type UserMovieSelectionScalarWhereInput = {
 export type UserMovieSelectionCreateWithoutMovieInput = {
   id?: string
   order: number
-  userProfile: Prisma.UserProfileCreateNestedOneWithoutPersonalSelectionsInput
+  userProfile: Prisma.UserProfileCreateNestedOneWithoutPersonalSelectionInput
 }
 
 export type UserMovieSelectionUncheckedCreateWithoutMovieInput = {
@@ -550,7 +550,7 @@ export type UserMovieSelectionCreateManyMovieInput = {
 export type UserMovieSelectionUpdateWithoutMovieInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   order?: Prisma.IntFieldUpdateOperationsInput | number
-  userProfile?: Prisma.UserProfileUpdateOneRequiredWithoutPersonalSelectionsNestedInput
+  userProfile?: Prisma.UserProfileUpdateOneRequiredWithoutPersonalSelectionNestedInput
 }
 
 export type UserMovieSelectionUncheckedUpdateWithoutMovieInput = {

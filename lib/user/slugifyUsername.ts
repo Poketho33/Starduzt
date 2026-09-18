@@ -8,3 +8,11 @@ export function slugifyUsername(username: string): string {
         .replace(/-{2,}/g, "-")
         .replace(/^-+|-+$/g, "");
 }
+
+export function deslugifyUsername(slug: string): string {
+  if (!slug) return "";
+
+  return slug
+    .replace(/-/g, " ")
+    .replace(/\b\w/g, (char) => char.toUpperCase());
+}

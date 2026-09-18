@@ -6,18 +6,19 @@ import { headers } from "next/headers";
 
 // Context is called for every request
 export async function createTRPCContext() {
-  "use server";
   const session = await auth.api.getSession({
     headers: await headers(), 
   });
 
 
   return {
-    user: session?.user,
+    user: session?.user ?? null,
   };
 }
 
-const t = initTRPC.context<typeof createTRPCContext>().create();
+export type Context = Awaited<ReturnType<typeof createTRPCContext>>;
+
+const t = initTRPC.context<Context>().create();
 
 const isAuthed = t.middleware(({ ctx, next }) => {
   if (!ctx.user) {

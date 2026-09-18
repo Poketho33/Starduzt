@@ -3,10 +3,12 @@ import { trpc } from "@/trpc/client";
 import MovieCard from "@/components/MovieCard";
 
 type MovieTabsProps = {
-    slug: string;
+    movies: Array<{
+        imgURL: string;
+    }>;
 };
 
-export default function Favorite({ slug }: MovieTabsProps) {
+export default function Favorite({ movies }: MovieTabsProps) {
     // trpc call to get favorite movies
 
     return (

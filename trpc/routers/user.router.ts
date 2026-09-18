@@ -1,8 +1,10 @@
 import { z } from "zod";
-import { protectedProcedure, createTRPCRouter } from '@/trpc/init';
+import { protectedProcedure, createTRPCRouter, baseProcedure } from '@/trpc/init';
 
 import { GetFavoriteMovie, RemoveFavoriteMovie, SetFavoriteMovie } from "@/lib/user/favorite";
 import { GetWatchListMovie, RemoveWatchListMovie, SetWatchListMovie } from "@/lib/user/watchList";
+import { UpdateSettings } from "@/lib/user/settings";
+import { GetUserProfile } from "@/lib/user/profile";
 
 export const userRouter = createTRPCRouter({
 
@@ -11,6 +13,7 @@ export const userRouter = createTRPCRouter({
     .input(
       z.object({
         tmdbId: z.number(),
+        title: z.string().min(1),
         movieURL: z.string().min(1).optional(),
       })
     )
@@ -18,6 +21,7 @@ export const userRouter = createTRPCRouter({
         const result = await SetFavoriteMovie({
           userId: ctx.user.id,
             movieTMDBId: input.tmdbId,
+            movieTitle: input.title,
             movieURL: input.movieURL ?? null,
         });
         return result;
@@ -92,6 +96,41 @@ export const userRouter = createTRPCRouter({
       const result = await RemoveWatchListMovie({
         userId: ctx.user.id,
         movieTMDBId: input.tmdbId,
+      });
+      return result;
+    }),
+
+
+  // profile items
+  updateSettings: protectedProcedure
+    .input(
+      z.object({
+        username: z.string(),
+        bio: z.string(),
+        mood: z.string(),
+        obsession: z.string(),
+      })
+    )
+    .mutation(async ({ input, ctx }) => {
+      const result = await UpdateSettings({
+        userId: ctx.user.id,
+        username: input.username,
+        bio: input.bio,
+        mood: input.mood,
+        obsession: input.obsession,
+      });
+      return result;
+    }),
+
+  getUserProfile: baseProcedure
+    .input(
+      z.object({
+        username: z.string(),
+      })
+    )
+    .query(async ({ input }) => {
+      const result = await GetUserProfile({
+        username: input.username,
       });
       return result;
     }),

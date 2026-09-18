@@ -136,7 +136,10 @@ export type VerificationScalarFieldEnum = (typeof VerificationScalarFieldEnum)[k
 
 export const UserProfileScalarFieldEnum = {
   id: 'id',
-  userId: 'userId'
+  userId: 'userId',
+  bio: 'bio',
+  mood: 'mood',
+  movieId: 'movieId'
 } as const
 
 export type UserProfileScalarFieldEnum = (typeof UserProfileScalarFieldEnum)[keyof typeof UserProfileScalarFieldEnum]

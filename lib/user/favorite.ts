@@ -4,18 +4,21 @@ import { TRPCError } from "@trpc/server";
 export async function SetFavoriteMovie({
     userId,
     movieTMDBId,
+    movieTitle,
     movieURL
 }: {
     userId: string;
     movieTMDBId: number;
+    movieTitle: string;
     movieURL: string | null;
 }) {
     try {
         const movie = await prisma.movie.upsert({
             where: { tmdbId: movieTMDBId },
-            update: {},
+            update: { imgURL: movieURL },
             create: {
                 tmdbId: movieTMDBId,
+                title: movieTitle,
                 imgURL: movieURL
             }
         });
