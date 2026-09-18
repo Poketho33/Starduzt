@@ -158,6 +158,7 @@ export type UserProfileWhereInput = {
   NOT?: Prisma.UserProfileWhereInput | Prisma.UserProfileWhereInput[]
   id?: Prisma.StringFilter<"UserProfile"> | string
   userId?: Prisma.StringFilter<"UserProfile"> | string
+  personalSelections?: Prisma.UserMovieSelectionListRelationFilter
   favoriteMovies?: Prisma.MovieListRelationFilter
   watchList?: Prisma.MovieListRelationFilter
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
@@ -166,6 +167,7 @@ export type UserProfileWhereInput = {
 export type UserProfileOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
+  personalSelections?: Prisma.UserMovieSelectionOrderByRelationAggregateInput
   favoriteMovies?: Prisma.MovieOrderByRelationAggregateInput
   watchList?: Prisma.MovieOrderByRelationAggregateInput
   user?: Prisma.UserOrderByWithRelationInput
@@ -177,6 +179,7 @@ export type UserProfileWhereUniqueInput = Prisma.AtLeast<{
   AND?: Prisma.UserProfileWhereInput | Prisma.UserProfileWhereInput[]
   OR?: Prisma.UserProfileWhereInput[]
   NOT?: Prisma.UserProfileWhereInput | Prisma.UserProfileWhereInput[]
+  personalSelections?: Prisma.UserMovieSelectionListRelationFilter
   favoriteMovies?: Prisma.MovieListRelationFilter
   watchList?: Prisma.MovieListRelationFilter
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
@@ -200,6 +203,7 @@ export type UserProfileScalarWhereWithAggregatesInput = {
 
 export type UserProfileCreateInput = {
   id?: string
+  personalSelections?: Prisma.UserMovieSelectionCreateNestedManyWithoutUserProfileInput
   favoriteMovies?: Prisma.MovieCreateNestedManyWithoutFavoritedByInput
   watchList?: Prisma.MovieCreateNestedManyWithoutWatchlistedByInput
   user: Prisma.UserCreateNestedOneWithoutProfileInput
@@ -208,12 +212,14 @@ export type UserProfileCreateInput = {
 export type UserProfileUncheckedCreateInput = {
   id?: string
   userId: string
+  personalSelections?: Prisma.UserMovieSelectionUncheckedCreateNestedManyWithoutUserProfileInput
   favoriteMovies?: Prisma.MovieUncheckedCreateNestedManyWithoutFavoritedByInput
   watchList?: Prisma.MovieUncheckedCreateNestedManyWithoutWatchlistedByInput
 }
 
 export type UserProfileUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  personalSelections?: Prisma.UserMovieSelectionUpdateManyWithoutUserProfileNestedInput
   favoriteMovies?: Prisma.MovieUpdateManyWithoutFavoritedByNestedInput
   watchList?: Prisma.MovieUpdateManyWithoutWatchlistedByNestedInput
   user?: Prisma.UserUpdateOneRequiredWithoutProfileNestedInput
@@ -222,6 +228,7 @@ export type UserProfileUpdateInput = {
 export type UserProfileUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
+  personalSelections?: Prisma.UserMovieSelectionUncheckedUpdateManyWithoutUserProfileNestedInput
   favoriteMovies?: Prisma.MovieUncheckedUpdateManyWithoutFavoritedByNestedInput
   watchList?: Prisma.MovieUncheckedUpdateManyWithoutWatchlistedByNestedInput
 }
@@ -268,6 +275,11 @@ export type UserProfileListRelationFilter = {
 
 export type UserProfileOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
+}
+
+export type UserProfileScalarRelationFilter = {
+  is?: Prisma.UserProfileWhereInput
+  isNot?: Prisma.UserProfileWhereInput
 }
 
 export type UserProfileCreateNestedOneWithoutUserInput = {
@@ -378,14 +390,30 @@ export type UserProfileUncheckedUpdateManyWithoutWatchListNestedInput = {
   deleteMany?: Prisma.UserProfileScalarWhereInput | Prisma.UserProfileScalarWhereInput[]
 }
 
+export type UserProfileCreateNestedOneWithoutPersonalSelectionsInput = {
+  create?: Prisma.XOR<Prisma.UserProfileCreateWithoutPersonalSelectionsInput, Prisma.UserProfileUncheckedCreateWithoutPersonalSelectionsInput>
+  connectOrCreate?: Prisma.UserProfileCreateOrConnectWithoutPersonalSelectionsInput
+  connect?: Prisma.UserProfileWhereUniqueInput
+}
+
+export type UserProfileUpdateOneRequiredWithoutPersonalSelectionsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserProfileCreateWithoutPersonalSelectionsInput, Prisma.UserProfileUncheckedCreateWithoutPersonalSelectionsInput>
+  connectOrCreate?: Prisma.UserProfileCreateOrConnectWithoutPersonalSelectionsInput
+  upsert?: Prisma.UserProfileUpsertWithoutPersonalSelectionsInput
+  connect?: Prisma.UserProfileWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserProfileUpdateToOneWithWhereWithoutPersonalSelectionsInput, Prisma.UserProfileUpdateWithoutPersonalSelectionsInput>, Prisma.UserProfileUncheckedUpdateWithoutPersonalSelectionsInput>
+}
+
 export type UserProfileCreateWithoutUserInput = {
   id?: string
+  personalSelections?: Prisma.UserMovieSelectionCreateNestedManyWithoutUserProfileInput
   favoriteMovies?: Prisma.MovieCreateNestedManyWithoutFavoritedByInput
   watchList?: Prisma.MovieCreateNestedManyWithoutWatchlistedByInput
 }
 
 export type UserProfileUncheckedCreateWithoutUserInput = {
   id?: string
+  personalSelections?: Prisma.UserMovieSelectionUncheckedCreateNestedManyWithoutUserProfileInput
   favoriteMovies?: Prisma.MovieUncheckedCreateNestedManyWithoutFavoritedByInput
   watchList?: Prisma.MovieUncheckedCreateNestedManyWithoutWatchlistedByInput
 }
@@ -408,18 +436,21 @@ export type UserProfileUpdateToOneWithWhereWithoutUserInput = {
 
 export type UserProfileUpdateWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  personalSelections?: Prisma.UserMovieSelectionUpdateManyWithoutUserProfileNestedInput
   favoriteMovies?: Prisma.MovieUpdateManyWithoutFavoritedByNestedInput
   watchList?: Prisma.MovieUpdateManyWithoutWatchlistedByNestedInput
 }
 
 export type UserProfileUncheckedUpdateWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  personalSelections?: Prisma.UserMovieSelectionUncheckedUpdateManyWithoutUserProfileNestedInput
   favoriteMovies?: Prisma.MovieUncheckedUpdateManyWithoutFavoritedByNestedInput
   watchList?: Prisma.MovieUncheckedUpdateManyWithoutWatchlistedByNestedInput
 }
 
 export type UserProfileCreateWithoutFavoriteMoviesInput = {
   id?: string
+  personalSelections?: Prisma.UserMovieSelectionCreateNestedManyWithoutUserProfileInput
   watchList?: Prisma.MovieCreateNestedManyWithoutWatchlistedByInput
   user: Prisma.UserCreateNestedOneWithoutProfileInput
 }
@@ -427,6 +458,7 @@ export type UserProfileCreateWithoutFavoriteMoviesInput = {
 export type UserProfileUncheckedCreateWithoutFavoriteMoviesInput = {
   id?: string
   userId: string
+  personalSelections?: Prisma.UserMovieSelectionUncheckedCreateNestedManyWithoutUserProfileInput
   watchList?: Prisma.MovieUncheckedCreateNestedManyWithoutWatchlistedByInput
 }
 
@@ -437,6 +469,7 @@ export type UserProfileCreateOrConnectWithoutFavoriteMoviesInput = {
 
 export type UserProfileCreateWithoutWatchListInput = {
   id?: string
+  personalSelections?: Prisma.UserMovieSelectionCreateNestedManyWithoutUserProfileInput
   favoriteMovies?: Prisma.MovieCreateNestedManyWithoutFavoritedByInput
   user: Prisma.UserCreateNestedOneWithoutProfileInput
 }
@@ -444,6 +477,7 @@ export type UserProfileCreateWithoutWatchListInput = {
 export type UserProfileUncheckedCreateWithoutWatchListInput = {
   id?: string
   userId: string
+  personalSelections?: Prisma.UserMovieSelectionUncheckedCreateNestedManyWithoutUserProfileInput
   favoriteMovies?: Prisma.MovieUncheckedCreateNestedManyWithoutFavoritedByInput
 }
 
@@ -492,8 +526,53 @@ export type UserProfileUpdateManyWithWhereWithoutWatchListInput = {
   data: Prisma.XOR<Prisma.UserProfileUpdateManyMutationInput, Prisma.UserProfileUncheckedUpdateManyWithoutWatchListInput>
 }
 
+export type UserProfileCreateWithoutPersonalSelectionsInput = {
+  id?: string
+  favoriteMovies?: Prisma.MovieCreateNestedManyWithoutFavoritedByInput
+  watchList?: Prisma.MovieCreateNestedManyWithoutWatchlistedByInput
+  user: Prisma.UserCreateNestedOneWithoutProfileInput
+}
+
+export type UserProfileUncheckedCreateWithoutPersonalSelectionsInput = {
+  id?: string
+  userId: string
+  favoriteMovies?: Prisma.MovieUncheckedCreateNestedManyWithoutFavoritedByInput
+  watchList?: Prisma.MovieUncheckedCreateNestedManyWithoutWatchlistedByInput
+}
+
+export type UserProfileCreateOrConnectWithoutPersonalSelectionsInput = {
+  where: Prisma.UserProfileWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserProfileCreateWithoutPersonalSelectionsInput, Prisma.UserProfileUncheckedCreateWithoutPersonalSelectionsInput>
+}
+
+export type UserProfileUpsertWithoutPersonalSelectionsInput = {
+  update: Prisma.XOR<Prisma.UserProfileUpdateWithoutPersonalSelectionsInput, Prisma.UserProfileUncheckedUpdateWithoutPersonalSelectionsInput>
+  create: Prisma.XOR<Prisma.UserProfileCreateWithoutPersonalSelectionsInput, Prisma.UserProfileUncheckedCreateWithoutPersonalSelectionsInput>
+  where?: Prisma.UserProfileWhereInput
+}
+
+export type UserProfileUpdateToOneWithWhereWithoutPersonalSelectionsInput = {
+  where?: Prisma.UserProfileWhereInput
+  data: Prisma.XOR<Prisma.UserProfileUpdateWithoutPersonalSelectionsInput, Prisma.UserProfileUncheckedUpdateWithoutPersonalSelectionsInput>
+}
+
+export type UserProfileUpdateWithoutPersonalSelectionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  favoriteMovies?: Prisma.MovieUpdateManyWithoutFavoritedByNestedInput
+  watchList?: Prisma.MovieUpdateManyWithoutWatchlistedByNestedInput
+  user?: Prisma.UserUpdateOneRequiredWithoutProfileNestedInput
+}
+
+export type UserProfileUncheckedUpdateWithoutPersonalSelectionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  favoriteMovies?: Prisma.MovieUncheckedUpdateManyWithoutFavoritedByNestedInput
+  watchList?: Prisma.MovieUncheckedUpdateManyWithoutWatchlistedByNestedInput
+}
+
 export type UserProfileUpdateWithoutFavoriteMoviesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  personalSelections?: Prisma.UserMovieSelectionUpdateManyWithoutUserProfileNestedInput
   watchList?: Prisma.MovieUpdateManyWithoutWatchlistedByNestedInput
   user?: Prisma.UserUpdateOneRequiredWithoutProfileNestedInput
 }
@@ -501,6 +580,7 @@ export type UserProfileUpdateWithoutFavoriteMoviesInput = {
 export type UserProfileUncheckedUpdateWithoutFavoriteMoviesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
+  personalSelections?: Prisma.UserMovieSelectionUncheckedUpdateManyWithoutUserProfileNestedInput
   watchList?: Prisma.MovieUncheckedUpdateManyWithoutWatchlistedByNestedInput
 }
 
@@ -511,6 +591,7 @@ export type UserProfileUncheckedUpdateManyWithoutFavoriteMoviesInput = {
 
 export type UserProfileUpdateWithoutWatchListInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  personalSelections?: Prisma.UserMovieSelectionUpdateManyWithoutUserProfileNestedInput
   favoriteMovies?: Prisma.MovieUpdateManyWithoutFavoritedByNestedInput
   user?: Prisma.UserUpdateOneRequiredWithoutProfileNestedInput
 }
@@ -518,6 +599,7 @@ export type UserProfileUpdateWithoutWatchListInput = {
 export type UserProfileUncheckedUpdateWithoutWatchListInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
+  personalSelections?: Prisma.UserMovieSelectionUncheckedUpdateManyWithoutUserProfileNestedInput
   favoriteMovies?: Prisma.MovieUncheckedUpdateManyWithoutFavoritedByNestedInput
 }
 
@@ -532,11 +614,13 @@ export type UserProfileUncheckedUpdateManyWithoutWatchListInput = {
  */
 
 export type UserProfileCountOutputType = {
+  personalSelections: number
   favoriteMovies: number
   watchList: number
 }
 
 export type UserProfileCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  personalSelections?: boolean | UserProfileCountOutputTypeCountPersonalSelectionsArgs
   favoriteMovies?: boolean | UserProfileCountOutputTypeCountFavoriteMoviesArgs
   watchList?: boolean | UserProfileCountOutputTypeCountWatchListArgs
 }
@@ -549,6 +633,13 @@ export type UserProfileCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.
    * Select specific fields to fetch from the UserProfileCountOutputType
    */
   select?: Prisma.UserProfileCountOutputTypeSelect<ExtArgs> | null
+}
+
+/**
+ * UserProfileCountOutputType without action
+ */
+export type UserProfileCountOutputTypeCountPersonalSelectionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.UserMovieSelectionWhereInput
 }
 
 /**
@@ -569,6 +660,7 @@ export type UserProfileCountOutputTypeCountWatchListArgs<ExtArgs extends runtime
 export type UserProfileSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   userId?: boolean
+  personalSelections?: boolean | Prisma.UserProfile$personalSelectionsArgs<ExtArgs>
   favoriteMovies?: boolean | Prisma.UserProfile$favoriteMoviesArgs<ExtArgs>
   watchList?: boolean | Prisma.UserProfile$watchListArgs<ExtArgs>
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -594,6 +686,7 @@ export type UserProfileSelectScalar = {
 
 export type UserProfileOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId", ExtArgs["result"]["userProfile"]>
 export type UserProfileInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  personalSelections?: boolean | Prisma.UserProfile$personalSelectionsArgs<ExtArgs>
   favoriteMovies?: boolean | Prisma.UserProfile$favoriteMoviesArgs<ExtArgs>
   watchList?: boolean | Prisma.UserProfile$watchListArgs<ExtArgs>
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -609,6 +702,7 @@ export type UserProfileIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.
 export type $UserProfilePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "UserProfile"
   objects: {
+    personalSelections: Prisma.$UserMovieSelectionPayload<ExtArgs>[]
     favoriteMovies: Prisma.$MoviePayload<ExtArgs>[]
     watchList: Prisma.$MoviePayload<ExtArgs>[]
     user: Prisma.$UserPayload<ExtArgs>
@@ -1010,6 +1104,7 @@ readonly fields: UserProfileFieldRefs;
  */
 export interface Prisma__UserProfileClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
+  personalSelections<T extends Prisma.UserProfile$personalSelectionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserProfile$personalSelectionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$UserMovieSelectionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   favoriteMovies<T extends Prisma.UserProfile$favoriteMoviesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserProfile$favoriteMoviesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MoviePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   watchList<T extends Prisma.UserProfile$watchListArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserProfile$watchListArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MoviePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   user<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
@@ -1437,6 +1532,30 @@ export type UserProfileDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.I
    * Limit how many UserProfiles to delete.
    */
   limit?: number
+}
+
+/**
+ * UserProfile.personalSelections
+ */
+export type UserProfile$personalSelectionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the UserMovieSelection
+   */
+  select?: Prisma.UserMovieSelectionSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the UserMovieSelection
+   */
+  omit?: Prisma.UserMovieSelectionOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.UserMovieSelectionInclude<ExtArgs> | null
+  where?: Prisma.UserMovieSelectionWhereInput
+  orderBy?: Prisma.UserMovieSelectionOrderByWithRelationInput | Prisma.UserMovieSelectionOrderByWithRelationInput[]
+  cursor?: Prisma.UserMovieSelectionWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.UserMovieSelectionScalarFieldEnum | Prisma.UserMovieSelectionScalarFieldEnum[]
 }
 
 /**

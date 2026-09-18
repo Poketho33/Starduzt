@@ -389,7 +389,8 @@ export const ModelName = {
   Account: 'Account',
   Verification: 'Verification',
   UserProfile: 'UserProfile',
-  Movie: 'Movie'
+  Movie: 'Movie',
+  UserMovieSelection: 'UserMovieSelection'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -405,7 +406,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "session" | "account" | "verification" | "userProfile" | "movie"
+    modelProps: "user" | "session" | "account" | "verification" | "userProfile" | "movie" | "userMovieSelection"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -853,6 +854,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    UserMovieSelection: {
+      payload: Prisma.$UserMovieSelectionPayload<ExtArgs>
+      fields: Prisma.UserMovieSelectionFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.UserMovieSelectionFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserMovieSelectionPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.UserMovieSelectionFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserMovieSelectionPayload>
+        }
+        findFirst: {
+          args: Prisma.UserMovieSelectionFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserMovieSelectionPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.UserMovieSelectionFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserMovieSelectionPayload>
+        }
+        findMany: {
+          args: Prisma.UserMovieSelectionFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserMovieSelectionPayload>[]
+        }
+        create: {
+          args: Prisma.UserMovieSelectionCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserMovieSelectionPayload>
+        }
+        createMany: {
+          args: Prisma.UserMovieSelectionCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.UserMovieSelectionCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserMovieSelectionPayload>[]
+        }
+        delete: {
+          args: Prisma.UserMovieSelectionDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserMovieSelectionPayload>
+        }
+        update: {
+          args: Prisma.UserMovieSelectionUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserMovieSelectionPayload>
+        }
+        deleteMany: {
+          args: Prisma.UserMovieSelectionDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.UserMovieSelectionUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.UserMovieSelectionUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserMovieSelectionPayload>[]
+        }
+        upsert: {
+          args: Prisma.UserMovieSelectionUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserMovieSelectionPayload>
+        }
+        aggregate: {
+          args: Prisma.UserMovieSelectionAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateUserMovieSelection>
+        }
+        groupBy: {
+          args: Prisma.UserMovieSelectionGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.UserMovieSelectionGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.UserMovieSelectionCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.UserMovieSelectionCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -965,6 +1040,16 @@ export const MovieScalarFieldEnum = {
 } as const
 
 export type MovieScalarFieldEnum = (typeof MovieScalarFieldEnum)[keyof typeof MovieScalarFieldEnum]
+
+
+export const UserMovieSelectionScalarFieldEnum = {
+  id: 'id',
+  userProfileId: 'userProfileId',
+  movieId: 'movieId',
+  order: 'order'
+} as const
+
+export type UserMovieSelectionScalarFieldEnum = (typeof UserMovieSelectionScalarFieldEnum)[keyof typeof UserMovieSelectionScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -1160,6 +1245,7 @@ export type GlobalOmitConfig = {
   verification?: Prisma.VerificationOmit
   userProfile?: Prisma.UserProfileOmit
   movie?: Prisma.MovieOmit
+  userMovieSelection?: Prisma.UserMovieSelectionOmit
 }
 
 /* Types for Logging */

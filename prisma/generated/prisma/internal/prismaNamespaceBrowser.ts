@@ -56,7 +56,8 @@ export const ModelName = {
   Account: 'Account',
   Verification: 'Verification',
   UserProfile: 'UserProfile',
-  Movie: 'Movie'
+  Movie: 'Movie',
+  UserMovieSelection: 'UserMovieSelection'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -148,6 +149,16 @@ export const MovieScalarFieldEnum = {
 } as const
 
 export type MovieScalarFieldEnum = (typeof MovieScalarFieldEnum)[keyof typeof MovieScalarFieldEnum]
+
+
+export const UserMovieSelectionScalarFieldEnum = {
+  id: 'id',
+  userProfileId: 'userProfileId',
+  movieId: 'movieId',
+  order: 'order'
+} as const
+
+export type UserMovieSelectionScalarFieldEnum = (typeof UserMovieSelectionScalarFieldEnum)[keyof typeof UserMovieSelectionScalarFieldEnum]
 
 
 export const SortOrder = {

@@ -1,24 +1,24 @@
 import { trpc } from "@/trpc/client";
 
-import { Carattere } from "next/font/google";
-
-const carattere = Carattere({
-    subsets: ["latin"],
-    weight: "400",
-    display: "swap",
-});
+import MovieCard from "@/components/MovieCard";
 
 type MovieTabsProps = {
     slug: string;
 };
 
-export default function Awards({ slug }: MovieTabsProps) {
+export default function Favorite({ slug }: MovieTabsProps) {
     // trpc call to get favorite movies
 
     return (
         <div className="">
-            <p className="">Your personal selection</p>
-            <p>{slug}</p>
+            <p className="font-bold pb-4">Favorites</p>
+            <div className="flex flex-row space-x-4">
+                <MovieCard title="hi" poster_path="" />
+                <MovieCard title="hi" poster_path="" />
+                <MovieCard title="hi" poster_path="" />
+                <MovieCard title="hi" poster_path="" />
+                <MovieCard title="hi" poster_path="" />
+            </div>
 
         </div>
     );

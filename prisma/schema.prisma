@@ -84,6 +84,10 @@ model UserProfile {
   id        String @id @default(cuid())
   userId    String @unique
 
+  // top 5 movies
+  personalSelections UserMovieSelection[]
+
+  // movie lists
   favoriteMovies Movie[] @relation("FavoriteMovies")
   watchList      Movie[] @relation("WatchListMovies")
 
@@ -95,6 +99,20 @@ model Movie {
   tmdbId Int    @unique
   imgURL String?
 
-  favoritedBy UserProfile[] @relation("FavoriteMovies")
+  selectedBy    UserMovieSelection[]
+  favoritedBy   UserProfile[] @relation("FavoriteMovies")
   watchlistedBy UserProfile[] @relation("WatchListMovies")
+}
+
+model UserMovieSelection {
+  id            String      @id @default(cuid())
+  userProfileId String
+  movieId       String
+  order         Int
+
+  userProfile UserProfile @relation(fields: [userProfileId], references: [id], onDelete: Cascade)
+  movie       Movie       @relation(fields: [movieId], references: [id], onDelete: Cascade)
+
+  @@unique([userProfileId, movieId])
+  @@index([userProfileId, order])
 }

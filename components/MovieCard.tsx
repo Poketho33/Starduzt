@@ -18,7 +18,7 @@ export default function MovieCard({ title, poster_path }: MovieTabsProps) {
                     />
                 </div>
             ) : (
-                    <div className="w-[180px] h-[250px] rounded-md flex items-center justify-center text-gray-400 text-xs select-none">
+                <div className="w-[180px] h-[250px] rounded-md flex items-center justify-center bg-gray-800 text-gray-400 text-xs select-none">
                     No Image
                 </div>
             )}
