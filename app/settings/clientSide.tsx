@@ -16,7 +16,7 @@ type ProfileFormProps = {
     userId: string;
     bio?: string;
     mood?: string;
-    obsession?: string;
+    obsession?: number;
 }
 
 export default function UserPage({ user, profile }: {user: UserProps, profile: ProfileFormProps | null}) { 
@@ -27,7 +27,7 @@ export default function UserPage({ user, profile }: {user: UserProps, profile: P
     const [name, setName] = useState(user.name);
     const [bio, setBio] = useState(profile?.bio ?? "");
     const [mood, setMood] = useState(profile?.mood ?? "");
-    const [obsession, setObsession] = useState(profile?.obsession ?? "");
+    const [obsession, setObsession] = useState(profile?.obsession ?? -1);
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
@@ -104,6 +104,18 @@ export default function UserPage({ user, profile }: {user: UserProps, profile: P
                                     className="w-full resize-none rounded-md border-2 border-gray-600 bg-transparent p-2 font-mono text-sm leading-tight whitespace-pre-wrap"
                                 />
                             </div>
+                        </div>
+
+                        <div className="">
+                            <input 
+                                value={obsession} 
+                                type='number'
+                                onChange={(e) =>{
+                                    const val = e.target.valueAsNumber;
+                                    setObsession(isNaN(val) ? -1 : val);
+                                }}
+                                className='p-2 bg-transparent border-solid border-gray-600 border-2 rounded-md' 
+                            />
                         </div>
                     </div>
                 </div>

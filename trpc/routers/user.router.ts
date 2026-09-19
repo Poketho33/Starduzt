@@ -5,6 +5,7 @@ import { GetFavoriteMovie, RemoveFavoriteMovie, SetFavoriteMovie } from "@/lib/u
 import { GetWatchListMovie, RemoveWatchListMovie, SetWatchListMovie } from "@/lib/user/watchList";
 import { UpdateSettings } from "@/lib/user/settings";
 import { GetUserProfile } from "@/lib/user/profile";
+import { SearchByUrl } from '@/lib/tmdb/search';
 
 export const userRouter = createTRPCRouter({
 
@@ -13,16 +14,21 @@ export const userRouter = createTRPCRouter({
     .input(
       z.object({
         tmdbId: z.number(),
-        title: z.string().min(1),
-        movieURL: z.string().min(1).optional(),
       })
     )
     .mutation(async ({ input, ctx }) => {
+        // get movie title and img url
+        const url = `https://api.themoviedb.org/3/movie/${encodeURIComponent(input.tmdbId)}`;
+
+        const movie = await SearchByUrl({
+            tmdbUrl: url,
+        });
+
         const result = await SetFavoriteMovie({
           userId: ctx.user.id,
-            movieTMDBId: input.tmdbId,
-            movieTitle: input.title,
-            movieURL: input.movieURL ?? null,
+          movieTMDBId: input.tmdbId,
+          movieTitle: movie.title,
+          movieURL: movie.poster_path ?? null,
         });
         return result;
     }),
@@ -55,19 +61,26 @@ export const userRouter = createTRPCRouter({
       return result;
     }),
 
+
   // Watch list
   setWatchListMovie: protectedProcedure
     .input(
       z.object({
         tmdbId: z.number(),
-        movieURL: z.string().min(1).optional(),
       })
     )
     .mutation(async ({ input, ctx }) => {
+      const url = `https://api.themoviedb.org/3/movie/${encodeURIComponent(input.tmdbId)}`;
+
+      const movie = await SearchByUrl({
+          tmdbUrl: url,
+      });
+
       const result = await SetWatchListMovie({
         userId: ctx.user.id,
         movieTMDBId: input.tmdbId,
-        movieURL: input.movieURL ?? null,
+        movieTitle: movie.title,
+        movieURL: movie.poster_path ?? null,
       });
       return result;
     }),
@@ -108,16 +121,26 @@ export const userRouter = createTRPCRouter({
         username: z.string(),
         bio: z.string(),
         mood: z.string(),
-        obsession: z.string(),
+        obsession: z.number().positive(),
       })
     )
     .mutation(async ({ input, ctx }) => {
+      const url = `https://api.themoviedb.org/3/movie/${encodeURIComponent(input.obsession)}`;
+
+      const movie = await SearchByUrl({
+          tmdbUrl: url,
+      });
+
       const result = await UpdateSettings({
         userId: ctx.user.id,
         username: input.username,
         bio: input.bio,
         mood: input.mood,
-        obsession: input.obsession,
+        obsession: {
+          tmdbId: movie.id,
+          title: movie.title,
+          imgUrl: movie.poster_path ?? null
+        },
       });
       return result;
     }),

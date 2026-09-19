@@ -12,28 +12,61 @@ export async function UpdateSettings({
     username: string;
     bio: string;
     mood: string;
-    obsession: string;
+    obsession: {
+        tmdbId: number,
+        title: string,
+        imgUrl: string | null,
+    } | null;
 }) {
     try {
         await prisma.user.update({
             where: { id: userId },
-            data: { 
-                name: username,
-            }
+            data: { name: username }
         });
 
-        if(obsession != ""){
+        // if(obsession){
+        //     const movie = await prisma.movie.upsert({
+        //         where: { tmdbId: obsession.tmdbId },
+        //         update: { 
+        //             imgURL: obsession.imgUrl,
+        //             title: obsession.title,
+        //         },
+        //         create: {
+        //             tmdbId: obsession.tmdbId,
+        //             title: obsession.title,
+        //             imgURL: obsession.imgUrl
+        //         }
+        //     });
+        // }
 
-        }
+        const movieRelation = obsession ?
+        {
+            connectOrCreate: {
+                where: { tmdbId: obsession.tmdbId },
+                create: {
+                    tmdbId: obsession.tmdbId,
+                    title: obsession.title,
+                    imgURL: obsession.imgUrl,
+                },
+            },
+        } : undefined;
 
         await prisma.userProfile.upsert({
             where: { userId: userId },
             update: { 
                 bio: bio,
                 mood: mood,
-                movieId: obsession,
+                obsession: obsession ? 
+                movieRelation : {
+                    disconnect: true
+                },
             },
-            create: { userId: userId, bio: bio, mood: mood }
+            create: { 
+                user: { connect: { id: userId } },
+                bio: bio, 
+                mood: mood,
+                ...(obsession && { obsession: movieRelation }),
+            }
         });
 
         return { success: true };

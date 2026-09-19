@@ -101,10 +101,10 @@ model UserProfile {
 }
 
 model Movie {
-  id     String  @id @default(cuid())
-  tmdbId Int     @unique
+  id     String   @id @default(cuid())
+  tmdbId Int      @unique
 
-  title   String
+  title   String  @default("Untitled Movie")
   imgURL  String?
 
   selectedBy UserMovieSelection[]

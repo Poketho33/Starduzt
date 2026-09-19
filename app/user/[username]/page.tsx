@@ -71,7 +71,7 @@ export default async function UserPage({
                             </div>
                             {userProfile.profile.obsession.imgURL &&
                                 <Image
-                                    src={userProfile.profile.obsession.imgURL}
+                                    src={`https://image.tmdb.org/t/p/w300${userProfile.profile.obsession.imgURL}`}
                                     alt={`${userProfile.profile.obsession.title} poster`}
                                     width={55}
                                     height={55}

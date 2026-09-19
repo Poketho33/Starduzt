@@ -15,7 +15,10 @@ export async function SetFavoriteMovie({
     try {
         const movie = await prisma.movie.upsert({
             where: { tmdbId: movieTMDBId },
-            update: { imgURL: movieURL },
+            update: { 
+                imgURL: movieURL,
+                title: movieTitle,
+            },
             create: {
                 tmdbId: movieTMDBId,
                 title: movieTitle,
@@ -23,20 +26,36 @@ export async function SetFavoriteMovie({
             }
         });
 
-        const profile = await prisma.userProfile.upsert({
-            where: { userId: userId },
-            update: {},
-            create: { userId: userId }
-        });
+        // const profile = await prisma.userProfile.upsert({
+        //     where: { userId: userId },
+        //     update: {},
+        //     create: { userId: userId }
+        // });
 
-        await prisma.userProfile.update({
-            where: { id: profile.id },
-            data: {
+        // await prisma.userProfile.update({
+        //     where: { id: profile.id },
+        //     data: {
+        //         favoriteMovies: {
+        //             connect: { id: movie.id }
+        //         }
+        //     }
+        // });
+
+        // shortened the above into one db call
+        await prisma.userProfile.upsert({
+            where: { userId: userId },
+            update: { 
+                favoriteMovies: {
+                    connect: { id: movie.id }
+                }
+            },
+            create: {
+                userId: userId,
                 favoriteMovies: {
                     connect: { id: movie.id }
                 }
             }
-        });
+        })
 
         return { success: true };
     } catch (error: unknown) {

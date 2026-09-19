@@ -162,7 +162,6 @@ export default function MoviePage({ movie } : HeaderProps) {
                             setFavoriteAnimation("enter");
                             TRPC_SET_FAVORITE_MOVIE.mutate({
                                 tmdbId: movie.id,
-                                movieURL: movie.backdrop_path ?? undefined
                             });
                         }else{
                             TRPC_REMOVE_FAVORITE_MOVIE.mutate({
@@ -278,7 +277,6 @@ export default function MoviePage({ movie } : HeaderProps) {
                             if (!watchList) {
                                 TRPC_SET_WATCHLIST_MOVIE.mutate({
                                     tmdbId: movie.id,
-                                    movieURL: movie.backdrop_path ?? undefined
                                 });
                             } else {
                                 TRPC_REMOVE_WATCHLIST_MOVIE.mutate({

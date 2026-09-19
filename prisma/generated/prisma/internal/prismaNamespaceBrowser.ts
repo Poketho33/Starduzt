@@ -148,6 +148,7 @@ export type UserProfileScalarFieldEnum = (typeof UserProfileScalarFieldEnum)[key
 export const MovieScalarFieldEnum = {
   id: 'id',
   tmdbId: 'tmdbId',
+  title: 'title',
   imgURL: 'imgURL'
 } as const
 
