@@ -14,10 +14,9 @@ export const tmdbRouter = createTRPCRouter({
         .query(async ({ input }) => {
             const url = `https://api.themoviedb.org/3/search/movie?query=${encodeURIComponent(input.query)}&include_adult=false`;
 
-            const res = await SearchByUrl({
+            return await SearchByUrl({
                 tmdbUrl: url,
             });
-            return res;
         }),
 
     // About
@@ -75,10 +74,9 @@ export const tmdbRouter = createTRPCRouter({
         .query(async ({ input }) => {
             const url = `https://api.themoviedb.org/3/collection/${input.collectionId}`;
 
-            const res = await SearchByUrl({
+            return await SearchByUrl({
                 tmdbUrl: url,
             });
-            return res;
         }),
 
     // Crew
@@ -89,10 +87,9 @@ export const tmdbRouter = createTRPCRouter({
         .query(async ({ input }) => {
             const url = `https://api.themoviedb.org/3/movie/${encodeURIComponent(input.query)}/credits`;
 
-            const res = await SearchByUrl({
+            return await SearchByUrl({
                 tmdbUrl: url,
             });
-            return res;
         }),
 
     // Availability
@@ -103,9 +100,8 @@ export const tmdbRouter = createTRPCRouter({
         .query(async ({ input }) => {
             const url = `https://api.themoviedb.org/3/movie/${input.query}/watch/providers`;
 
-            const res = await SearchByUrl({
+            return await SearchByUrl({
                 tmdbUrl: url,
             });
-            return res;
         }),
 });

@@ -1,26 +1,37 @@
-import { trpc } from "@/trpc/client";
+
 
 import MovieCard from "@/components/MovieCard";
-import Image from "next/image";
 
 type MovieTabsProps = {
-    slug: string;
+    movies: Array<{
+        id: string;
+        order: number;
+        movie: {
+            id: string;
+            tmdbId: number;
+            title: string;
+            imgURL?: string | null;
+        };
+    }>;
 };
 
-export default function PersonalSelection({ slug }: MovieTabsProps) {
-    // trpc call to get favorite movies
+export default function PersonalSelection({ movies }: MovieTabsProps) {
 
     return (
         <div className="">
 
             {/* Personal Selection */}
-            <p className="font-bold pb-4">Your personal selection</p>
+            <p className="font-bold pb-4">Personal selection</p>
+
             <div className="flex flex-row space-x-4">
-                <MovieCard title="hi" poster_path="" />
-                <MovieCard title="hi" poster_path="" />
-                <MovieCard title="hi" poster_path="" />
-                <MovieCard title="hi" poster_path="" />
-                <MovieCard title="hi" poster_path="" />
+                {movies.map((item) => (
+                    <MovieCard 
+                        key={item.id}
+                        tmdbId={item.movie.tmdbId}
+                        title={item.movie.title} 
+                        poster_path={item.movie.imgURL ?? ""} 
+                    />
+                ))}
             </div>
 
         </div>

@@ -56,9 +56,9 @@ export default async function UserPage({
                 </div>
             </div>
 
-            <div className="flex flex-col space-y-12">
+            <div className="flex flex-col space-y-8">
                 {/* Highlights */}
-                <div className="mb-8 flex flex-row justify-between items-end">
+                <div className="flex flex-row justify-between items-end">
                     <div className="flex flex-row space-x-8 mt-4 text-gray-300">
                         <p className=""><span className="text-4xl font-bold">218</span> movies</p>
                         <p className=""><span className="text-4xl font-bold">100</span> series</p>
@@ -82,8 +82,8 @@ export default async function UserPage({
                     }
                 </div>
 
-                <PersonalSelection movies={userProfile.profile?.personalSelection}/>
-                <Favorite movies={userProfile.profile?.favoriteMovies}/>
+                <PersonalSelection movies={userProfile.profile?.personalSelection ?? []} />
+                <Favorite movies={userProfile.profile?.favoriteMovies ?? []} />
 
             </div>
 

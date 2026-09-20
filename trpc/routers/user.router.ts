@@ -3,7 +3,7 @@ import { protectedProcedure, createTRPCRouter, baseProcedure } from '@/trpc/init
 
 import { GetFavoriteMovie, RemoveFavoriteMovie, SetFavoriteMovie } from "@/lib/user/favorite";
 import { GetWatchListMovie, RemoveWatchListMovie, SetWatchListMovie } from "@/lib/user/watchList";
-import { UpdateSettings } from "@/lib/user/settings";
+import { UpdateSettings, updatePersonalSelection } from "@/lib/user/settings";
 import { GetUserProfile } from "@/lib/user/profile";
 import { SearchByUrl } from '@/lib/tmdb/search';
 
@@ -24,13 +24,12 @@ export const userRouter = createTRPCRouter({
             tmdbUrl: url,
         });
 
-        const result = await SetFavoriteMovie({
+        return await SetFavoriteMovie({
           userId: ctx.user.id,
           movieTMDBId: input.tmdbId,
           movieTitle: movie.title,
           movieURL: movie.poster_path ?? null,
         });
-        return result;
     }),
 
   getFavorite: protectedProcedure
@@ -40,11 +39,10 @@ export const userRouter = createTRPCRouter({
       })
     )
     .query(async ({ input, ctx }) => {
-      const result = await GetFavoriteMovie({
+      return await GetFavoriteMovie({
         userId: ctx.user.id,
         movieTMDBId: input.tmdbId,
       });
-      return result;
     }),
 
   removeFavorite: protectedProcedure
@@ -54,11 +52,10 @@ export const userRouter = createTRPCRouter({
       })
     )
     .mutation(async ({ input, ctx }) => {
-      const result = await RemoveFavoriteMovie({
+      return await RemoveFavoriteMovie({
         userId: ctx.user.id,
         movieTMDBId: input.tmdbId,
       });
-      return result;
     }),
 
 
@@ -76,13 +73,12 @@ export const userRouter = createTRPCRouter({
           tmdbUrl: url,
       });
 
-      const result = await SetWatchListMovie({
+      return await SetWatchListMovie({
         userId: ctx.user.id,
         movieTMDBId: input.tmdbId,
         movieTitle: movie.title,
         movieURL: movie.poster_path ?? null,
       });
-      return result;
     }),
 
   getWatchListMovie: protectedProcedure
@@ -92,11 +88,10 @@ export const userRouter = createTRPCRouter({
       })
     )
     .query(async ({ input, ctx }) => {
-      const result = await GetWatchListMovie({
+      return await GetWatchListMovie({
         userId: ctx.user.id,
         movieTMDBId: input.tmdbId,
       });
-      return result;
     }),
 
   removeWatchListMovie: protectedProcedure
@@ -106,11 +101,10 @@ export const userRouter = createTRPCRouter({
       })
     )
     .mutation(async ({ input, ctx }) => {
-      const result = await RemoveWatchListMovie({
+      return await RemoveWatchListMovie({
         userId: ctx.user.id,
         movieTMDBId: input.tmdbId,
       });
-      return result;
     }),
 
 
@@ -131,7 +125,7 @@ export const userRouter = createTRPCRouter({
           tmdbUrl: url,
       });
 
-      const result = await UpdateSettings({
+      return await UpdateSettings({
         userId: ctx.user.id,
         username: input.username,
         bio: input.bio,
@@ -142,8 +136,53 @@ export const userRouter = createTRPCRouter({
           imgUrl: movie.poster_path ?? null
         },
       });
-      return result;
     }),
+
+  updatePersonalSelection: protectedProcedure
+    .input(
+      z.object({
+        personalSelection: z.array(z.tuple([
+          z.number().min(-1),               // tmdbId
+          z.number().min(0).max(4), // order
+        ])).min(1).max(5, "Personal selection cannot exceed 5 items"),
+      })
+    )
+    .mutation(async ({ input, ctx }) => {
+      const deleteSelection: number[] = [];
+      const fetchTargets: { tmdbId: number; order: number }[] = [];
+
+      for (const [tmdbId, order] of input.personalSelection) {
+        if (tmdbId === -1) {
+          deleteSelection.push(order);
+        } else {
+          fetchTargets.push({ tmdbId, order });
+        }
+      }
+
+      const personalSelection = await Promise.all(
+        fetchTargets.map(async ({ tmdbId, order }) => {
+          const url = `https://api.themoviedb.org/3/movie/${encodeURIComponent(tmdbId)}`;
+
+          const movie = await SearchByUrl({ tmdbUrl: url });
+
+          return {
+            order,
+            movie: {
+              tmdbId: movie.id,
+              title: movie.title,
+              imgURL: movie.poster_path ?? null,
+            },
+          };
+        })
+      );
+
+
+      return await updatePersonalSelection({
+        userId: ctx.user.id,
+        deleteSelection: deleteSelection,
+        personalSelection: personalSelection
+      });
+  }),
 
   getUserProfile: baseProcedure
     .input(
@@ -152,10 +191,9 @@ export const userRouter = createTRPCRouter({
       })
     )
     .query(async ({ input }) => {
-      const result = await GetUserProfile({
+      return await GetUserProfile({
         username: input.username,
       });
-      return result;
     }),
 
 });

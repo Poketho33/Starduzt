@@ -152,7 +152,7 @@ export default function Header() {
                   const year = movie.release_date
                     ? movie.release_date.split("-")[0]
                     : "unknown";
-                  const slug = slugifyMovie(movie.title, year, movie.id);
+                  const slug = slugifyMovie(movie.title, movie.id);
 
                   return (
                     <React.Fragment key={movie.id}>

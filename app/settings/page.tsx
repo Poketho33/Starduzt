@@ -17,6 +17,15 @@ export default async function UserPage({}: {}) {
 
     const userProfile = await prisma.userProfile.findUnique({
         where: { userId: session.user.id },
+        include:{
+            obsession: true,
+            personalSelection: {
+                orderBy: { order: 'asc' },
+                include: {
+                    movie: true,
+                },
+            }
+        }
     });
     
     return (

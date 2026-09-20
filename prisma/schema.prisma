@@ -123,6 +123,5 @@ model UserMovieSelection {
   userProfile UserProfile @relation(fields: [userProfileId], references: [id], onDelete: Cascade)
   movie       Movie       @relation(fields: [movieId], references: [id], onDelete: Cascade)
 
-  @@unique([userProfileId, movieId])
-  @@index([userProfileId, order])
+  @@unique([userProfileId, order])
 }

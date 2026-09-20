@@ -223,7 +223,7 @@ export type UserMovieSelectionOrderByWithRelationInput = {
 
 export type UserMovieSelectionWhereUniqueInput = Prisma.AtLeast<{
   id?: string
-  userProfileId_movieId?: Prisma.UserMovieSelectionUserProfileIdMovieIdCompoundUniqueInput
+  userProfileId_order?: Prisma.UserMovieSelectionUserProfileIdOrderCompoundUniqueInput
   AND?: Prisma.UserMovieSelectionWhereInput | Prisma.UserMovieSelectionWhereInput[]
   OR?: Prisma.UserMovieSelectionWhereInput[]
   NOT?: Prisma.UserMovieSelectionWhereInput | Prisma.UserMovieSelectionWhereInput[]
@@ -232,7 +232,7 @@ export type UserMovieSelectionWhereUniqueInput = Prisma.AtLeast<{
   order?: Prisma.IntFilter<"UserMovieSelection"> | number
   userProfile?: Prisma.XOR<Prisma.UserProfileScalarRelationFilter, Prisma.UserProfileWhereInput>
   movie?: Prisma.XOR<Prisma.MovieScalarRelationFilter, Prisma.MovieWhereInput>
-}, "id" | "userProfileId_movieId">
+}, "id" | "userProfileId_order">
 
 export type UserMovieSelectionOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
@@ -313,9 +313,9 @@ export type UserMovieSelectionOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
 }
 
-export type UserMovieSelectionUserProfileIdMovieIdCompoundUniqueInput = {
+export type UserMovieSelectionUserProfileIdOrderCompoundUniqueInput = {
   userProfileId: string
-  movieId: string
+  order: number
 }
 
 export type UserMovieSelectionCountOrderByAggregateInput = {

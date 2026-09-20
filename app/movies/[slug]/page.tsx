@@ -108,7 +108,7 @@ export default async function MoviePage({
     const year = movie.release_date
     ? movie.release_date.split("-")[0]
     : "unknown";
-    const correctSlug = slugifyMovie(movie.title, year, movie.id);
+    const correctSlug = slugifyMovie(movie.title, movie.id);
 
     if (slug !== correctSlug) {
         redirect(`/${correctSlug}`);

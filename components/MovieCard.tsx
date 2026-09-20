@@ -1,13 +1,19 @@
 import Image from 'next/image';
+import Link from 'next/link';
+
+import { slugifyMovie } from '@/lib/tmdb/slugifyMovie';
 
 type MovieTabsProps = {
+    tmdbId: number;
     title: string;
     poster_path: string | null;
 };
 
-export default function MovieCard({ title, poster_path }: MovieTabsProps) {
+export default function MovieCard({ tmdbId, title, poster_path }: MovieTabsProps) {
+    const movieLink = slugifyMovie(title, tmdbId);
+
     return (
-        <div className={`flex justify-center flex-col gap-y-2`}>
+        <Link href={`/movies/${movieLink}`}>
             {poster_path ? (
                 <div className="w-[180px] h-[250px] rounded-md relative">
                     <Image
@@ -22,7 +28,7 @@ export default function MovieCard({ title, poster_path }: MovieTabsProps) {
                     No Image
                 </div>
             )}
-            <p className="max-w-[180px] line-clamp-1 text-sm">{title}</p>
-        </div>
+            {/* <p className="max-w-[180px] line-clamp-1 text-sm">{title}</p> */}
+        </Link>
     );
 }

@@ -4,6 +4,7 @@ import { trpc } from '@/trpc/client';
 
 import { useState } from 'react';
 import Image from 'next/image';
+import MovieCard from '@/components/MovieCard';
 
 type UserProps = {
     id: string;
@@ -12,31 +13,61 @@ type UserProps = {
 }
 
 type ProfileFormProps = {
-    id: string;
-    userId: string;
-    bio?: string;
-    mood?: string;
-    obsession?: number;
+    bio?: string | null;
+    mood?: string | null;
+    
+    obsession: {
+        tmdbId: number;
+        title: string;
+        imgURL?: string | null;
+    } | null;
+
+    personalSelection: Array<{
+        order: number;
+        movie: {
+            tmdbId: number;
+            title: string;
+            imgURL?: string | null;
+        };
+    }> | null;
 }
 
 export default function UserPage({ user, profile }: {user: UserProps, profile: ProfileFormProps | null}) { 
 
     const TRPC_UPDATE_SETTINGS = trpc.user.updateSettings.useMutation();
+    const TRPC_UPDATE_PERSONAL_SELECTION = trpc.user.updatePersonalSelection.useMutation({
+  onSuccess: (data) => {
+    console.log("Updated successfully!", data);
+  },
+  onError: (error) => {
+    // Captures 400 Bad Request, Zod errors, or 500 Server Errors
+    console.error("Mutation failed:", error.message);
+  },
+});
 
     // use states
     const [name, setName] = useState(user.name);
     const [bio, setBio] = useState(profile?.bio ?? "");
     const [mood, setMood] = useState(profile?.mood ?? "");
-    const [obsession, setObsession] = useState(profile?.obsession ?? -1);
+    const [obsession, setObsession] = useState(profile?.obsession?.tmdbId ?? -1);
+    const [personalSelection, setPersonalSelection] = useState<[number, number][]>(() => 
+        Array.from({ length: 5 }, (_, index) => {
+            const existing = profile?.personalSelection?.find((item) => item.order === index);
+            return [existing ? existing.movie.tmdbId : -1, index];
+        })
+    );
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
-        TRPC_UPDATE_SETTINGS.mutate({
-            username: name,
-            bio: bio,
-            mood: mood,
-            obsession: obsession,
-        });
+        // TRPC_UPDATE_SETTINGS.mutate({
+        //     username: name,
+        //     bio: bio,
+        //     mood: mood,
+        //     obsession: obsession,
+        // });
+        TRPC_UPDATE_PERSONAL_SELECTION.mutate({
+            personalSelection: personalSelection
+        })
     };
 
     return (
@@ -106,7 +137,8 @@ export default function UserPage({ user, profile }: {user: UserProps, profile: P
                             </div>
                         </div>
 
-                        <div className="">
+                        <div className="mt-8">
+                            <p className="text-sm mb-1 font-semibold">Current Obsession</p>
                             <input 
                                 value={obsession} 
                                 type='number'
@@ -117,16 +149,44 @@ export default function UserPage({ user, profile }: {user: UserProps, profile: P
                                 className='p-2 bg-transparent border-solid border-gray-600 border-2 rounded-md' 
                             />
                         </div>
+
+                        {
+
+                        }
+
+                        <div className="mt-8">
+                            <p className="text-sm mb-1 font-semibold">Your personal selection</p>
+                            <div className="flex flex-row space-x-4">
+                                {personalSelection.map(([tmdbId, order], index) => (
+                                <input
+                                    key={order}
+                                    type="number"
+                                    value={tmdbId === -1 ? "" : tmdbId}
+                                    onChange={(e) => {
+                                    const val = e.target.valueAsNumber;
+                                    const newId = isNaN(val) ? -1 : val;
+
+                                    setPersonalSelection((prev) =>
+                                        prev.map((item, i) => (i === index ? [newId, order] : item))
+                                    );
+                                    }}
+                                    placeholder={`Slot ${index + 1} TMDb ID`}
+                                    className="p-2 bg-transparent border-solid border-gray-600 border-2 rounded-md"
+                                />
+                                ))}
+                            </div>
+                        </div>
+
+                        <button 
+                            type="submit" 
+                            disabled={TRPC_UPDATE_PERSONAL_SELECTION.isPending}
+                            className="p-2 mt-12 bg-secondary rounded-md font-bold disabled:opacity-50"
+                        >
+                            {TRPC_UPDATE_PERSONAL_SELECTION.isPending ? "Saving..." : "Save Changes"}
+                        </button>
                     </div>
                 </div>
                 
-                <button 
-                    type="submit" 
-                    disabled={TRPC_UPDATE_SETTINGS.isPending}
-                    className="p-2 bg-secondary rounded-md font-bold disabled:opacity-50"
-                >
-                    {TRPC_UPDATE_SETTINGS.isPending ? "Saving..." : "Save Changes"}
-                </button>
             </form>
         </>
     )

@@ -44,6 +44,7 @@ export default function Collection({ movie }: MovieTabsProps) {
                 {collection.parts.map(part => (
                     <MovieCard
                         key={part.id}
+                        tmdbId={part.id}
                         title={part.title}
                         poster_path={part.poster_path}
                     />

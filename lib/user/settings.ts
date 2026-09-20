@@ -24,21 +24,6 @@ export async function UpdateSettings({
             data: { name: username }
         });
 
-        // if(obsession){
-        //     const movie = await prisma.movie.upsert({
-        //         where: { tmdbId: obsession.tmdbId },
-        //         update: { 
-        //             imgURL: obsession.imgUrl,
-        //             title: obsession.title,
-        //         },
-        //         create: {
-        //             tmdbId: obsession.tmdbId,
-        //             title: obsession.title,
-        //             imgURL: obsession.imgUrl
-        //         }
-        //     });
-        // }
-
         const movieRelation = obsession ?
         {
             connectOrCreate: {
@@ -70,6 +55,117 @@ export async function UpdateSettings({
         });
 
         return { success: true };
+    } catch (error: unknown) {
+        if (error instanceof TRPCError) {
+            throw error;
+        }
+
+        throw new TRPCError({
+            code: "INTERNAL_SERVER_ERROR",
+            message:
+                error instanceof Error
+                    ? error.message
+                    : "Unexpected server error",
+        });
+    }
+}
+
+
+export async function updatePersonalSelection({
+    userId,
+    deleteSelection,
+    personalSelection,
+} : {
+    userId: string,
+    deleteSelection?: number[] | null,
+    personalSelection?:{
+        order: number;
+        movie: {
+            tmdbId: number;
+            title: string;
+            imgURL?: string | null;
+        };
+    }[] | null
+}) {
+    if (personalSelection && personalSelection.length > 5) {
+        throw new TRPCError({
+            code: "BAD_REQUEST",
+            message: "Personal selection cannot exceed 5 items.",
+        });
+    }
+
+    try {
+        await prisma.$transaction(async (tx) => {
+
+            const profile = await tx.userProfile.upsert({
+                where: { userId },
+                update: {},
+                create: { userId },
+            });
+
+            // delete void movies in order
+            if (deleteSelection && deleteSelection.length > 0) {
+                await tx.userMovieSelection.deleteMany({
+                    where: {
+                        userProfileId: profile.id,
+                        order: { in: deleteSelection },
+                    },
+                });
+            }
+
+            if(!personalSelection || personalSelection.length == 0) return { success: true };
+
+            // upsert movies
+            const movies = await Promise.all(
+                personalSelection.map((item) =>
+                    tx.movie.upsert({
+                        where: { tmdbId: item.movie.tmdbId },
+                        update: {
+                            title: item.movie.title,
+                            imgURL: item.movie.imgURL,
+                        },
+                        create: {
+                            tmdbId: item.movie.tmdbId,
+                            title: item.movie.title,
+                            imgURL: item.movie.imgURL,
+                        },
+                    })
+                )
+            );
+
+            const movieMap = new Map<number, string>(
+                movies.map((movie) => [movie.tmdbId, movie.id])
+            );
+
+            // upsert user movie selections
+            await Promise.all(
+                personalSelection.map((item) => {
+                    const movieId = movieMap.get(item.movie.tmdbId);
+                    if (!movieId) {
+                        throw new Error(`Failed to resolve database ID for tmdbId: ${item.movie.tmdbId}`);
+                    }
+
+                    return tx.userMovieSelection.upsert({
+                        where: {
+                            userProfileId_order: {
+                                userProfileId: profile.id,
+                                order: item.order,
+                            },
+                        },
+                        update: {
+                            movieId
+                        },
+                        create: {
+                            userProfileId: profile.id,
+                            order: item.order,
+                            movieId,
+                        },
+                    });
+                })
+            );
+
+            return { success: true };
+        });
     } catch (error: unknown) {
         if (error instanceof TRPCError) {
             throw error;
