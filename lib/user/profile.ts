@@ -15,6 +15,7 @@ export async function GetUserProfile({
                 },
             },
             select: {
+                id: true,
                 name: true,
                 image: true,
                 profile: {

@@ -1,13 +1,17 @@
 import 'server-only'
 
 import Image from 'next/image';
-
-import PersonalSelection from './PersonalSelection';
-import Favorite from './Favorite';
 import Link from 'next/link';
 
 import { trpc } from '@/trpc/server';
 import { notFound } from 'next/navigation';
+import { auth } from '@/lib/auth';
+import { headers } from "next/headers";
+
+import PersonalSelection from './PersonalSelection';
+import Favorite from './Favorite';
+import WatchList from './WatchList';
+import RecentActivity from './RecentActivity';
 
 type paramsType = Promise<{ username: string }>;
 
@@ -24,11 +28,15 @@ export default async function UserPage({
         notFound();
     }
 
+    const session = await auth.api.getSession({
+        headers: await headers(),
+    });
+
     const { userProfile } = profileData;
     
     return (
         <div className="pt-[150px] px-[125px] flex flex-row justify-between">
-            {/* Fixed on the left */}
+            {/* Left side items */}
             <div className="max-w-[250px]">
                 {userProfile.image &&
                     <Image
@@ -43,7 +51,10 @@ export default async function UserPage({
                 <div className="text-sm whitespace-pre-wrap">
                     {userProfile.profile?.bio}
                 </div>
-                <Link href="/settings" className="block text-center bg-gray-700 mt-4 w-full py-2 rounded-xl text-sm">Edit profile</Link>
+
+                {session?.user?.id === userProfile.id &&
+                    <Link href="/settings" className="block text-center bg-gray-700 mt-4 w-full py-2 rounded-xl text-sm">Edit profile</Link>
+                }
 
                 <div className="flex flex-row space-x-1 my-4 text-gray-300">
                     <p className="text-sm">1 follower</p>
@@ -54,10 +65,15 @@ export default async function UserPage({
                 <div className="w-[250px] font-mono text-sm leading-tight whitespace-pre-wrap">
                     {userProfile.profile?.mood}
                 </div>
+
+                <div className="mt-12">
+                    <p className="text-sm font-semibold">Recent Activity</p>
+                    <p className="text-sm">coming soon...</p>
+                </div>
             </div>
 
+            {/* Right side items */}
             <div className="flex flex-col space-y-8">
-                {/* Highlights */}
                 <div className="flex flex-row justify-between items-end">
                     <div className="flex flex-row space-x-8 mt-4 text-gray-300">
                         <p className=""><span className="text-4xl font-bold">218</span> movies</p>
@@ -84,6 +100,8 @@ export default async function UserPage({
 
                 <PersonalSelection movies={userProfile.profile?.personalSelection ?? []} />
                 <Favorite movies={userProfile.profile?.favoriteMovies ?? []} />
+                <WatchList movies={userProfile.profile?.watchList ?? []} />
+                <RecentActivity movies={[]}/>
 
             </div>
 
