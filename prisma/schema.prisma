@@ -5,29 +5,30 @@
 // Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
 
 generator client {
-  provider = "prisma-client"
-  output   = "./generated/prisma"
+  provider        = "prisma-client"
+  output          = "./generated/prisma"
+  previewFeatures = ["postgresqlExtensions"]
 }
 
 datasource db {
-  provider = "postgresql"
+  provider   = "postgresql"
+  extensions = [citext]
 }
 
 model User {
   id            String    @id @default(cuid())
   email         String    @unique
-  name          String
+  name          String    @unique @db.Citext
   emailVerified Boolean   @default(false)
   image         String?
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
   sessions      Session[]
   accounts      Account[]
-  
+
+  profile UserProfile?
+
   @@map("user")
-
-
-  profile   UserProfile?
 }
 
 model Session {
@@ -78,23 +79,49 @@ model Verification {
   @@map("verification")
 }
 
-
-
 model UserProfile {
-  id        String @id @default(cuid())
-  userId    String @unique
+  id     String @id @default(cuid())
+  userId String @unique
 
+  bio       String?
+  mood      String?
+
+  // obsession
+  movieId   String?
+  obsession Movie?   @relation("Obsession", fields: [movieId], references: [id], onDelete: SetNull)
+
+  // top 5 movies
+  personalSelection UserMovieSelection[]
+
+  // movie lists
   favoriteMovies Movie[] @relation("FavoriteMovies")
   watchList      Movie[] @relation("WatchListMovies")
 
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user    User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
 model Movie {
-  id     String @id @default(cuid())
-  tmdbId Int    @unique
-  imgURL String?
+  id     String   @id @default(cuid())
+  tmdbId Int      @unique
 
-  favoritedBy UserProfile[] @relation("FavoriteMovies")
+  title   String  @default("Untitled Movie")
+  imgURL  String?
+
+  selectedBy UserMovieSelection[]
+
+  favoritedBy   UserProfile[] @relation("FavoriteMovies")
   watchlistedBy UserProfile[] @relation("WatchListMovies")
+  obsessionBy   UserProfile[] @relation("Obsession")
+}
+
+model UserMovieSelection {
+  id            String @id @default(cuid())
+  userProfileId String
+  movieId       String
+  order         Int
+
+  userProfile UserProfile @relation(fields: [userProfileId], references: [id], onDelete: Cascade)
+  movie       Movie       @relation(fields: [movieId], references: [id], onDelete: Cascade)
+
+  @@unique([userProfileId, order])
 }

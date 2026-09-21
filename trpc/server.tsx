@@ -8,7 +8,10 @@ import { appRouter } from './routers/_app';
 
 export const getQueryClient = cache(makeQueryClient);
 
-const caller = createCallerFactory(appRouter)(createTRPCContext);
+export const getCallerCtx = cache(createTRPCContext);
+
+const createCaller = createCallerFactory(appRouter);
+const caller = createCaller(getCallerCtx);
 
 type HydrationHelpers = ReturnType<typeof createHydrationHelpers<typeof appRouter>>;
 

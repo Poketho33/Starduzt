@@ -1,40 +1,72 @@
 'use client'
 
-import { trpc } from "@/trpc/client";
-// import { useState } from "react";
+import Image from "next/image";
+import { useEffect, useState } from "react";
+import type { MovieById, TMDBVideo } from "./page";
 
 type MovieTabsProps = {
-    movieId: number;
+    movie: MovieById;
 };
 
-export default function Trending({ movieId }: MovieTabsProps) {
-    const trailer = trpc.tmdb.getMovieTrailer.useQuery(
-        { movieId: movieId! },
-        { enabled: movieId !== null }
-    );
+export default function Trending({ movie }: MovieTabsProps) {
+    const trailer =
+        movie.videos.find(
+            (vid: TMDBVideo) =>
+                vid.type === "Trailer" &&
+                vid.site === "YouTube" &&
+                vid.official === true
+        ) ??
+        movie.videos.find(
+            (vid: TMDBVideo) =>
+                vid.type === "Trailer" &&
+                vid.site === "YouTube"
+        );
+
+    const [selected, setSelected] = useState<TMDBVideo | null>(null);
+
+    useEffect(() => {
+        if (trailer) {
+            setSelected(trailer);
+        }
+    }, [trailer]);
 
     return (
-        <div className="p-8">
-            {/* <h1 className="text-xl font-bold">
-                Movie Trailer
-            </h1> */}
+        <div className="p-12 lg:px-16">
+            <div className="h-[551px] flex flex-row justify-between">
+                {!trailer && <p>No trailer found.</p>}
 
-            {trailer.isLoading && <p>Loading trailer...</p>}
+                {selected && (
+                    <div className="">
+                        <iframe
+                            width="800"
+                            height="515"
+                            className="rounded-xl"
+                            src={`https://www.youtube-nocookie.com/embed/${selected.key}?autoplay=0&playsinline=1`}
+                            title={selected.name}
+                            allowFullScreen
+                        />
+                        <h2 className="font-bold text-xl mt-2 max-w-[700px] line-clamp-1">{selected.name}</h2>
+                    </div>
+                )}
 
-            {!trailer.data?.trailerKey && !trailer.isLoading && (
-                <p>No trailer found.</p>
-            )}
-
-            {trailer.data?.trailerKey && (
-                <iframe
-                    width="800"
-                    height="515"
-                    className="my-8 rounded-xl"
-                    src={`https://www.youtube-nocookie.com/embed/${trailer.data.trailerKey}?autoplay=0&mute=1&playsinline=1`}
-                    title="YouTube trailer"
-                    allowFullScreen
-                />
-            )}
+                <div className="flex gap-4 flex-col overflow-y-auto overflow-x-hidden h-full custom-scrollbar pr-2">
+                    {movie.videos
+                        .map((video: TMDBVideo) => (
+                            <div className="max-w-[250px]" key={video.key}>
+                                <Image
+                                    width={250}
+                                    height={145}
+                                    title={video.name}
+                                    onClick={() => setSelected(video)}
+                                    src={`https://img.youtube.com/vi/${video.key}/mqdefault.jpg`}
+                                    alt={video.name}
+                                    className={video === selected ? "cursor-pointer rounded-xl border-4 border-white" : "cursor-pointer rounded-xl"}
+                                />
+                                <p className="text-sm font-semibold line-clamp-2">{video.name}</p>
+                            </div>
+                        ))}
+                </div>
+            </div>
         </div>
     );
 }

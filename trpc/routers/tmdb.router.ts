@@ -5,12 +5,6 @@ import Color from 'color';
 
 import { SearchByUrl } from '@/lib/tmdb/search';
 
-type TMDBVideo = {
-    key: string;
-    site: string;
-    type: string;
-};
-
 export const tmdbRouter = createTRPCRouter({
     // Search
     searchMovieByName: baseProcedure
@@ -20,10 +14,9 @@ export const tmdbRouter = createTRPCRouter({
         .query(async ({ input }) => {
             const url = `https://api.themoviedb.org/3/search/movie?query=${encodeURIComponent(input.query)}&include_adult=false`;
 
-            const res = await SearchByUrl({
+            return await SearchByUrl({
                 tmdbUrl: url,
             });
-            return res;
         }),
 
     // About
@@ -32,15 +25,10 @@ export const tmdbRouter = createTRPCRouter({
                 query: z.int()
             }))
             .query(async ({ input }) => {
-                const url = `https://api.themoviedb.org/3/movie/${encodeURIComponent(input.query)}`;
-                const imagesUrl = `https://api.themoviedb.org/3/movie/${encodeURIComponent(input.query)}/images`
+                const url = `https://api.themoviedb.org/3/movie/${encodeURIComponent(input.query)}?append_to_response=credits,images,videos`;
               
                 const movie = await SearchByUrl({
                     tmdbUrl: url,
-                });
-
-                const images = await SearchByUrl({
-                    tmdbUrl: imagesUrl,
                 });
 
                 let colors;
@@ -74,30 +62,10 @@ export const tmdbRouter = createTRPCRouter({
                 }
                 return {
                     ...movie,
-                    logos: images.logos ?? [],
                     colors,
+                    videos: movie.videos?.results ?? []
                 };
             }),
-    
-    getMovieTrailer: baseProcedure
-        .input(z.object({
-            movieId: z.int(),
-        }))
-        .query(async ({ input }) => {
-            const url = `https://api.themoviedb.org/3/movie/${input.movieId}/videos`;
-
-            const data = await SearchByUrl({
-                tmdbUrl: url,
-            });
-
-            const trailer = data.results.find(
-                (vid: TMDBVideo) => vid.type === "Trailer" && vid.site === "YouTube"
-            );
-
-            return {
-                trailerKey: trailer ? trailer.key : null,
-            };
-        }),
 
     getMovieCollection: baseProcedure
         .input(z.object({
@@ -106,10 +74,9 @@ export const tmdbRouter = createTRPCRouter({
         .query(async ({ input }) => {
             const url = `https://api.themoviedb.org/3/collection/${input.collectionId}`;
 
-            const res = await SearchByUrl({
+            return await SearchByUrl({
                 tmdbUrl: url,
             });
-            return res;
         }),
 
     // Crew
@@ -120,13 +87,12 @@ export const tmdbRouter = createTRPCRouter({
         .query(async ({ input }) => {
             const url = `https://api.themoviedb.org/3/movie/${encodeURIComponent(input.query)}/credits`;
 
-            const res = await SearchByUrl({
+            return await SearchByUrl({
                 tmdbUrl: url,
             });
-            return res;
         }),
 
-    // availability
+    // Availability
     getAvailability: baseProcedure
         .input(z.object({
             query: z.int(),
@@ -134,9 +100,8 @@ export const tmdbRouter = createTRPCRouter({
         .query(async ({ input }) => {
             const url = `https://api.themoviedb.org/3/movie/${input.query}/watch/providers`;
 
-            const res = await SearchByUrl({
+            return await SearchByUrl({
                 tmdbUrl: url,
             });
-            return res;
         }),
 });

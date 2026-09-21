@@ -47,3 +47,8 @@ export type UserProfile = Prisma.UserProfileModel
  * 
  */
 export type Movie = Prisma.MovieModel
+/**
+ * Model UserMovieSelection
+ * 
+ */
+export type UserMovieSelection = Prisma.UserMovieSelectionModel

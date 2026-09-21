@@ -1,8 +1,11 @@
 import { z } from "zod";
-import { protectedProcedure, createTRPCRouter } from '@/trpc/init';
+import { protectedProcedure, createTRPCRouter, baseProcedure } from '@/trpc/init';
 
 import { GetFavoriteMovie, RemoveFavoriteMovie, SetFavoriteMovie } from "@/lib/user/favorite";
 import { GetWatchListMovie, RemoveWatchListMovie, SetWatchListMovie } from "@/lib/user/watchList";
+import { UpdateSettings, updatePersonalSelection } from "@/lib/user/settings";
+import { GetUserProfile } from "@/lib/user/profile";
+import { SearchByUrl } from '@/lib/tmdb/search';
 
 export const userRouter = createTRPCRouter({
 
@@ -11,16 +14,22 @@ export const userRouter = createTRPCRouter({
     .input(
       z.object({
         tmdbId: z.number(),
-        movieURL: z.string().min(1).optional(),
       })
     )
     .mutation(async ({ input, ctx }) => {
-        const result = await SetFavoriteMovie({
-          userId: ctx.user.id,
-            movieTMDBId: input.tmdbId,
-            movieURL: input.movieURL ?? null,
+        // get movie title and img url
+        const url = `https://api.themoviedb.org/3/movie/${encodeURIComponent(input.tmdbId)}`;
+
+        const movie = await SearchByUrl({
+            tmdbUrl: url,
         });
-        return result;
+
+        return await SetFavoriteMovie({
+          userId: ctx.user.id,
+          movieTMDBId: input.tmdbId,
+          movieTitle: movie.title,
+          movieURL: movie.poster_path ?? null,
+        });
     }),
 
   getFavorite: protectedProcedure
@@ -30,11 +39,10 @@ export const userRouter = createTRPCRouter({
       })
     )
     .query(async ({ input, ctx }) => {
-      const result = await GetFavoriteMovie({
+      return await GetFavoriteMovie({
         userId: ctx.user.id,
         movieTMDBId: input.tmdbId,
       });
-      return result;
     }),
 
   removeFavorite: protectedProcedure
@@ -44,28 +52,33 @@ export const userRouter = createTRPCRouter({
       })
     )
     .mutation(async ({ input, ctx }) => {
-      const result = await RemoveFavoriteMovie({
+      return await RemoveFavoriteMovie({
         userId: ctx.user.id,
         movieTMDBId: input.tmdbId,
       });
-      return result;
     }),
+
 
   // Watch list
   setWatchListMovie: protectedProcedure
     .input(
       z.object({
         tmdbId: z.number(),
-        movieURL: z.string().min(1).optional(),
       })
     )
     .mutation(async ({ input, ctx }) => {
-      const result = await SetWatchListMovie({
+      const url = `https://api.themoviedb.org/3/movie/${encodeURIComponent(input.tmdbId)}`;
+
+      const movie = await SearchByUrl({
+          tmdbUrl: url,
+      });
+
+      return await SetWatchListMovie({
         userId: ctx.user.id,
         movieTMDBId: input.tmdbId,
-        movieURL: input.movieURL ?? null,
+        movieTitle: movie.title,
+        movieURL: movie.poster_path ?? null,
       });
-      return result;
     }),
 
   getWatchListMovie: protectedProcedure
@@ -75,11 +88,10 @@ export const userRouter = createTRPCRouter({
       })
     )
     .query(async ({ input, ctx }) => {
-      const result = await GetWatchListMovie({
+      return await GetWatchListMovie({
         userId: ctx.user.id,
         movieTMDBId: input.tmdbId,
       });
-      return result;
     }),
 
   removeWatchListMovie: protectedProcedure
@@ -89,11 +101,99 @@ export const userRouter = createTRPCRouter({
       })
     )
     .mutation(async ({ input, ctx }) => {
-      const result = await RemoveWatchListMovie({
+      return await RemoveWatchListMovie({
         userId: ctx.user.id,
         movieTMDBId: input.tmdbId,
       });
-      return result;
+    }),
+
+
+  // profile items
+  updateSettings: protectedProcedure
+    .input(
+      z.object({
+        username: z.string(),
+        bio: z.string(),
+        mood: z.string(),
+        obsession: z.number().positive(),
+      })
+    )
+    .mutation(async ({ input, ctx }) => {
+      const url = `https://api.themoviedb.org/3/movie/${encodeURIComponent(input.obsession)}`;
+
+      const movie = await SearchByUrl({
+          tmdbUrl: url,
+      });
+
+      return await UpdateSettings({
+        userId: ctx.user.id,
+        username: input.username,
+        bio: input.bio,
+        mood: input.mood,
+        obsession: {
+          tmdbId: movie.id,
+          title: movie.title,
+          imgUrl: movie.poster_path ?? null
+        },
+      });
+    }),
+
+  updatePersonalSelection: protectedProcedure
+    .input(
+      z.object({
+        personalSelection: z.array(z.tuple([
+          z.number().min(-1),               // tmdbId
+          z.number().min(0).max(4), // order
+        ])).min(1).max(5, "Personal selection cannot exceed 5 items"),
+      })
+    )
+    .mutation(async ({ input, ctx }) => {
+      const deleteSelection: number[] = [];
+      const fetchTargets: { tmdbId: number; order: number }[] = [];
+
+      for (const [tmdbId, order] of input.personalSelection) {
+        if (tmdbId === -1) {
+          deleteSelection.push(order);
+        } else {
+          fetchTargets.push({ tmdbId, order });
+        }
+      }
+
+      const personalSelection = await Promise.all(
+        fetchTargets.map(async ({ tmdbId, order }) => {
+          const url = `https://api.themoviedb.org/3/movie/${encodeURIComponent(tmdbId)}`;
+
+          const movie = await SearchByUrl({ tmdbUrl: url });
+
+          return {
+            order,
+            movie: {
+              tmdbId: movie.id,
+              title: movie.title,
+              imgURL: movie.poster_path ?? null,
+            },
+          };
+        })
+      );
+
+
+      return await updatePersonalSelection({
+        userId: ctx.user.id,
+        deleteSelection: deleteSelection,
+        personalSelection: personalSelection
+      });
+  }),
+
+  getUserProfile: baseProcedure
+    .input(
+      z.object({
+        username: z.string(),
+      })
+    )
+    .query(async ({ input }) => {
+      return await GetUserProfile({
+        username: input.username,
+      });
     }),
 
 });

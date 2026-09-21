@@ -3,6 +3,7 @@ import 'server-only';
 import { notFound, redirect } from "next/navigation";
 import { trpc } from "@/trpc/server";
 import Image from 'next/image';
+import { slugifyMovie } from '@/lib/tmdb/slugifyMovie';
 
 import MovieTabs from './MovieTabs';
 import ClientSide from './clientSide';
@@ -18,9 +19,33 @@ type Collection = {
     name: string;
 };
 
+export type TMDBVideo = {
+    key: string;
+    site: string;
+    type: string;
+    official: boolean;
+    name: string;
+};
+
 type MovieColors = {
     vibrant: string;
     darkMuted: string;
+};
+
+// movie by id (TMDB) type
+type Credits = {
+    cast: Array<{
+        credit_id: string;
+        name: string;
+        character: string;
+        profile_path?: string;
+    }>;
+    crew: Array<{
+        credit_id: string;
+        name: string;
+        job: string;
+        profile_path?: string;
+    }>;
 };
 
 type MovieLogo = {
@@ -31,7 +56,7 @@ type MovieLogo = {
     iso_639_1: string | null;
 };
 
-export type MovieById = {
+type MovieByIdPartial = {
     id: number;
     title: string;
     backdrop_path: string | null;
@@ -45,7 +70,14 @@ export type MovieById = {
 
     overview?: string;
     poster_path: string | null;
-    logos?: MovieLogo[];
+};
+
+export type MovieById = MovieByIdPartial & {
+    images?: {
+        logos?: MovieLogo[];
+    };
+    credits?: Credits;
+    videos: TMDBVideo[];
 };
 
 type paramsType = Promise<{ slug: string }>;
@@ -69,17 +101,14 @@ export default async function MoviePage({
 
     const movie = await trpc.tmdb.searchMovieById({
         query: id,
-    });
+    }) as MovieById;
 
     if (!movie) notFound();
 
     const year = movie.release_date
-        ? movie.release_date.split("-")[0]
-        : "unknown";
-
-    const correctSlug = `${movie.title
-        .toLowerCase()
-        .replace(/[^a-z0-9]+/g, "-")}-${year}-${movie.id}`;
+    ? movie.release_date.split("-")[0]
+    : "unknown";
+    const correctSlug = slugifyMovie(movie.title, movie.id);
 
     if (slug !== correctSlug) {
         redirect(`/${correctSlug}`);

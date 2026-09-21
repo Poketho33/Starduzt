@@ -3,36 +3,57 @@ import { prisma } from '@/prisma';
 export async function SetWatchListMovie({
     userId,
     movieTMDBId,
+    movieTitle,
     movieURL
 }: {
     userId: string;
     movieTMDBId: number;
+    movieTitle: string;
     movieURL: string | null;
 }) {
     try {
         const movie = await prisma.movie.upsert({
             where: { tmdbId: movieTMDBId },
-            update: {},
+            update: { 
+                imgURL: movieURL,
+                title: movieTitle,
+            },
             create: {
                 tmdbId: movieTMDBId,
+                title: movieTitle,
                 imgURL: movieURL
             }
         });
 
-        const profile = await prisma.userProfile.upsert({
-            where: { userId: userId },
-            update: {},
-            create: { userId: userId }
-        });
+        // const profile = await prisma.userProfile.upsert({
+        //     where: { userId: userId },
+        //     update: {},
+        //     create: { userId: userId }
+        // });
 
-        await prisma.userProfile.update({
-            where: { id: profile.id },
-            data: {
+        // await prisma.userProfile.update({
+        //     where: { id: profile.id },
+        //     data: {
+        //         watchList: {
+        //             connect: { id: movie.id }
+        //         }
+        //     }
+        // });
+
+        await prisma.userProfile.upsert({
+            where: { userId: userId },
+            update: {
+                 watchList: {
+                    connect: { id: movie.id }
+                 }
+            },
+            create: {
+                userId: userId,
                 watchList: {
                     connect: { id: movie.id }
                 }
             }
-        });
+        })
 
         return { success: true };
     } catch (error) {

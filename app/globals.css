@@ -19,12 +19,13 @@
 body {
   color: var(--foreground);
   background: var(--background);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: "Twemoji Country Flags", system-ui, -apple-system, Arial, Helvetica, sans-serif;
 }
 
 
 /* WebKit browsers */
 .custom-scrollbar::-webkit-scrollbar {
+  width: 8px;
   height: 8px;
 }
 
@@ -43,6 +44,6 @@ body {
 
 /* Firefox */
 .custom-scrollbar {
-  scrollbar-width: thin;
+  scrollbar-width: auto;
   scrollbar-color: rgba(255,255,255,0.4) transparent;
 }
