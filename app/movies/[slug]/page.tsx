@@ -111,7 +111,7 @@ export default async function MoviePage({
     const correctSlug = slugifyMovie(movie.title, movie.id);
 
     if (slug !== correctSlug) {
-        redirect(`/${correctSlug}`);
+        redirect(`/movies/${correctSlug}`);
     }
 
     const runtimeFormatted = formatRuntime(movie.runtime);

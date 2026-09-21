@@ -23,14 +23,13 @@ export default function Header() {
   const {
     data: session,
     isPending,
-    // error, //error object
-    // refetch //refetch the session
   } = authClient.useSession()
 
   const [search, setSearch] = useState(false);
   const [movieName, setMovieName] = useState("");
   const [debouncedName, setDebouncedName] = useState("");
-  // const [searching, setSearching] = useState(false);
+  const [searching, setSearching] = useState(false);
+  const [showProfileItems, setShowProfileItems] = useState(false);
 
   useEffect(() => {
       const handler = setTimeout(() => {
@@ -54,90 +53,82 @@ export default function Header() {
         <Link href="/" className="pointer-events-auto text-xl font-bold text-gray-800 hover:text-blue-600 transition-colors">
           Superblog
         </Link>
-        <div className={`bg-secondary px-2 rounded-full 
-                        shadow-[5px_5px_10px_rgba(0,0,0,0.15)] 
-                        transition-width duration-700 ease-in-out
-                        overflow-x-hidden
-                        ${search ? "w-[550px]" : ""}
-                        rounded-2xl
-        `}>
+        <div className="bg-secondary px-2 rounded-3xl shadow-[5px_5px_10px_rgba(0,0,0,0.15)] transition-width duration-700 ease-in-out pointer-events-auto">
             {/* top items */}
-            <div className="flex flex-row items-center justify-between h-[60px]">
+            <div className="flex flex-row items-center space-x-4 h-[60px]">
               {search && (
-                <div className="pointer-events-auto pl-4">
+                <div className="w-[450px] overflow-hidden">
                   <input
                     id="movie-search"
                     value={movieName}
                     onChange={(e) => setMovieName(e.target.value)}
                     placeholder="Movie Name"
-                    className="p-2 ml-2 w-[300px] bg-transparent border-none outline-none placeholder:text-white"
+                    className="p-2 ml-2 w-full bg-transparent border-none outline-none placeholder:text-white"
                   />
 
-                  <div className="w-[300px] h-[2px] -mt-1 ml-2 bg-white"></div>
+                  <div className="w-full h-[2px] -mt-1 ml-3 bg-white"></div>
                 </div>
               )}
 
-              <div className="flex flex-row items-center space-x-4">
-                <button
-                  onClick={() => { setSearch(prev => !prev); setDebouncedName(""); setMovieName("") }}
-                  className="flex items-center p-1 pointer-events-auto"
+              <button
+                onClick={() => { setSearch(prev => !prev); setDebouncedName(""); setMovieName("") }}
+                className="flex items-center p-1"
+              >
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  viewBox="0 0 24 24"
+                  height="24"
+                  width="24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
                 >
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    viewBox="0 0 24 24"
-                    height="24"
-                    width="24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  >
-                    {search ? (
-                      <>
-                        <path d="M4 4L20 20" />
-                        <path d="M4 20L20 4" />
-                      </>
-                    ) : (
-                      <>
-                        <path d="M14.9536 14.9458L21 21" />
-                        <path d="M17 10C17 13.866 13.866 17 10 17C6.13401 17 3 13.866 3 10C3 6.13401 6.13401 3 10 3C13.866 3 17 6.13401 17 10Z" />
-                      </>
-                    )}
-                  </svg>
-                </button>
-
-                {isPending ?
-                  (
-                    <div className="h-[45px] w-[45px] bg-background rounded-full"></div>
-                  ) :
-                  (session ? (
+                  {search ? (
                     <>
-                      <div className="flex items-center pointer-events-auto">
-                        <Link href={`/user/${slugifyUsername(session.user.name)}`}>
-                          {session.user?.image &&
-                            <Image
-                              src={session.user?.image}
-                              width={45}
-                              height={45}
-                              alt="user profile icon"
-                              className='rounded-full'
-                            />
-                          }
-                        </Link>
-                      </div>
+                      <path d="M4 4L20 20" />
+                      <path d="M4 20L20 4" />
                     </>
                   ) : (
-                    <Link href="/login" className="border border-foreground text-white px-4 py-2 rounded-lg hover:bg-tertiary transition-all duration-300">
-                      Sign In
-                    </Link>
-                  )
-                )}
-              </div>
+                    <>
+                      <path d="M14.9536 14.9458L21 21" />
+                      <path d="M17 10C17 13.866 13.866 17 10 17C6.13401 17 3 13.866 3 10C3 6.13401 6.13401 3 10 3C13.866 3 17 6.13401 17 10Z" />
+                    </>
+                  )}
+                </svg>
+              </button>
+
+              {isPending ?
+                (
+                  <div className="h-[45px] w-[45px] bg-background rounded-full"></div>
+                ) :
+                (session ? (
+                  <>
+                    <div className="flex items-center">
+                      <button onClick={() => setShowProfileItems((prev) => !prev)}>
+                        {session.user?.image &&
+                          <Image
+                            src={session.user?.image}
+                            width={45}
+                            height={45}
+                            alt="user profile icon"
+                            className='rounded-full'
+                          />
+                        }
+                      </button>
+                    </div>
+                  </>
+                ) : (
+                  <Link href="/login" className="border border-foreground text-white px-4 py-2 rounded-xl hover:bg-tertiary transition-all duration-300">
+                    Sign In
+                  </Link>
+                )
+              )}
             </div>
 
           {/* sorted results */}
-          <div className="">
+          <div className="max-w-[550px]">
             {searchQuery.isLoading && <p className="text-white">Loading...</p>}
 
             {searchQuery.error && (
@@ -145,10 +136,10 @@ export default function Header() {
             )}
 
             {sortedResults.length > 0 && (
-              <div className="max-h-[85vh] overflow-y-auto custom-scrollbar flex flex-col gap-2 mt-4">
+              <div className="max-h-[90vh] overflow-y-auto custom-scrollbar flex flex-col gap-2 mt-4 ml-3">
                 <p className="text-white font-semibold text-xl">Movies</p>
-                {sortedResults.map((movie: Movie, index) => {
-                  // Get slug "title-year-id" : "ratatouille-2007-2062"
+                {sortedResults.map((movie: Movie) => {
+                  // Get slug "title-id" : "ratatouille-2062"
                   const year = movie.release_date
                     ? movie.release_date.split("-")[0]
                     : "unknown";
@@ -156,7 +147,7 @@ export default function Header() {
 
                   return (
                     <React.Fragment key={movie.id}>
-                      <Link href={`/movies/${slug}`} className='pointer-events-auto' onClick={() => { setSearch(false); setDebouncedName(""); setMovieName("") }}>
+                      <Link href={`/movies/${slug}`} onClick={() => { setSearch(false); setDebouncedName(""); setMovieName("") }}>
                         <div className="group flex flex-row px-2 pb-3 rounded-lg items-center gap-4 cursor-pointer">
                           <div className="w-[75px] h-[112px] relative">
                             {movie.poster_path ? (
@@ -169,12 +160,12 @@ export default function Header() {
                                 className='rounded-md object-cover group-hover:shadow-[7px_7px_0px_-2px_rgba(256,256,256,1)] transition-shadow duration-300'
                               />
                             ) : (
-                                <div className="rounded-md group-hover:shadow-[7px_7px_0px_-2px_rgba(256,256,256,1)] transition-shadow duration-300 w-full h-full flex items-center justify-center text-gray-400 text-xs select-none bg-gray-700">
+                              <div className="rounded-md group-hover:shadow-[7px_7px_0px_-2px_rgba(256,256,256,1)] transition-shadow duration-300 w-full h-full flex items-center justify-center text-gray-400 text-xs select-none bg-gray-700">
                                 No Image
                               </div>
                             )}
                           </div>
-                          <div>
+                          <div className='max-w-[340px]'>
                             {movie.release_date && (
                               <p className="inline-block text-foreground bg-background p-[6px] rounded-lg text-[0.8rem] font-semibold">
                                 {year}
@@ -199,6 +190,15 @@ export default function Header() {
           </div>
         </div>
       </nav>
+
+      {/* Profile items container */}
+      {session?.user?.name && showProfileItems && (
+        <div className="flex flex-col items-start pointer-events-auto text-sm space-y-1 bg-secondary w-[200px] self-end rounded-4xl">
+            <Link href={`/user/${slugifyUsername(session.user.name)}`}>Profile</Link>
+            <Link href="/settings">Settings</Link>
+            <button onClick={() => authClient.signOut()}>Sign out</button>
+        </div>
+      )}
     </header>
   );
 }
