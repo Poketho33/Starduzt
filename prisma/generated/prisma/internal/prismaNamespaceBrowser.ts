@@ -215,6 +215,7 @@ export const UserProfileScalarFieldEnum = {
   id: 'id',
   userId: 'userId',
   username: 'username',
+  onboardingComplete: 'onboardingComplete',
   bio: 'bio',
   mood: 'mood',
   movieId: 'movieId'

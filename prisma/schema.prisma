@@ -206,4 +206,4 @@ model UserMovieSelection {
 
   @@unique([userProfileId, order])
   @@schema("public")
-}z
+}
