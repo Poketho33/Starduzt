@@ -1,7 +1,7 @@
 'use client';
 
 import { trpc } from "@/trpc/client";
-import { authClient } from "@/lib/auth-client";
+import { authClient } from "@/lib/auth/client";
 import { useEffect, useState, useRef } from 'react';
 
 import gsap from 'gsap';

@@ -28,9 +28,11 @@ export * from "./enums"
  * Type-safe database client for TypeScript
  * @example
  * ```
- * const prisma = new PrismaClient()
- * // Fetch zero or more Users
- * const users = await prisma.user.findMany()
+ * const prisma = new PrismaClient({
+ *   adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL })
+ * })
+ * // Fetch zero or more NeonUsers
+ * const neonUsers = await prisma.neonUser.findMany()
  * ```
  * 
  * Read more in our [docs](https://pris.ly/d/client).
@@ -40,25 +42,50 @@ export type PrismaClient<LogOpts extends Prisma.LogLevel = never, OmitOpts exten
 export { Prisma }
 
 /**
- * Model User
+ * Model NeonUser
  * 
  */
-export type User = Prisma.UserModel
+export type NeonUser = Prisma.NeonUserModel
 /**
- * Model Session
+ * Model NeonProjectConfig
  * 
  */
-export type Session = Prisma.SessionModel
+export type NeonProjectConfig = Prisma.NeonProjectConfigModel
 /**
- * Model Account
+ * Model NeonSession
  * 
  */
-export type Account = Prisma.AccountModel
+export type NeonSession = Prisma.NeonSessionModel
 /**
- * Model Verification
+ * Model NeonAccount
  * 
  */
-export type Verification = Prisma.VerificationModel
+export type NeonAccount = Prisma.NeonAccountModel
+/**
+ * Model NeonVerification
+ * 
+ */
+export type NeonVerification = Prisma.NeonVerificationModel
+/**
+ * Model NeonJwks
+ * 
+ */
+export type NeonJwks = Prisma.NeonJwksModel
+/**
+ * Model invitation
+ * 
+ */
+export type invitation = Prisma.invitationModel
+/**
+ * Model member
+ * 
+ */
+export type member = Prisma.memberModel
+/**
+ * Model organization
+ * 
+ */
+export type organization = Prisma.organizationModel
 /**
  * Model UserProfile
  * 

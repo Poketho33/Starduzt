@@ -51,10 +51,15 @@ export const AnyNull = runtime.AnyNull
 
 
 export const ModelName = {
-  User: 'User',
-  Session: 'Session',
-  Account: 'Account',
-  Verification: 'Verification',
+  NeonUser: 'NeonUser',
+  NeonProjectConfig: 'NeonProjectConfig',
+  NeonSession: 'NeonSession',
+  NeonAccount: 'NeonAccount',
+  NeonVerification: 'NeonVerification',
+  NeonJwks: 'NeonJwks',
+  invitation: 'invitation',
+  member: 'member',
+  organization: 'organization',
   UserProfile: 'UserProfile',
   Movie: 'Movie',
   UserMovieSelection: 'UserMovieSelection'
@@ -76,20 +81,42 @@ export const TransactionIsolationLevel = runtime.makeStrictEnum({
 export type TransactionIsolationLevel = (typeof TransactionIsolationLevel)[keyof typeof TransactionIsolationLevel]
 
 
-export const UserScalarFieldEnum = {
+export const NeonUserScalarFieldEnum = {
   id: 'id',
-  email: 'email',
   name: 'name',
+  email: 'email',
   emailVerified: 'emailVerified',
   image: 'image',
   createdAt: 'createdAt',
-  updatedAt: 'updatedAt'
+  updatedAt: 'updatedAt',
+  role: 'role',
+  banned: 'banned',
+  banReason: 'banReason',
+  banExpires: 'banExpires'
 } as const
 
-export type UserScalarFieldEnum = (typeof UserScalarFieldEnum)[keyof typeof UserScalarFieldEnum]
+export type NeonUserScalarFieldEnum = (typeof NeonUserScalarFieldEnum)[keyof typeof NeonUserScalarFieldEnum]
 
 
-export const SessionScalarFieldEnum = {
+export const NeonProjectConfigScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  endpoint_id: 'endpoint_id',
+  created_at: 'created_at',
+  updated_at: 'updated_at',
+  trusted_origins: 'trusted_origins',
+  social_providers: 'social_providers',
+  email_provider: 'email_provider',
+  email_and_password: 'email_and_password',
+  allow_localhost: 'allow_localhost',
+  plugin_configs: 'plugin_configs',
+  webhook_config: 'webhook_config'
+} as const
+
+export type NeonProjectConfigScalarFieldEnum = (typeof NeonProjectConfigScalarFieldEnum)[keyof typeof NeonProjectConfigScalarFieldEnum]
+
+
+export const NeonSessionScalarFieldEnum = {
   id: 'id',
   expiresAt: 'expiresAt',
   token: 'token',
@@ -97,13 +124,15 @@ export const SessionScalarFieldEnum = {
   updatedAt: 'updatedAt',
   ipAddress: 'ipAddress',
   userAgent: 'userAgent',
-  userId: 'userId'
+  userId: 'userId',
+  impersonatedBy: 'impersonatedBy',
+  activeOrganizationId: 'activeOrganizationId'
 } as const
 
-export type SessionScalarFieldEnum = (typeof SessionScalarFieldEnum)[keyof typeof SessionScalarFieldEnum]
+export type NeonSessionScalarFieldEnum = (typeof NeonSessionScalarFieldEnum)[keyof typeof NeonSessionScalarFieldEnum]
 
 
-export const AccountScalarFieldEnum = {
+export const NeonAccountScalarFieldEnum = {
   id: 'id',
   accountId: 'accountId',
   providerId: 'providerId',
@@ -119,10 +148,10 @@ export const AccountScalarFieldEnum = {
   updatedAt: 'updatedAt'
 } as const
 
-export type AccountScalarFieldEnum = (typeof AccountScalarFieldEnum)[keyof typeof AccountScalarFieldEnum]
+export type NeonAccountScalarFieldEnum = (typeof NeonAccountScalarFieldEnum)[keyof typeof NeonAccountScalarFieldEnum]
 
 
-export const VerificationScalarFieldEnum = {
+export const NeonVerificationScalarFieldEnum = {
   id: 'id',
   identifier: 'identifier',
   value: 'value',
@@ -131,12 +160,61 @@ export const VerificationScalarFieldEnum = {
   updatedAt: 'updatedAt'
 } as const
 
-export type VerificationScalarFieldEnum = (typeof VerificationScalarFieldEnum)[keyof typeof VerificationScalarFieldEnum]
+export type NeonVerificationScalarFieldEnum = (typeof NeonVerificationScalarFieldEnum)[keyof typeof NeonVerificationScalarFieldEnum]
+
+
+export const NeonJwksScalarFieldEnum = {
+  id: 'id',
+  publicKey: 'publicKey',
+  privateKey: 'privateKey',
+  createdAt: 'createdAt',
+  expiresAt: 'expiresAt'
+} as const
+
+export type NeonJwksScalarFieldEnum = (typeof NeonJwksScalarFieldEnum)[keyof typeof NeonJwksScalarFieldEnum]
+
+
+export const InvitationScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  email: 'email',
+  role: 'role',
+  status: 'status',
+  expiresAt: 'expiresAt',
+  createdAt: 'createdAt',
+  inviterId: 'inviterId'
+} as const
+
+export type InvitationScalarFieldEnum = (typeof InvitationScalarFieldEnum)[keyof typeof InvitationScalarFieldEnum]
+
+
+export const MemberScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  userId: 'userId',
+  role: 'role',
+  createdAt: 'createdAt'
+} as const
+
+export type MemberScalarFieldEnum = (typeof MemberScalarFieldEnum)[keyof typeof MemberScalarFieldEnum]
+
+
+export const OrganizationScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  slug: 'slug',
+  logo: 'logo',
+  createdAt: 'createdAt',
+  metadata: 'metadata'
+} as const
+
+export type OrganizationScalarFieldEnum = (typeof OrganizationScalarFieldEnum)[keyof typeof OrganizationScalarFieldEnum]
 
 
 export const UserProfileScalarFieldEnum = {
   id: 'id',
   userId: 'userId',
+  username: 'username',
   bio: 'bio',
   mood: 'mood',
   movieId: 'movieId'
@@ -173,6 +251,21 @@ export const SortOrder = {
 export type SortOrder = (typeof SortOrder)[keyof typeof SortOrder]
 
 
+export const JsonNullValueInput = {
+  JsonNull: JsonNull
+} as const
+
+export type JsonNullValueInput = (typeof JsonNullValueInput)[keyof typeof JsonNullValueInput]
+
+
+export const NullableJsonNullValueInput = {
+  DbNull: DbNull,
+  JsonNull: JsonNull
+} as const
+
+export type NullableJsonNullValueInput = (typeof NullableJsonNullValueInput)[keyof typeof NullableJsonNullValueInput]
+
+
 export const QueryMode = {
   default: 'default',
   insensitive: 'insensitive'
@@ -187,4 +280,13 @@ export const NullsOrder = {
 } as const
 
 export type NullsOrder = (typeof NullsOrder)[keyof typeof NullsOrder]
+
+
+export const JsonNullValueFilter = {
+  DbNull: DbNull,
+  JsonNull: JsonNull,
+  AnyNull: AnyNull
+} as const
+
+export type JsonNullValueFilter = (typeof JsonNullValueFilter)[keyof typeof JsonNullValueFilter]
 

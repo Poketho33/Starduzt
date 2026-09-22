@@ -26,35 +26,14 @@ export async function SetFavoriteMovie({
             }
         });
 
-        // const profile = await prisma.userProfile.upsert({
-        //     where: { userId: userId },
-        //     update: {},
-        //     create: { userId: userId }
-        // });
-
-        // await prisma.userProfile.update({
-        //     where: { id: profile.id },
-        //     data: {
-        //         favoriteMovies: {
-        //             connect: { id: movie.id }
-        //         }
-        //     }
-        // });
-
         // shortened the above into one db call
-        await prisma.userProfile.upsert({
+        await prisma.userProfile.update({
             where: { userId: userId },
-            update: { 
+            data: { 
                 favoriteMovies: {
                     connect: { id: movie.id }
                 }
             },
-            create: {
-                userId: userId,
-                favoriteMovies: {
-                    connect: { id: movie.id }
-                }
-            }
         })
 
         return { success: true };

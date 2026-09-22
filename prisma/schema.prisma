@@ -1,9 +1,3 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
-// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
-// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
-
 generator client {
   provider        = "prisma-client"
   output          = "./generated/prisma"
@@ -13,115 +7,203 @@ generator client {
 datasource db {
   provider   = "postgresql"
   extensions = [citext]
+  schemas    = ["neon_auth", "public"]
 }
 
-model User {
-  id            String    @id @default(cuid())
-  email         String    @unique
-  name          String    @unique @db.Citext
-  emailVerified Boolean   @default(false)
+// Neon Auth Setup
+model NeonUser {
+  id            String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name          String
+  email         String        @unique
+  emailVerified Boolean
   image         String?
-  createdAt     DateTime  @default(now())
-  updatedAt     DateTime  @updatedAt
-  sessions      Session[]
-  accounts      Account[]
-
-  profile UserProfile?
+  createdAt     DateTime      @default(now()) @db.Timestamptz(6)
+  updatedAt     DateTime      @default(now()) @updatedAt @db.Timestamptz(6)
+  role          String?
+  banned        Boolean?
+  banReason     String?
+  banExpires    DateTime?     @db.Timestamptz(6)
+  account       NeonAccount[]
+  invitation    invitation[]
+  member        member[]
+  session       NeonSession[]
+  profile       UserProfile?
 
   @@map("user")
+  @@schema("neon_auth")
 }
 
-model Session {
-  id        String   @id
-  expiresAt DateTime
-  token     String
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-  ipAddress String?
-  userAgent String?
-  userId    String
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+model NeonProjectConfig {
+  id                 String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name               String
+  endpoint_id        String   @unique
+  created_at         DateTime @default(now()) @db.Timestamptz(6)
+  updated_at         DateTime @default(now()) @db.Timestamptz(6)
+  trusted_origins    Json
+  social_providers   Json
+  email_provider     Json?
+  email_and_password Json?
+  allow_localhost    Boolean
+  plugin_configs     Json?
+  webhook_config     Json?
 
-  @@unique([token])
+  @@map("project_config")
+  @@schema("neon_auth")
+}
+
+model NeonSession {
+  id                   String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  expiresAt            DateTime @db.Timestamptz(6)
+  token                String   @unique
+  createdAt            DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt            DateTime @db.Timestamptz(6)
+  ipAddress            String?
+  userAgent            String?
+  userId               String   @db.Uuid
+  impersonatedBy       String?
+  activeOrganizationId String?
+  user                 NeonUser @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
   @@index([userId])
   @@map("session")
+  @@schema("neon_auth")
 }
 
-model Account {
-  id                    String    @id
+model NeonAccount {
+  id                    String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   accountId             String
   providerId            String
-  userId                String
-  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId                String    @db.Uuid
   accessToken           String?
   refreshToken          String?
   idToken               String?
-  accessTokenExpiresAt  DateTime?
-  refreshTokenExpiresAt DateTime?
+  accessTokenExpiresAt  DateTime? @db.Timestamptz(6)
+  refreshTokenExpiresAt DateTime? @db.Timestamptz(6)
   scope                 String?
   password              String?
-  createdAt             DateTime  @default(now())
-  updatedAt             DateTime  @updatedAt
+  createdAt             DateTime  @default(now()) @db.Timestamptz(6)
+  updatedAt             DateTime  @db.Timestamptz(6)
+  user                  NeonUser  @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: NoAction)
 
   @@index([userId])
   @@map("account")
+  @@schema("neon_auth")
 }
 
-model Verification {
-  id         String   @id
+model NeonVerification {
+  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   identifier String
   value      String
-  expiresAt  DateTime
-  createdAt  DateTime @default(now())
-  updatedAt  DateTime @updatedAt
+  expiresAt  DateTime @db.Timestamptz(6)
+  createdAt  DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt  DateTime @default(now()) @db.Timestamptz(6)
 
   @@index([identifier])
   @@map("verification")
+  @@schema("neon_auth")
 }
 
+model NeonJwks {
+  id         String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  publicKey  String
+  privateKey String
+  createdAt  DateTime  @db.Timestamptz(6)
+  expiresAt  DateTime? @db.Timestamptz(6)
+
+  @@map("jwks")
+  @@schema("neon_auth")
+}
+
+model invitation {
+  id             String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organizationId String       @db.Uuid
+  email          String
+  role           String?
+  status         String
+  expiresAt      DateTime     @db.Timestamptz(6)
+  createdAt      DateTime     @default(now()) @db.Timestamptz(6)
+  inviterId      String       @db.Uuid
+  user           NeonUser     @relation(fields: [inviterId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  organization   organization @relation(fields: [organizationId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([email])
+  @@index([organizationId])
+  @@schema("neon_auth")
+}
+
+model member {
+  id             String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organizationId String       @db.Uuid
+  userId         String       @db.Uuid
+  role           String
+  createdAt      DateTime     @db.Timestamptz(6)
+  organization   organization @relation(fields: [organizationId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  user           NeonUser     @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([organizationId])
+  @@index([userId])
+  @@schema("neon_auth")
+}
+
+model organization {
+  id         String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name       String
+  slug       String       @unique
+  logo       String?
+  createdAt  DateTime     @db.Timestamptz(6)
+  metadata   String?
+  invitation invitation[]
+  member     member[]
+
+  @@schema("neon_auth")
+}
+
+// Public Schema
 model UserProfile {
-  id     String @id @default(cuid())
-  userId String @unique
+  id                  String                @id @default(cuid())
+  user                NeonUser              @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_user_profiles_neon_auth_user")
+  userId              String                @unique @db.Uuid
 
-  bio       String?
-  mood      String?
+  username            String?               @unique @db.Citext
+  onboardingComplete  Boolean               @default(false)
 
-  // obsession
-  movieId   String?
-  obsession Movie?   @relation("Obsession", fields: [movieId], references: [id], onDelete: SetNull)
+  bio                 String?
+  mood                String?
 
-  // top 5 movies
-  personalSelection UserMovieSelection[]
+  movieId             String?
+  obsession           Movie?                @relation("Obsession", fields: [movieId], references: [id])
 
-  // movie lists
-  favoriteMovies Movie[] @relation("FavoriteMovies")
-  watchList      Movie[] @relation("WatchListMovies")
+  personalSelection   UserMovieSelection[]
+  favoriteMovies      Movie[]               @relation("FavoriteMovies")
+  watchList           Movie[]               @relation("WatchListMovies")
 
-  user    User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@schema("public")
 }
 
 model Movie {
-  id     String   @id @default(cuid())
-  tmdbId Int      @unique
+  id            String               @id @default(cuid())
+  tmdbId        Int                  @unique
+  title         String               @default("Untitled Movie")
+  imgURL        String?
 
-  title   String  @default("Untitled Movie")
-  imgURL  String?
+  selectedBy    UserMovieSelection[]
+  obsessionBy   UserProfile[]        @relation("Obsession")
+  favoritedBy   UserProfile[]        @relation("FavoriteMovies")
+  watchlistedBy UserProfile[]        @relation("WatchListMovies")
 
-  selectedBy UserMovieSelection[]
-
-  favoritedBy   UserProfile[] @relation("FavoriteMovies")
-  watchlistedBy UserProfile[] @relation("WatchListMovies")
-  obsessionBy   UserProfile[] @relation("Obsession")
+  @@schema("public")
 }
 
 model UserMovieSelection {
-  id            String @id @default(cuid())
+  id            String      @id @default(cuid())
   userProfileId String
   movieId       String
+
   order         Int
 
-  userProfile UserProfile @relation(fields: [userProfileId], references: [id], onDelete: Cascade)
-  movie       Movie       @relation(fields: [movieId], references: [id], onDelete: Cascade)
+  movie         Movie       @relation(fields: [movieId], references: [id], onDelete: Cascade)
+  userProfile   UserProfile @relation(fields: [userProfileId], references: [id], onDelete: Cascade)
 
   @@unique([userProfileId, order])
-}
+  @@schema("public")
+}z

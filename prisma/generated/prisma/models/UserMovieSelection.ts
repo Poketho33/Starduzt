@@ -185,7 +185,7 @@ export type UserMovieSelectionGroupByOutputType = {
   _max: UserMovieSelectionMaxAggregateOutputType | null
 }
 
-type GetUserMovieSelectionGroupByPayload<T extends UserMovieSelectionGroupByArgs> = Prisma.PrismaPromise<
+export type GetUserMovieSelectionGroupByPayload<T extends UserMovieSelectionGroupByArgs> = Prisma.PrismaPromise<
   Array<
     Prisma.PickEnumerable<UserMovieSelectionGroupByOutputType, T['by']> &
       {
@@ -208,8 +208,8 @@ export type UserMovieSelectionWhereInput = {
   userProfileId?: Prisma.StringFilter<"UserMovieSelection"> | string
   movieId?: Prisma.StringFilter<"UserMovieSelection"> | string
   order?: Prisma.IntFilter<"UserMovieSelection"> | number
-  userProfile?: Prisma.XOR<Prisma.UserProfileScalarRelationFilter, Prisma.UserProfileWhereInput>
   movie?: Prisma.XOR<Prisma.MovieScalarRelationFilter, Prisma.MovieWhereInput>
+  userProfile?: Prisma.XOR<Prisma.UserProfileScalarRelationFilter, Prisma.UserProfileWhereInput>
 }
 
 export type UserMovieSelectionOrderByWithRelationInput = {
@@ -217,8 +217,8 @@ export type UserMovieSelectionOrderByWithRelationInput = {
   userProfileId?: Prisma.SortOrder
   movieId?: Prisma.SortOrder
   order?: Prisma.SortOrder
-  userProfile?: Prisma.UserProfileOrderByWithRelationInput
   movie?: Prisma.MovieOrderByWithRelationInput
+  userProfile?: Prisma.UserProfileOrderByWithRelationInput
 }
 
 export type UserMovieSelectionWhereUniqueInput = Prisma.AtLeast<{
@@ -230,8 +230,8 @@ export type UserMovieSelectionWhereUniqueInput = Prisma.AtLeast<{
   userProfileId?: Prisma.StringFilter<"UserMovieSelection"> | string
   movieId?: Prisma.StringFilter<"UserMovieSelection"> | string
   order?: Prisma.IntFilter<"UserMovieSelection"> | number
-  userProfile?: Prisma.XOR<Prisma.UserProfileScalarRelationFilter, Prisma.UserProfileWhereInput>
   movie?: Prisma.XOR<Prisma.MovieScalarRelationFilter, Prisma.MovieWhereInput>
+  userProfile?: Prisma.XOR<Prisma.UserProfileScalarRelationFilter, Prisma.UserProfileWhereInput>
 }, "id" | "userProfileId_order">
 
 export type UserMovieSelectionOrderByWithAggregationInput = {
@@ -259,8 +259,8 @@ export type UserMovieSelectionScalarWhereWithAggregatesInput = {
 export type UserMovieSelectionCreateInput = {
   id?: string
   order: number
-  userProfile: Prisma.UserProfileCreateNestedOneWithoutPersonalSelectionInput
   movie: Prisma.MovieCreateNestedOneWithoutSelectedByInput
+  userProfile: Prisma.UserProfileCreateNestedOneWithoutPersonalSelectionInput
 }
 
 export type UserMovieSelectionUncheckedCreateInput = {
@@ -273,8 +273,8 @@ export type UserMovieSelectionUncheckedCreateInput = {
 export type UserMovieSelectionUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   order?: Prisma.IntFieldUpdateOperationsInput | number
-  userProfile?: Prisma.UserProfileUpdateOneRequiredWithoutPersonalSelectionNestedInput
   movie?: Prisma.MovieUpdateOneRequiredWithoutSelectedByNestedInput
+  userProfile?: Prisma.UserProfileUpdateOneRequiredWithoutPersonalSelectionNestedInput
 }
 
 export type UserMovieSelectionUncheckedUpdateInput = {
@@ -572,8 +572,8 @@ export type UserMovieSelectionSelect<ExtArgs extends runtime.Types.Extensions.In
   userProfileId?: boolean
   movieId?: boolean
   order?: boolean
-  userProfile?: boolean | Prisma.UserProfileDefaultArgs<ExtArgs>
   movie?: boolean | Prisma.MovieDefaultArgs<ExtArgs>
+  userProfile?: boolean | Prisma.UserProfileDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["userMovieSelection"]>
 
 export type UserMovieSelectionSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -581,8 +581,8 @@ export type UserMovieSelectionSelectCreateManyAndReturn<ExtArgs extends runtime.
   userProfileId?: boolean
   movieId?: boolean
   order?: boolean
-  userProfile?: boolean | Prisma.UserProfileDefaultArgs<ExtArgs>
   movie?: boolean | Prisma.MovieDefaultArgs<ExtArgs>
+  userProfile?: boolean | Prisma.UserProfileDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["userMovieSelection"]>
 
 export type UserMovieSelectionSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -590,8 +590,8 @@ export type UserMovieSelectionSelectUpdateManyAndReturn<ExtArgs extends runtime.
   userProfileId?: boolean
   movieId?: boolean
   order?: boolean
-  userProfile?: boolean | Prisma.UserProfileDefaultArgs<ExtArgs>
   movie?: boolean | Prisma.MovieDefaultArgs<ExtArgs>
+  userProfile?: boolean | Prisma.UserProfileDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["userMovieSelection"]>
 
 export type UserMovieSelectionSelectScalar = {
@@ -603,23 +603,23 @@ export type UserMovieSelectionSelectScalar = {
 
 export type UserMovieSelectionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userProfileId" | "movieId" | "order", ExtArgs["result"]["userMovieSelection"]>
 export type UserMovieSelectionInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  userProfile?: boolean | Prisma.UserProfileDefaultArgs<ExtArgs>
   movie?: boolean | Prisma.MovieDefaultArgs<ExtArgs>
+  userProfile?: boolean | Prisma.UserProfileDefaultArgs<ExtArgs>
 }
 export type UserMovieSelectionIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  userProfile?: boolean | Prisma.UserProfileDefaultArgs<ExtArgs>
   movie?: boolean | Prisma.MovieDefaultArgs<ExtArgs>
+  userProfile?: boolean | Prisma.UserProfileDefaultArgs<ExtArgs>
 }
 export type UserMovieSelectionIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  userProfile?: boolean | Prisma.UserProfileDefaultArgs<ExtArgs>
   movie?: boolean | Prisma.MovieDefaultArgs<ExtArgs>
+  userProfile?: boolean | Prisma.UserProfileDefaultArgs<ExtArgs>
 }
 
 export type $UserMovieSelectionPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "UserMovieSelection"
   objects: {
-    userProfile: Prisma.$UserProfilePayload<ExtArgs>
     movie: Prisma.$MoviePayload<ExtArgs>
+    userProfile: Prisma.$UserProfilePayload<ExtArgs>
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1020,8 +1020,8 @@ readonly fields: UserMovieSelectionFieldRefs;
  */
 export interface Prisma__UserMovieSelectionClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
-  userProfile<T extends Prisma.UserProfileDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserProfileDefaultArgs<ExtArgs>>): Prisma.Prisma__UserProfileClient<runtime.Types.Result.GetResult<Prisma.$UserProfilePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   movie<T extends Prisma.MovieDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.MovieDefaultArgs<ExtArgs>>): Prisma.Prisma__MovieClient<runtime.Types.Result.GetResult<Prisma.$MoviePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  userProfile<T extends Prisma.UserProfileDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserProfileDefaultArgs<ExtArgs>>): Prisma.Prisma__UserProfileClient<runtime.Types.Result.GetResult<Prisma.$UserProfilePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1251,6 +1251,11 @@ export type UserMovieSelectionFindManyArgs<ExtArgs extends runtime.Types.Extensi
    * Skip the first `n` UserMovieSelections.
    */
   skip?: number
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+   * 
+   * Filter by unique combinations of UserMovieSelections.
+   */
   distinct?: Prisma.UserMovieSelectionScalarFieldEnum | Prisma.UserMovieSelectionScalarFieldEnum[]
 }
 

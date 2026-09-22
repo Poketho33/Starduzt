@@ -1,7 +1,7 @@
 "use client";
 
 import { trpc } from '@/trpc/client';
-import { authClient } from "@/lib/auth-client";
+import { authClient } from "@/lib/auth/client";
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";

@@ -115,26 +115,32 @@ export const userRouter = createTRPCRouter({
         username: z.string(),
         bio: z.string(),
         mood: z.string(),
-        obsession: z.number().positive(),
+        obsession: z.number().min(-1),
       })
     )
     .mutation(async ({ input, ctx }) => {
-      const url = `https://api.themoviedb.org/3/movie/${encodeURIComponent(input.obsession)}`;
+      let movieData: { tmdbId: number; title: string; imgUrl: string | null } | null = null;
 
-      const movie = await SearchByUrl({
-          tmdbUrl: url,
-      });
+      if (input.obsession !== -1) {
+        const movie = await SearchByUrl({ tmdbUrl: `https://api.themoviedb.org/3/movie/${encodeURIComponent(input.obsession)}` });
+
+        if (movie) {
+          movieData = {
+            tmdbId: movie.id,
+            title: movie.title,
+            imgUrl: movie.poster_path ?? null,
+          };
+        }
+      }
+
+      console.log([input.username, ctx.user.id]);
 
       return await UpdateSettings({
         userId: ctx.user.id,
         username: input.username,
         bio: input.bio,
         mood: input.mood,
-        obsession: {
-          tmdbId: movie.id,
-          title: movie.title,
-          imgUrl: movie.poster_path ?? null
-        },
+        obsession: movieData,
       });
     }),
 
@@ -146,6 +152,13 @@ export const userRouter = createTRPCRouter({
           z.number().min(0).max(4), // order
         ])).min(1).max(5, "Personal selection cannot exceed 5 items"),
       })
+      .refine(
+        (data) => {
+          const orders = data.personalSelection.map(([_, order]) => order);
+          return new Set(orders).size === orders.length;
+        },
+        { message: "Duplicate slot position found in selection." }
+      )
     )
     .mutation(async ({ input, ctx }) => {
       const deleteSelection: number[] = [];
@@ -158,6 +171,8 @@ export const userRouter = createTRPCRouter({
           fetchTargets.push({ tmdbId, order });
         }
       }
+
+      // maybe fetch in the updatePersonalSelection instead of the router?
 
       const personalSelection = await Promise.all(
         fetchTargets.map(async ({ tmdbId, order }) => {
@@ -187,12 +202,14 @@ export const userRouter = createTRPCRouter({
   getUserProfile: baseProcedure
     .input(
       z.object({
-        username: z.string().min(1),
+        username: z.string().min(1).optional(),
+        userId: z.string().min(1).optional()
       })
     )
     .query(async ({ input }) => {
       return await GetUserProfile({
         username: input.username,
+        userId: input.userId
       });
     }),
 

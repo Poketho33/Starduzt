@@ -25,34 +25,13 @@ export async function SetWatchListMovie({
             }
         });
 
-        // const profile = await prisma.userProfile.upsert({
-        //     where: { userId: userId },
-        //     update: {},
-        //     create: { userId: userId }
-        // });
-
-        // await prisma.userProfile.update({
-        //     where: { id: profile.id },
-        //     data: {
-        //         watchList: {
-        //             connect: { id: movie.id }
-        //         }
-        //     }
-        // });
-
-        await prisma.userProfile.upsert({
+        await prisma.userProfile.update({
             where: { userId: userId },
-            update: {
+            data: {
                  watchList: {
                     connect: { id: movie.id }
                  }
             },
-            create: {
-                userId: userId,
-                watchList: {
-                    connect: { id: movie.id }
-                }
-            }
         })
 
         return { success: true };

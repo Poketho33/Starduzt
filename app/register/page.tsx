@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { authClient } from "@/lib/auth-client";
+import { authClient } from "@/lib/auth/client";
 
 export default function GitHubSignInPage() {
   const router = useRouter();
@@ -16,7 +16,7 @@ export default function GitHubSignInPage() {
     try {
       await authClient.signIn.social({ provider: "github" });
       // After successful login, redirect to dashboard or home
-      router.push("/dashboard");
+      router.push("/profile/userName");
       router.refresh();
     } catch (err) {
       setError(err instanceof Error ? err.message : "GitHub sign-in failed");

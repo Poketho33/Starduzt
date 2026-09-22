@@ -1,22 +1,36 @@
 import 'server-only';
 
 import { initTRPC, TRPCError } from '@trpc/server';
-import { auth } from '@/lib/auth';
-import { headers } from "next/headers";
+import { auth } from '@/lib/auth/server';
 
-// Context is called for every request
-export async function createTRPCContext() {
-  const session = await auth.api.getSession({
-    headers: await headers(), 
-  });
+// 1. Infer clean user and session types from your auth server instance
+export type AuthSession = NonNullable<Awaited<ReturnType<typeof auth.getSession>>['data']>;
+export type User = AuthSession['user'];
+export type Session = AuthSession['session'];
 
-
-  return {
-    user: session?.user ?? null,
-  };
+// 2. Explicitly type the return signature of createTRPCContext
+export interface Context {
+  user: User | null;
+  session: Session | null;
 }
 
-export type Context = Awaited<ReturnType<typeof createTRPCContext>>;
+
+// Context is called for every request
+export async function createTRPCContext(): Promise<Context> {
+  const { data, error } = await auth.getSession();
+
+  if (error || !data) {
+    return {
+      user: null,
+      session: null,
+    };
+  }
+
+  return {
+    user: data.user,
+    session: data.session,
+  };
+}
 
 const t = initTRPC.context<Context>().create();
 
@@ -27,7 +41,7 @@ const isAuthed = t.middleware(({ ctx, next }) => {
       message: "Not authenticated",
     });
   }
-  return next({ ctx: { user: ctx.user } });
+  return next({ ctx: { user: ctx.user, session: ctx.session, } });
 });
 
 export const createTRPCRouter = t.router;

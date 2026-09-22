@@ -1,35 +1,50 @@
 import { prisma } from '@/prisma';
+import { Prisma } from '@/prisma/generated/prisma/client';
 import { TRPCError } from "@trpc/server";
 
 export async function GetUserProfile({
     username,
+    userId,
 }: {
-    username: string;
+    username?: string;
+    userId?: string;
 }) {
+    if (!userId && !username) {
+        throw new TRPCError({
+            code: "BAD_REQUEST",
+            message: "Either 'userId' or 'username' must be provided.",
+        });
+    }
+
+
     try {
-        const profile = await prisma.user.findFirst({
-            where: { 
-                name: {
-                    equals: username,
+        const profile = await prisma.userProfile.findFirst({
+            where: userId 
+            ? { userId } 
+            : { 
+                username: {
+                    equals: username!,
                     mode: 'insensitive'
                 },
             },
             select: {
-                id: true,
-                name: true,
-                image: true,
-                profile: {
+                userId: true,
+                username: true,
+
+                bio: true,
+                mood: true,
+                obsession: true,
+                personalSelection: {
+                    orderBy: { order: 'asc' },
+                    include: { movie: true }
+                },
+                favoriteMovies: true,
+                watchList: true,
+
+                user: {
                     select: {
-                        bio: true,
-                        mood: true,
-                        obsession: true,
-                        personalSelection: {
-                            orderBy: { order: 'asc' },
-                            include: { movie: true }
-                        },
-                        favoriteMovies: true,
-                        watchList: true,
-                    },
+                        image: true,
+                    }
                 },
             },
         });

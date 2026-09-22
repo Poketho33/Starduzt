@@ -19,11 +19,6 @@ export async function UpdateSettings({
     } | null;
 }) {
     try {
-        await prisma.user.update({
-            where: { id: userId },
-            data: { name: username }
-        });
-
         const movieRelation = obsession ?
         {
             connectOrCreate: {
@@ -37,10 +32,11 @@ export async function UpdateSettings({
         } : undefined;
 
         await prisma.userProfile.upsert({
-            where: { userId: userId },
+            where: { userId },
             update: { 
-                bio: bio,
-                mood: mood,
+                username,
+                bio,
+                mood,
                 obsession: obsession ? 
                 movieRelation : {
                     disconnect: true
@@ -48,8 +44,9 @@ export async function UpdateSettings({
             },
             create: { 
                 user: { connect: { id: userId } },
-                bio: bio, 
-                mood: mood,
+                username,
+                bio, 
+                mood,
                 ...(obsession && { obsession: movieRelation }),
             }
         });
@@ -96,14 +93,19 @@ export async function updatePersonalSelection({
 
     try {
         await prisma.$transaction(async (tx) => {
-
-            const profile = await tx.userProfile.upsert({
+            const profile = await tx.userProfile.findFirst({
                 where: { userId },
-                update: {},
-                create: { userId },
+                select: { id: true },
             });
 
-            // delete void movies in order
+            if(!profile){
+                throw new TRPCError({
+                    code: "BAD_REQUEST",
+                    message: "User profile not found",
+                });
+            }
+
+            // remove void movies from personal selection
             if (deleteSelection && deleteSelection.length > 0) {
                 await tx.userMovieSelection.deleteMany({
                     where: {
