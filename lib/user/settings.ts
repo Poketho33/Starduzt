@@ -43,7 +43,7 @@ export async function UpdateSettings({
                 },
             },
             create: { 
-                user: { connect: { id: userId } },
+                userId: userId,
                 username,
                 bio, 
                 mood,

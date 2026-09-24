@@ -7,6 +7,7 @@ import Image from 'next/image';
 
 type ProfileFormProps = {
     username: string;
+    image?: string | null;
     bio?: string | null;
     mood?: string | null;
     
@@ -24,10 +25,6 @@ type ProfileFormProps = {
             imgURL?: string | null;
         };
     }> | null;
-
-    user: {
-        image?: string | null;
-    }
 }
 
 export default function UserPage({ profile }: {profile: ProfileFormProps}) { 
@@ -86,9 +83,9 @@ export default function UserPage({ profile }: {profile: ProfileFormProps}) {
 
             <form onSubmit={handleSubmit} className='space-y-8'>
                 <div className="flex flex-row space-x-8 items-start">
-                    {profile.user.image ?
+                    {profile.image ?
                         <Image
-                            src={profile.user.image}
+                            src={profile.image}
                             width={250}
                             height={250}
                             alt="user profile icon"

@@ -18,51 +18,6 @@ export { Prisma }
 export * as $Enums from './enums'
 export * from './enums';
 /**
- * Model NeonUser
- * 
- */
-export type NeonUser = Prisma.NeonUserModel
-/**
- * Model NeonProjectConfig
- * 
- */
-export type NeonProjectConfig = Prisma.NeonProjectConfigModel
-/**
- * Model NeonSession
- * 
- */
-export type NeonSession = Prisma.NeonSessionModel
-/**
- * Model NeonAccount
- * 
- */
-export type NeonAccount = Prisma.NeonAccountModel
-/**
- * Model NeonVerification
- * 
- */
-export type NeonVerification = Prisma.NeonVerificationModel
-/**
- * Model NeonJwks
- * 
- */
-export type NeonJwks = Prisma.NeonJwksModel
-/**
- * Model invitation
- * 
- */
-export type invitation = Prisma.invitationModel
-/**
- * Model member
- * 
- */
-export type member = Prisma.memberModel
-/**
- * Model organization
- * 
- */
-export type organization = Prisma.organizationModel
-/**
  * Model UserProfile
  * 
  */

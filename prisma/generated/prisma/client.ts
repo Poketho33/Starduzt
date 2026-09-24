@@ -31,8 +31,8 @@ export * from "./enums"
  * const prisma = new PrismaClient({
  *   adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL })
  * })
- * // Fetch zero or more NeonUsers
- * const neonUsers = await prisma.neonUser.findMany()
+ * // Fetch zero or more UserProfiles
+ * const userProfiles = await prisma.userProfile.findMany()
  * ```
  * 
  * Read more in our [docs](https://pris.ly/d/client).
@@ -41,51 +41,6 @@ export const PrismaClient = $Class.getPrismaClientClass()
 export type PrismaClient<LogOpts extends Prisma.LogLevel = never, OmitOpts extends Prisma.PrismaClientOptions["omit"] = Prisma.PrismaClientOptions["omit"], ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = $Class.PrismaClient<LogOpts, OmitOpts, ExtArgs>
 export { Prisma }
 
-/**
- * Model NeonUser
- * 
- */
-export type NeonUser = Prisma.NeonUserModel
-/**
- * Model NeonProjectConfig
- * 
- */
-export type NeonProjectConfig = Prisma.NeonProjectConfigModel
-/**
- * Model NeonSession
- * 
- */
-export type NeonSession = Prisma.NeonSessionModel
-/**
- * Model NeonAccount
- * 
- */
-export type NeonAccount = Prisma.NeonAccountModel
-/**
- * Model NeonVerification
- * 
- */
-export type NeonVerification = Prisma.NeonVerificationModel
-/**
- * Model NeonJwks
- * 
- */
-export type NeonJwks = Prisma.NeonJwksModel
-/**
- * Model invitation
- * 
- */
-export type invitation = Prisma.invitationModel
-/**
- * Model member
- * 
- */
-export type member = Prisma.memberModel
-/**
- * Model organization
- * 
- */
-export type organization = Prisma.organizationModel
 /**
  * Model UserProfile
  * 

@@ -1,5 +1,4 @@
 import { prisma } from '@/prisma';
-import { Prisma } from '@/prisma/generated/prisma/client';
 import { TRPCError } from "@trpc/server";
 
 export async function GetUserProfile({
@@ -30,6 +29,7 @@ export async function GetUserProfile({
             select: {
                 userId: true,
                 username: true,
+                image: true,
 
                 bio: true,
                 mood: true,
@@ -40,12 +40,6 @@ export async function GetUserProfile({
                 },
                 favoriteMovies: true,
                 watchList: true,
-
-                user: {
-                    select: {
-                        image: true,
-                    }
-                },
             },
         });
 

@@ -6,7 +6,6 @@ import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
 
-import { slugifyUsername } from '@/lib/user/slugifyUsername';
 import { slugifyMovie } from '@/lib/tmdb/slugifyMovie';
 
 type Movie = {
@@ -194,7 +193,7 @@ export default function Header() {
       {/* Profile items container */}
       {session?.user?.name && showProfileItems && (
         <div className="flex flex-col items-start pointer-events-auto text-sm space-y-1 bg-secondary w-[200px] self-end rounded-4xl">
-            <Link href={`/user/${slugifyUsername(session.user.name)}`}>Profile</Link>
+            <Link href={`/user/${session.user.name}`}>Profile</Link>
             <Link href="/settings">Settings</Link>
             <button onClick={() => authClient.signOut()}>Sign out</button>
         </div>
