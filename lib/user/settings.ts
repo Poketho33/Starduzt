@@ -1,5 +1,6 @@
 import { prisma } from '@/prisma';
 import { TRPCError } from "@trpc/server";
+import { auth } from '@/lib/auth/server';
 
 export async function UpdateSettings({
     userId,
@@ -18,6 +19,7 @@ export async function UpdateSettings({
         imgUrl: string | null,
     } | null;
 }) {
+
     try {
         const movieRelation = obsession ?
         {
@@ -30,6 +32,12 @@ export async function UpdateSettings({
                 },
             },
         } : undefined;
+
+        const { error } = await auth.updateUser({
+            name: username,
+        });
+
+        if (error) throw error;
 
         await prisma.userProfile.upsert({
             where: { userId },

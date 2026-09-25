@@ -116,10 +116,32 @@ export const userRouter = createTRPCRouter({
         bio: z.string(),
         mood: z.string(),
         obsession: z.number().min(-1),
+        personalSelection: z.array(z.tuple([
+          z.number().min(-1),       // tmdbId
+          z.number().min(0).max(4), // order
+        ])).min(5).max(5, "Personal selection cannot exceed 5 items"),
       })
+      .refine(
+        (data) => {
+          const orders = data.personalSelection.map(([_, order]) => order);
+          return new Set(orders).size === orders.length;
+        },
+        { message: "Duplicate slot position found in selection." }
+      ),
     )
     .mutation(async ({ input, ctx }) => {
+      const deleteSelection: number[] = [];
+      const fetchTargets: { tmdbId: number; order: number }[] = [];
+
       let movieData: { tmdbId: number; title: string; imgUrl: string | null } | null = null;
+
+      for (const [tmdbId, order] of input.personalSelection) {
+        if (tmdbId === -1) {
+          deleteSelection.push(order);
+        } else {
+          fetchTargets.push({ tmdbId, order });
+        }
+      }
 
       if (input.obsession !== -1) {
         const movie = await SearchByUrl({ tmdbUrl: `https://api.themoviedb.org/3/movie/${encodeURIComponent(input.obsession)}` });
@@ -132,47 +154,6 @@ export const userRouter = createTRPCRouter({
           };
         }
       }
-
-      console.log([input.username, ctx.user.id]);
-
-      return await UpdateSettings({
-        userId: ctx.user.id,
-        username: input.username,
-        bio: input.bio,
-        mood: input.mood,
-        obsession: movieData,
-      });
-    }),
-
-  updatePersonalSelection: protectedProcedure
-    .input(
-      z.object({
-        personalSelection: z.array(z.tuple([
-          z.number().min(-1),               // tmdbId
-          z.number().min(0).max(4), // order
-        ])).min(1).max(5, "Personal selection cannot exceed 5 items"),
-      })
-      .refine(
-        (data) => {
-          const orders = data.personalSelection.map(([_, order]) => order);
-          return new Set(orders).size === orders.length;
-        },
-        { message: "Duplicate slot position found in selection." }
-      )
-    )
-    .mutation(async ({ input, ctx }) => {
-      const deleteSelection: number[] = [];
-      const fetchTargets: { tmdbId: number; order: number }[] = [];
-
-      for (const [tmdbId, order] of input.personalSelection) {
-        if (tmdbId === -1) {
-          deleteSelection.push(order);
-        } else {
-          fetchTargets.push({ tmdbId, order });
-        }
-      }
-
-      // maybe fetch in the updatePersonalSelection instead of the router?
 
       const personalSelection = await Promise.all(
         fetchTargets.map(async ({ tmdbId, order }) => {
@@ -191,13 +172,75 @@ export const userRouter = createTRPCRouter({
         })
       );
 
+      // console.log([input.username, ctx.user.id]);
 
-      return await updatePersonalSelection({
+      return await UpdateSettings({
+        userId: ctx.user.id,
+        username: input.username,
+        bio: input.bio,
+        mood: input.mood,
+        obsession: movieData,
+      }) && await updatePersonalSelection({
         userId: ctx.user.id,
         deleteSelection: deleteSelection,
         personalSelection: personalSelection
       });
-  }),
+    }),
+
+  // updatePersonalSelection: protectedProcedure
+  //   .input(
+  //     z.object({
+  //       personalSelection: z.array(z.tuple([
+  //         z.number().min(-1),               // tmdbId
+  //         z.number().min(0).max(4), // order
+  //       ])).min(1).max(5, "Personal selection cannot exceed 5 items"),
+  //     })
+  //     .refine(
+  //       (data) => {
+  //         const orders = data.personalSelection.map(([_, order]) => order);
+  //         return new Set(orders).size === orders.length;
+  //       },
+  //       { message: "Duplicate slot position found in selection." }
+  //     )
+  //   )
+  //   .mutation(async ({ input, ctx }) => {
+  //     const deleteSelection: number[] = [];
+  //     const fetchTargets: { tmdbId: number; order: number }[] = [];
+
+  //     for (const [tmdbId, order] of input.personalSelection) {
+  //       if (tmdbId === -1) {
+  //         deleteSelection.push(order);
+  //       } else {
+  //         fetchTargets.push({ tmdbId, order });
+  //       }
+  //     }
+
+  //     // maybe fetch in the updatePersonalSelection instead of the router?
+
+  //     const personalSelection = await Promise.all(
+  //       fetchTargets.map(async ({ tmdbId, order }) => {
+  //         const url = `https://api.themoviedb.org/3/movie/${encodeURIComponent(tmdbId)}`;
+
+  //         const movie = await SearchByUrl({ tmdbUrl: url });
+
+  //         return {
+  //           order,
+  //           movie: {
+  //             tmdbId: movie.id,
+  //             title: movie.title,
+  //             imgURL: movie.poster_path ?? null,
+  //           },
+  //         };
+  //       })
+  //     );
+
+
+  //     return await updatePersonalSelection({
+  //       userId: ctx.user.id,
+  //       deleteSelection: deleteSelection,
+  //       personalSelection: personalSelection
+  //     });
+  // }),
 
   getUserProfile: baseProcedure
     .input(

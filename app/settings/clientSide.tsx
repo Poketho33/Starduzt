@@ -34,16 +34,6 @@ export default function UserPage({ profile }: {profile: ProfileFormProps}) {
             console.log("Updated successfully!", data);
         },
         onError: (error) => {
-            // Captures 400 Bad Request, Zod errors, or 500 Server Errors
-            console.error("Mutation failed:", error.message);
-        },
-    });
-    const TRPC_UPDATE_PERSONAL_SELECTION = trpc.user.updatePersonalSelection.useMutation({
-        onSuccess: (data) => {
-            console.log("Updated successfully!", data);
-        },
-        onError: (error) => {
-            // Captures 400 Bad Request, Zod errors, or 500 Server Errors
             console.error("Mutation failed:", error.message);
         },
     });
@@ -67,10 +57,8 @@ export default function UserPage({ profile }: {profile: ProfileFormProps}) {
             bio: bio,
             mood: mood,
             obsession: obsession,
+            personalSelection: personalSelection
         });
-        // TRPC_UPDATE_PERSONAL_SELECTION.mutate({
-        //     personalSelection: personalSelection
-        // })
     };
 
     return (

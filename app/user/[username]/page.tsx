@@ -28,7 +28,7 @@ export default async function UserPage({
     }
     const { userProfile } = profileData;
     
-    // get session to check if profile page is of current session holder
+    // get session to check if profile page is of current session holder for edit button
     const { data } = await auth.getSession();
     const session = data;
 
