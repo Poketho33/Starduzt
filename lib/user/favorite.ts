@@ -1,4 +1,5 @@
-import { prisma } from '@/prisma';
+import { db } from "@/prisma";
+// import { prisma } from "@/prisma";
 import { TRPCError } from "@trpc/server";
 
 export async function SetFavoriteMovie({
@@ -13,8 +14,8 @@ export async function SetFavoriteMovie({
     movieURL: string | null;
 }) {
     try {
-        const movie = await prisma.movie.upsert({
-            where: { tmdbId: movieTMDBId },
+        const movie = await db.orm.public.Movie.upsert({
+            conflictOn: { tmdbId: movieTMDBId },
             update: { 
                 imgURL: movieURL,
                 title: movieTitle,
@@ -26,15 +27,19 @@ export async function SetFavoriteMovie({
             }
         });
 
-        // shortened the above into one db call
-        await prisma.userProfile.update({
-            where: { userId: userId },
-            data: { 
-                favoriteMovies: {
-                    connect: { id: movie.id }
-                }
+        console.log(movie);
+
+        await db.orm.public.FavoriteMovies.upsert({
+            conflictOn: {
+                a: movie.id,
+                b: userId,
             },
-        })
+            create: {
+                a: movie.id,
+                b: userId,
+            },
+            update: {}, 
+        });
 
         return { success: true };
     } catch (error: unknown) {
@@ -62,23 +67,38 @@ export async function GetFavoriteMovie({
     movieTMDBId: number;
 }) {
     try {
-        const profile = await prisma.userProfile.findUnique({
-            where: { userId },
-            include: {
-                favoriteMovies: {
-                    where: {
-                        tmdbId: movieTMDBId,
-                    },
-                    select: { id: true },
-                },
-            },
-        });
+        const movie = await db.orm.public.Movie
+            .where({ tmdbId: movieTMDBId })
+            .select("id")
+            .first();
 
+        if (!movie) {
+            return {
+                success: true,
+                isFavorite: false,
+            };
+        }
+
+        const profile = await db.orm.public.UserProfile
+            .where({ userId: userId.trim().toLowerCase() })
+            .select("id")
+            .first();
+
+        // if (!profile) {
+        //     throw new TRPCError
+        // }
+
+        const favorite = await db.orm.public.FavoriteMovies
+            .where({ a: movie.id, b: profile?.id })
+            .first();
+        
         return {
             success: true,
-            isFavorite: (profile?.favoriteMovies.length ?? 0) > 0,
+            isFavorite: Boolean(favorite),
         };
     } catch (error: unknown) {
+        console.error("Full error details:", error);
+
         if (error instanceof TRPCError) {
             throw error;
         }

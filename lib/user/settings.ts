@@ -1,4 +1,4 @@
-import { prisma } from '@/prisma';
+// import { prisma } from '@/prisma';
 import { TRPCError } from "@trpc/server";
 import { auth } from '@/lib/auth/server';
 

@@ -1,0 +1,83 @@
+[
+  {
+    "id": "dropIndex.Movie.Movie_tmdbId_key",
+    "label": "Drop index \"Movie_tmdbId_key\"",
+    "operationClass": "destructive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "Movie_tmdbId_key",
+        "table": "Movie"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Movie_tmdbId_key\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Movie_tmdbId_key\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop index \"Movie_tmdbId_key\"",
+        "sql": "DROP INDEX \"public\".\"Movie_tmdbId_key\"",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Movie_tmdbId_key\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Movie_tmdbId_key\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.Movie.Movie_tmdbId_key",
+    "label": "Add unique constraint on \"Movie\" (tmdbId)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "Movie_tmdbId_key",
+        "table": "Movie"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"Movie_tmdbId_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Movie_tmdbId_key",
+          "public",
+          "\"public\".\"Movie\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"Movie_tmdbId_key\"",
+        "sql": "ALTER TABLE \"public\".\"Movie\" ADD CONSTRAINT \"Movie_tmdbId_key\" UNIQUE (\"tmdbId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"Movie_tmdbId_key\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Movie_tmdbId_key",
+          "public",
+          "\"public\".\"Movie\""
+        ]
+      }
+    ]
+  }
+]

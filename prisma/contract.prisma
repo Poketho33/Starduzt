@@ -1,0 +1,70 @@
+// use prisma-8
+
+model UserProfile {
+  id                  String                @id(map: "UserProfile_pkey") @default(uuid())
+  userId              Uuid                  @unique(map: "UserProfile_userId_key")
+  username            String                @unique(map: "UserProfile_username_key") 
+
+  createdAt           Timestamptz(6)        @default(now())
+  updatedAt           Timestamptz(6)        @default(now())
+
+  image               String?
+  bio                 String?
+  mood                String?
+  movieId             String?
+
+  personalSelection   UserMovieSelection[]
+  favoriteMovies      FavoriteMovies[]
+  watchListMovies     WatchListMovies[]
+  obsession           Movie?                @relation("Obsession", fields: [movieId], references: [id], onDelete: SetNull, onUpdate: Cascade, map: "UserProfile_movieId_fkey", index: false)
+
+  @@map("UserProfile")
+}
+
+model Movie {
+  id                  String               @id(map: "Movie_pkey") @default(cuid(2))
+  tmdbId              Int                  @unique(map: "Movie_tmdbId_key")
+  title               String               @default("Untitled Movie")
+  imgURL              String?
+
+  selectedBy          UserMovieSelection[]
+  obsessionBy         UserProfile[]        @relation("Obsession")
+  favoritedBy         FavoriteMovies[]
+  watchlistedBy       WatchListMovies[]
+
+  @@map("Movie")
+}
+
+model UserMovieSelection {
+  id            String      @id(map: "UserMovieSelection_pkey") @default(cuid(2))
+  userProfileId String
+  movieId       String
+  order         Int
+  movie         Movie       @relation(fields: [movieId], references: [id], onDelete: Cascade, onUpdate: Cascade, map: "UserMovieSelection_movieId_fkey", index: false)
+  userProfile   UserProfile @relation(fields: [userProfileId], references: [id], onDelete: Cascade, onUpdate: Cascade, map: "UserMovieSelection_userProfileId_fkey", index: false)
+
+  @@unique([userProfileId, order], map: "UserMovieSelection_userProfileId_order_key")
+  @@map("UserMovieSelection")
+}
+
+model FavoriteMovies {
+  a           String      @map("A")
+  b           String      @map("B")
+  movie       Movie       @relation(fields: [a], references: [id], onDelete: Cascade, onUpdate: Cascade, map: "_FavoriteMovies_A_fkey", index: false)
+  userProfile UserProfile @relation(fields: [b], references: [id], onDelete: Cascade, onUpdate: Cascade, map: "_FavoriteMovies_B_fkey")
+
+  @@id([a, b], map: "_FavoriteMovies_AB_pkey")
+  @@index([b], map: "_FavoriteMovies_B_index")
+  @@map("_FavoriteMovies")
+}
+
+model WatchListMovies {
+  a           String      @map("A")
+  b           String      @map("B")
+  movie       Movie       @relation(fields: [a], references: [id], onDelete: Cascade, onUpdate: Cascade, map: "_WatchListMovies_A_fkey", index: false)
+  userProfile UserProfile @relation(fields: [b], references: [id], onDelete: Cascade, onUpdate: Cascade, map: "_WatchListMovies_B_fkey")
+
+  @@id([a, b], map: "_WatchListMovies_AB_pkey")
+  @@index([b], map: "_WatchListMovies_B_index")
+  @@map("_WatchListMovies")
+}

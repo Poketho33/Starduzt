@@ -1,4 +1,4 @@
-import { prisma } from '@/prisma';
+// import { prisma } from '@/prisma';
 import { TRPCError } from "@trpc/server";
 
 export async function GetUserProfile({

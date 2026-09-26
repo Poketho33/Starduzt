@@ -1,0 +1,162 @@
+[
+  {
+    "id": "dropColumn.UserProfile.onboardingComplete",
+    "label": "Drop column \"onboardingComplete\" from \"UserProfile\"",
+    "operationClass": "destructive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "onboardingComplete",
+        "table": "UserProfile"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"onboardingComplete\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "UserProfile",
+          "onboardingComplete"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop column \"onboardingComplete\"",
+        "sql": "ALTER TABLE \"public\".\"UserProfile\" DROP COLUMN \"onboardingComplete\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"onboardingComplete\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "UserProfile",
+          "onboardingComplete"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "dropIndex.UserProfile.UserProfile_username_key",
+    "label": "Drop index \"UserProfile_username_key\"",
+    "operationClass": "destructive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "UserProfile_username_key",
+        "table": "UserProfile"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"UserProfile_username_key\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"UserProfile_username_key\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop index \"UserProfile_username_key\"",
+        "sql": "DROP INDEX \"public\".\"UserProfile_username_key\"",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"UserProfile_username_key\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"UserProfile_username_key\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "dropTable._prisma_migrations",
+    "label": "Drop table \"_prisma_migrations\"",
+    "operationClass": "destructive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "_prisma_migrations"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"_prisma_migrations\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"_prisma_migrations\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop table \"_prisma_migrations\"",
+        "sql": "DROP TABLE \"public\".\"_prisma_migrations\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"_prisma_migrations\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"_prisma_migrations\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.UserProfile.UserProfile_username_key",
+    "label": "Add unique constraint on \"UserProfile\" (username)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "UserProfile_username_key",
+        "table": "UserProfile"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"UserProfile_username_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "UserProfile_username_key",
+          "public",
+          "\"public\".\"UserProfile\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"UserProfile_username_key\"",
+        "sql": "ALTER TABLE \"public\".\"UserProfile\" ADD CONSTRAINT \"UserProfile_username_key\" UNIQUE (\"username\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"UserProfile_username_key\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "UserProfile_username_key",
+          "public",
+          "\"public\".\"UserProfile\""
+        ]
+      }
+    ]
+  }
+]

@@ -1,8 +1,15 @@
-import 'dotenv/config'
-import { defineConfig, env } from 'prisma/config'
+import "dotenv/config";
+import { definePrismaConfig } from "prisma/config";
+import { defineConfig as definePostgresConfig } from "@prisma/orm-postgres/config";
 
-export default defineConfig({
-  datasource: {
-    url: env('DATABASE_URL'),
-  },
-})
+const config: ReturnType<typeof definePrismaConfig> = definePrismaConfig({
+  orm: definePostgresConfig({
+    contract: "prisma/contract.prisma",
+    output: "generated/prisma8",
+    db: {
+      connection: process.env["DATABASE_URL_UNPOOLED"],
+    },
+  }),
+});
+
+export default config;
