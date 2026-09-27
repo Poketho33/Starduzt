@@ -1,4 +1,4 @@
-// import { prisma } from '@/prisma';
+import { db } from "@/prisma";
 import { TRPCError } from "@trpc/server";
 import { auth } from '@/lib/auth/server';
 
@@ -21,17 +21,34 @@ export async function UpdateSettings({
 }) {
 
     try {
-        const movieRelation = obsession ?
-        {
-            connectOrCreate: {
-                where: { tmdbId: obsession.tmdbId },
+        // const movieRelation = obsession ?
+        // {
+        //     connectOrCreate: {
+        //         where: { tmdbId: obsession.tmdbId },
+        //         create: {
+        //             tmdbId: obsession.tmdbId,
+        //             title: obsession.title,
+        //             imgURL: obsession.imgUrl,
+        //         },
+        //     },
+        // } : undefined;
+
+        let movie = null;
+
+        if(obsession){
+            movie = await db.orm.public.Movie.upsert({
+                conflictOn: { tmdbId: obsession.tmdbId },
+                update: { 
+                    imgURL: obsession.imgUrl,
+                    title: obsession.title,
+                },
                 create: {
                     tmdbId: obsession.tmdbId,
                     title: obsession.title,
-                    imgURL: obsession.imgUrl,
-                },
-            },
-        } : undefined;
+                    imgURL: obsession.imgUrl
+                }
+            });
+        }
 
         const { error } = await auth.updateUser({
             name: username,
@@ -39,25 +56,21 @@ export async function UpdateSettings({
 
         if (error) throw error;
 
-        await prisma.userProfile.upsert({
-            where: { userId },
-            update: { 
+        const updated = await db.orm.public.UserProfile
+            .where({ userId })
+            .update({
                 username,
                 bio,
                 mood,
-                obsession: obsession ? 
-                movieRelation : {
-                    disconnect: true
-                },
-            },
-            create: { 
-                userId: userId,
-                username,
-                bio, 
-                mood,
-                ...(obsession && { obsession: movieRelation }),
-            }
-        });
+                movieId: movie ? movie.id : null,
+            })
+        
+        if (!updated) {
+            throw new TRPCError({
+                code: "NOT_FOUND",
+                message: "User profile not found",
+            });
+        }
 
         return { success: true };
     } catch (error: unknown) {
@@ -80,17 +93,17 @@ export async function updatePersonalSelection({
     userId,
     deleteSelection,
     personalSelection,
-} : {
-    userId: string,
-    deleteSelection?: number[] | null,
-    personalSelection?:{
+}: {
+    userId: string;
+    deleteSelection?: number[] | null;
+    personalSelection?: {
         order: number;
         movie: {
             tmdbId: number;
             title: string;
             imgURL?: string | null;
         };
-    }[] | null
+    }[] | null;
 }) {
     if (personalSelection && personalSelection.length > 5) {
         throw new TRPCError({
@@ -100,79 +113,68 @@ export async function updatePersonalSelection({
     }
 
     try {
-        await prisma.$transaction(async (tx) => {
-            const profile = await tx.userProfile.findFirst({
-                where: { userId },
-                select: { id: true },
-            });
+        return await db.transaction(async (tx) => {
+            const profile = await tx.orm.public.UserProfile
+                .where({ userId })
+                .select("id")
+                .first();
 
-            if(!profile){
+            if (!profile) {
                 throw new TRPCError({
                     code: "BAD_REQUEST",
                     message: "User profile not found",
                 });
             }
 
-            // remove void movies from personal selection
+            // remove voided movies from personal selection
             if (deleteSelection && deleteSelection.length > 0) {
-                await tx.userMovieSelection.deleteMany({
-                    where: {
+                await tx.orm.public.UserMovieSelection
+                    .where({ userProfileId: profile.id })
+                    .where((s) => s.order.in(deleteSelection))
+                    .deleteAll();
+            }
+
+            if (!personalSelection || personalSelection.length === 0) {
+                return { success: true };
+            }
+
+            // upsert movies (sequential: one connection per transaction anyway)
+            const movieMap = new Map<number, string>();
+            for (const item of personalSelection) {
+                const movie = await tx.orm.public.Movie.upsert({
+                    conflictOn: { tmdbId: item.movie.tmdbId },
+                    update: {
+                        title: item.movie.title,
+                        imgURL: item.movie.imgURL,
+                    },
+                    create: {
+                        tmdbId: item.movie.tmdbId,
+                        title: item.movie.title,
+                        imgURL: item.movie.imgURL,
+                    },
+                });
+                movieMap.set(movie.tmdbId, movie.id);
+            }
+
+            // upsert user movie selections
+            for (const item of personalSelection) {
+                const movieId = movieMap.get(item.movie.tmdbId);
+                if (!movieId) {
+                    throw new Error(
+                        `Failed to resolve database ID for tmdbId: ${item.movie.tmdbId}`
+                    );
+                }
+
+                await tx.orm.public.UserMovieSelection.upsert({
+                    conflictOn: { userProfileId: profile.id, order: item.order },
+                    update: { movieId },
+                    create: {
                         userProfileId: profile.id,
-                        order: { in: deleteSelection },
+                        order: item.order,
+                        movieId,
                     },
                 });
             }
-
-            if(!personalSelection || personalSelection.length == 0) return { success: true };
-
-            // upsert movies
-            const movies = await Promise.all(
-                personalSelection.map((item) =>
-                    tx.movie.upsert({
-                        where: { tmdbId: item.movie.tmdbId },
-                        update: {
-                            title: item.movie.title,
-                            imgURL: item.movie.imgURL,
-                        },
-                        create: {
-                            tmdbId: item.movie.tmdbId,
-                            title: item.movie.title,
-                            imgURL: item.movie.imgURL,
-                        },
-                    })
-                )
-            );
-
-            const movieMap = new Map<number, string>(
-                movies.map((movie) => [movie.tmdbId, movie.id])
-            );
-
-            // upsert user movie selections
-            await Promise.all(
-                personalSelection.map((item) => {
-                    const movieId = movieMap.get(item.movie.tmdbId);
-                    if (!movieId) {
-                        throw new Error(`Failed to resolve database ID for tmdbId: ${item.movie.tmdbId}`);
-                    }
-
-                    return tx.userMovieSelection.upsert({
-                        where: {
-                            userProfileId_order: {
-                                userProfileId: profile.id,
-                                order: item.order,
-                            },
-                        },
-                        update: {
-                            movieId
-                        },
-                        create: {
-                            userProfileId: profile.id,
-                            order: item.order,
-                            movieId,
-                        },
-                    });
-                })
-            );
 
             return { success: true };
         });

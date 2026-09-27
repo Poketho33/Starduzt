@@ -99,7 +99,7 @@ export default async function UserPage({
 
                 <PersonalSelection movies={userProfile.personalSelection ?? []} />
                 <Favorite movies={userProfile.favoriteMovies ?? []} />
-                <WatchList movies={userProfile.watchList ?? []} />
+                <WatchList movies={userProfile.watchListMovies ?? []} />
                 <RecentActivity movies={[]}/>
 
             </div>

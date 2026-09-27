@@ -161,7 +161,7 @@ export default async function MoviePage({
                         </p>
                     ))}
                 </div>
-                <p className='font-semibold text-gray-400 mt-4'>{movie.tagline}</p>
+                <p className='max-w-[500px] font-semibold text-gray-400 mt-4'>{movie.tagline}</p>
                 
                 <ClientSide movie={movie}/>
             </div>

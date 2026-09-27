@@ -2,7 +2,6 @@ import MovieCard from "@/components/MovieCard";
 
 type MovieTabsProps = {
     movies: Array<{
-        id: string;
         tmdbId: number;
         title: string;
         imgURL?: string | null;

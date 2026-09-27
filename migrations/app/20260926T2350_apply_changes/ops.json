@@ -1,0 +1,860 @@
+[
+  {
+    "id": "dropTable.UserMovieSelection",
+    "label": "Drop table \"UserMovieSelection\"",
+    "operationClass": "destructive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "UserMovieSelection"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"UserMovieSelection\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"UserMovieSelection\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop table \"UserMovieSelection\"",
+        "sql": "DROP TABLE \"public\".\"UserMovieSelection\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"UserMovieSelection\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"UserMovieSelection\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "dropConstraint._FavoriteMovies._FavoriteMovies_A_fkey",
+    "label": "Drop constraint \"_FavoriteMovies_A_fkey\" on \"_FavoriteMovies\"",
+    "operationClass": "destructive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "_FavoriteMovies_A_fkey",
+        "table": "_FavoriteMovies"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"_FavoriteMovies_A_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "_FavoriteMovies_A_fkey",
+          "public",
+          "\"public\".\"_FavoriteMovies\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop constraint \"_FavoriteMovies_A_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"_FavoriteMovies\" DROP CONSTRAINT \"_FavoriteMovies_A_fkey\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"_FavoriteMovies_A_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "_FavoriteMovies_A_fkey",
+          "public",
+          "\"public\".\"_FavoriteMovies\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "dropConstraint._FavoriteMovies._FavoriteMovies_B_fkey",
+    "label": "Drop constraint \"_FavoriteMovies_B_fkey\" on \"_FavoriteMovies\"",
+    "operationClass": "destructive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "_FavoriteMovies_B_fkey",
+        "table": "_FavoriteMovies"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"_FavoriteMovies_B_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "_FavoriteMovies_B_fkey",
+          "public",
+          "\"public\".\"_FavoriteMovies\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop constraint \"_FavoriteMovies_B_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"_FavoriteMovies\" DROP CONSTRAINT \"_FavoriteMovies_B_fkey\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"_FavoriteMovies_B_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "_FavoriteMovies_B_fkey",
+          "public",
+          "\"public\".\"_FavoriteMovies\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "dropConstraint._WatchListMovies._WatchListMovies_A_fkey",
+    "label": "Drop constraint \"_WatchListMovies_A_fkey\" on \"_WatchListMovies\"",
+    "operationClass": "destructive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "_WatchListMovies_A_fkey",
+        "table": "_WatchListMovies"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"_WatchListMovies_A_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "_WatchListMovies_A_fkey",
+          "public",
+          "\"public\".\"_WatchListMovies\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop constraint \"_WatchListMovies_A_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"_WatchListMovies\" DROP CONSTRAINT \"_WatchListMovies_A_fkey\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"_WatchListMovies_A_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "_WatchListMovies_A_fkey",
+          "public",
+          "\"public\".\"_WatchListMovies\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "dropTable.Movie",
+    "label": "Drop table \"Movie\"",
+    "operationClass": "destructive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "Movie"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"Movie\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Movie\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop table \"Movie\"",
+        "sql": "DROP TABLE \"public\".\"Movie\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"Movie\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Movie\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "dropConstraint._WatchListMovies._WatchListMovies_B_fkey",
+    "label": "Drop constraint \"_WatchListMovies_B_fkey\" on \"_WatchListMovies\"",
+    "operationClass": "destructive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "_WatchListMovies_B_fkey",
+        "table": "_WatchListMovies"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"_WatchListMovies_B_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "_WatchListMovies_B_fkey",
+          "public",
+          "\"public\".\"_WatchListMovies\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop constraint \"_WatchListMovies_B_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"_WatchListMovies\" DROP CONSTRAINT \"_WatchListMovies_B_fkey\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"_WatchListMovies_B_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "_WatchListMovies_B_fkey",
+          "public",
+          "\"public\".\"_WatchListMovies\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "dropTable.UserProfile",
+    "label": "Drop table \"UserProfile\"",
+    "operationClass": "destructive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "UserProfile"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"UserProfile\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"UserProfile\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop table \"UserProfile\"",
+        "sql": "DROP TABLE \"public\".\"UserProfile\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"UserProfile\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"UserProfile\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "table.movie",
+    "label": "Create table \"movie\"",
+    "summary": "Creates table \"movie\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "movie"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"movie\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"movie\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"movie\"",
+        "sql": "CREATE TABLE \"public\".\"movie\" (\n  \"id\" text NOT NULL,\n  \"imgURL\" text,\n  \"title\" text DEFAULT 'Untitled Movie' NOT NULL,\n  \"tmdbId\" int4 NOT NULL,\n  CONSTRAINT \"Movie_pkey\" PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"movie\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"movie\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "table.userMovieSelection",
+    "label": "Create table \"userMovieSelection\"",
+    "summary": "Creates table \"userMovieSelection\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "userMovieSelection"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"userMovieSelection\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"userMovieSelection\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"userMovieSelection\"",
+        "sql": "CREATE TABLE \"public\".\"userMovieSelection\" (\n  \"id\" text NOT NULL,\n  \"movieId\" text NOT NULL,\n  \"order\" int4 NOT NULL,\n  \"userProfileId\" text NOT NULL,\n  CONSTRAINT \"UserMovieSelection_pkey\" PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"userMovieSelection\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"userMovieSelection\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "table.userProfile",
+    "label": "Create table \"userProfile\"",
+    "summary": "Creates table \"userProfile\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "userProfile"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"userProfile\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"userProfile\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"userProfile\"",
+        "sql": "CREATE TABLE \"public\".\"userProfile\" (\n  \"bio\" text,\n  \"createdAt\" timestamptz(6) DEFAULT (now()) NOT NULL,\n  \"id\" text NOT NULL,\n  \"image\" text,\n  \"mood\" text,\n  \"movieId\" text,\n  \"updatedAt\" timestamptz(6) DEFAULT (now()) NOT NULL,\n  \"userId\" uuid NOT NULL,\n  \"username\" text NOT NULL,\n  CONSTRAINT \"UserProfile_pkey\" PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"userProfile\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"userProfile\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.movie.Movie_tmdbId_key",
+    "label": "Add unique constraint on \"movie\" (tmdbId)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "Movie_tmdbId_key",
+        "table": "movie"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"Movie_tmdbId_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Movie_tmdbId_key",
+          "public",
+          "\"public\".\"movie\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"Movie_tmdbId_key\"",
+        "sql": "ALTER TABLE \"public\".\"movie\" ADD CONSTRAINT \"Movie_tmdbId_key\" UNIQUE (\"tmdbId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"Movie_tmdbId_key\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Movie_tmdbId_key",
+          "public",
+          "\"public\".\"movie\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.userMovieSelection.UserMovieSelection_userProfileId_order_key",
+    "label": "Add unique constraint on \"userMovieSelection\" (userProfileId, order)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "UserMovieSelection_userProfileId_order_key",
+        "table": "userMovieSelection"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"UserMovieSelection_userProfileId_order_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "UserMovieSelection_userProfileId_order_key",
+          "public",
+          "\"public\".\"userMovieSelection\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"UserMovieSelection_userProfileId_order_key\"",
+        "sql": "ALTER TABLE \"public\".\"userMovieSelection\" ADD CONSTRAINT \"UserMovieSelection_userProfileId_order_key\" UNIQUE (\"userProfileId\", \"order\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"UserMovieSelection_userProfileId_order_key\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "UserMovieSelection_userProfileId_order_key",
+          "public",
+          "\"public\".\"userMovieSelection\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.userProfile.UserProfile_userId_key",
+    "label": "Add unique constraint on \"userProfile\" (userId)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "UserProfile_userId_key",
+        "table": "userProfile"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"UserProfile_userId_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "UserProfile_userId_key",
+          "public",
+          "\"public\".\"userProfile\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"UserProfile_userId_key\"",
+        "sql": "ALTER TABLE \"public\".\"userProfile\" ADD CONSTRAINT \"UserProfile_userId_key\" UNIQUE (\"userId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"UserProfile_userId_key\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "UserProfile_userId_key",
+          "public",
+          "\"public\".\"userProfile\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.userProfile.UserProfile_username_key",
+    "label": "Add unique constraint on \"userProfile\" (username)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "UserProfile_username_key",
+        "table": "userProfile"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"UserProfile_username_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "UserProfile_username_key",
+          "public",
+          "\"public\".\"userProfile\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"UserProfile_username_key\"",
+        "sql": "ALTER TABLE \"public\".\"userProfile\" ADD CONSTRAINT \"UserProfile_username_key\" UNIQUE (\"username\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"UserProfile_username_key\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "UserProfile_username_key",
+          "public",
+          "\"public\".\"userProfile\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey._FavoriteMovies._FavoriteMovies_A_fkey",
+    "label": "Add foreign key \"_FavoriteMovies_A_fkey\" on \"_FavoriteMovies\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "_FavoriteMovies_A_fkey",
+        "table": "_FavoriteMovies"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"_FavoriteMovies_A_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "_FavoriteMovies_A_fkey",
+          "public",
+          "\"public\".\"_FavoriteMovies\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"_FavoriteMovies_A_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"_FavoriteMovies\"\nADD CONSTRAINT \"_FavoriteMovies_A_fkey\"\nFOREIGN KEY (\"A\")\nREFERENCES \"public\".\"movie\" (\"id\")\nON DELETE CASCADE\nON UPDATE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"_FavoriteMovies_A_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "_FavoriteMovies_A_fkey",
+          "public",
+          "\"public\".\"_FavoriteMovies\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey._WatchListMovies._WatchListMovies_A_fkey",
+    "label": "Add foreign key \"_WatchListMovies_A_fkey\" on \"_WatchListMovies\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "_WatchListMovies_A_fkey",
+        "table": "_WatchListMovies"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"_WatchListMovies_A_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "_WatchListMovies_A_fkey",
+          "public",
+          "\"public\".\"_WatchListMovies\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"_WatchListMovies_A_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"_WatchListMovies\"\nADD CONSTRAINT \"_WatchListMovies_A_fkey\"\nFOREIGN KEY (\"A\")\nREFERENCES \"public\".\"movie\" (\"id\")\nON DELETE CASCADE\nON UPDATE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"_WatchListMovies_A_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "_WatchListMovies_A_fkey",
+          "public",
+          "\"public\".\"_WatchListMovies\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.userMovieSelection.UserMovieSelection_movieId_fkey",
+    "label": "Add foreign key \"UserMovieSelection_movieId_fkey\" on \"userMovieSelection\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "UserMovieSelection_movieId_fkey",
+        "table": "userMovieSelection"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"UserMovieSelection_movieId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "UserMovieSelection_movieId_fkey",
+          "public",
+          "\"public\".\"userMovieSelection\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"UserMovieSelection_movieId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"userMovieSelection\"\nADD CONSTRAINT \"UserMovieSelection_movieId_fkey\"\nFOREIGN KEY (\"movieId\")\nREFERENCES \"public\".\"movie\" (\"id\")\nON DELETE CASCADE\nON UPDATE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"UserMovieSelection_movieId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "UserMovieSelection_movieId_fkey",
+          "public",
+          "\"public\".\"userMovieSelection\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.userMovieSelection.UserMovieSelection_userProfileId_fkey",
+    "label": "Add foreign key \"UserMovieSelection_userProfileId_fkey\" on \"userMovieSelection\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "UserMovieSelection_userProfileId_fkey",
+        "table": "userMovieSelection"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"UserMovieSelection_userProfileId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "UserMovieSelection_userProfileId_fkey",
+          "public",
+          "\"public\".\"userMovieSelection\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"UserMovieSelection_userProfileId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"userMovieSelection\"\nADD CONSTRAINT \"UserMovieSelection_userProfileId_fkey\"\nFOREIGN KEY (\"userProfileId\")\nREFERENCES \"public\".\"userProfile\" (\"id\")\nON DELETE CASCADE\nON UPDATE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"UserMovieSelection_userProfileId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "UserMovieSelection_userProfileId_fkey",
+          "public",
+          "\"public\".\"userMovieSelection\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.userProfile.UserProfile_movieId_fkey",
+    "label": "Add foreign key \"UserProfile_movieId_fkey\" on \"userProfile\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "UserProfile_movieId_fkey",
+        "table": "userProfile"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"UserProfile_movieId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "UserProfile_movieId_fkey",
+          "public",
+          "\"public\".\"userProfile\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"UserProfile_movieId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"userProfile\"\nADD CONSTRAINT \"UserProfile_movieId_fkey\"\nFOREIGN KEY (\"movieId\")\nREFERENCES \"public\".\"movie\" (\"id\")\nON DELETE SET NULL\nON UPDATE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"UserProfile_movieId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "UserProfile_movieId_fkey",
+          "public",
+          "\"public\".\"userProfile\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey._FavoriteMovies._FavoriteMovies_B_fkey",
+    "label": "Add foreign key \"_FavoriteMovies_B_fkey\" on \"_FavoriteMovies\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "_FavoriteMovies_B_fkey",
+        "table": "_FavoriteMovies"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"_FavoriteMovies_B_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "_FavoriteMovies_B_fkey",
+          "public",
+          "\"public\".\"_FavoriteMovies\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"_FavoriteMovies_B_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"_FavoriteMovies\"\nADD CONSTRAINT \"_FavoriteMovies_B_fkey\"\nFOREIGN KEY (\"B\")\nREFERENCES \"public\".\"userProfile\" (\"id\")\nON DELETE CASCADE\nON UPDATE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"_FavoriteMovies_B_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "_FavoriteMovies_B_fkey",
+          "public",
+          "\"public\".\"_FavoriteMovies\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey._WatchListMovies._WatchListMovies_B_fkey",
+    "label": "Add foreign key \"_WatchListMovies_B_fkey\" on \"_WatchListMovies\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "_WatchListMovies_B_fkey",
+        "table": "_WatchListMovies"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"_WatchListMovies_B_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "_WatchListMovies_B_fkey",
+          "public",
+          "\"public\".\"_WatchListMovies\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"_WatchListMovies_B_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"_WatchListMovies\"\nADD CONSTRAINT \"_WatchListMovies_B_fkey\"\nFOREIGN KEY (\"B\")\nREFERENCES \"public\".\"userProfile\" (\"id\")\nON DELETE CASCADE\nON UPDATE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"_WatchListMovies_B_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "_WatchListMovies_B_fkey",
+          "public",
+          "\"public\".\"_WatchListMovies\""
+        ]
+      }
+    ]
+  }
+]

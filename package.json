@@ -16,6 +16,7 @@
     "check-types": "turbo run check-types"
   },
   "dependencies": {
+    "@js-temporal/polyfill": "^0.5.1",
     "@neon/config": "^1.7.2",
     "@neon/env": "^1.4.3",
     "@neondatabase/auth": "0.5.0-beta",

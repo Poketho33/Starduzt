@@ -1,4 +1,4 @@
-// import { prisma } from '@/prisma';
+import { db } from "@/prisma";
 import { TRPCError } from "@trpc/server";
 
 export async function GetUserProfile({
@@ -17,31 +17,81 @@ export async function GetUserProfile({
 
 
     try {
-        const profile = await prisma.userProfile.findFirst({
-            where: userId 
-            ? { userId } 
-            : { 
-                username: {
-                    equals: username!,
-                    mode: 'insensitive'
-                },
-            },
-            select: {
-                userId: true,
-                username: true,
-                image: true,
+        // const profile = await db.orm.public.UserProfile
+        //     .where((p) => 
+        //         userId 
+        //         ? p.userId.eq(userId)
+        //         : p.username.ilike(username!)
+        //     )
+        // .select("userId", "username", "image", "bio", "mood")
+        // .include("obsession")
+        // .include("favoriteMovies")
+        // .include("watchListMovies")
+        // .include("personalSelection")
+        // .first();
 
-                bio: true,
-                mood: true,
-                obsession: true,
-                personalSelection: {
-                    orderBy: { order: 'asc' },
-                    include: { movie: true }
-                },
-                favoriteMovies: true,
-                watchList: true,
-            },
-        });
+        // // Single relation
+        // obsession: p.obsession().select("id", "imgURL", "title", "tmdbId"),
+
+        // // Join table relation -> specify nested movie selection
+        // favoriteMovies: p.favoriteMovies().select((fm) => ({
+        // movie: fm.movie().select("id", "tmdbId", "title", "imgURL"),
+        // })),
+
+        // // Apply the same pattern for watchlist
+        // watchListMovies: p.watchListMovies().select((wm) => ({
+        // movie: wm.movie().select("id", "tmdbId", "title", "imgURL"),
+        // })),
+
+        const profile = await db.orm.public.UserProfile
+            .where((p) => 
+                userId 
+                ? p.userId.eq(userId)
+                : p.username.ilike(username!)
+            )
+            .select("userId", "username", "image", "bio", "mood")
+            .include("obsession", (o) =>
+                o.select("tmdbId", "title", "imgURL")
+            )
+            .include("favoriteMovies", (fm) =>
+                fm.include("movie", (m) =>
+                    m.select("tmdbId", "title", "imgURL")
+                )
+            )
+            .include("watchListMovies", (wm) => 
+                wm.include("movie", (m) => 
+                    m.select("tmdbId", "title", "imgURL")
+                )
+            )
+            .include("personalSelection", (ps) => 
+                ps
+                .select("order")
+                .orderBy((p) => p.order.asc())
+                .include("movie", (m) => 
+                    m.select("tmdbId", "title", "imgURL")
+                ),
+            )
+            .first();
+
+        // {
+        //     select: {
+        //         userId: true,
+        //         username: true,
+        //         image: true,
+
+        //         bio: true,
+        //         mood: true,
+        //         obsession: true,
+        //         personalSelection: {
+        //             orderBy: { order: 'asc' },
+        //             include: { movie: true }
+        //         },
+        //         favoriteMovies: true,
+        //         watchList: true,
+        //     },
+        // });
+
+        console.log(profile);
 
         if (!profile) {
             throw new TRPCError({

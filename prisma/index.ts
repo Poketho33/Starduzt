@@ -7,6 +7,12 @@ import postgres from "@prisma/orm-postgres/runtime";
 import type { Contract } from "../generated/prisma8/contract.js"; 
 import contractJson from "../generated/prisma8/contract.json" with { type: "json" };
 
+import { Temporal } from "@js-temporal/polyfill";
+
+if (!(globalThis as any).Temporal) {
+  (globalThis as any).Temporal = Temporal;
+}
+
 neonConfig.poolQueryViaFetch = true;
 
 // declare global {
