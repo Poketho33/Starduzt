@@ -9,9 +9,9 @@
     "build": "pnpm run prisma:migrate:deploy && next build",
     "start": "next start",
     "lint": "next lint",
-    "prisma7:generate": "prisma7 generate",
+    "prisma:emit": "prisma contract emit",
     "prisma8:migrate": "prisma db migrate --advance-ref db",
-    "postinstall": "pnpm run prisma8:generate",
+    "postinstall": "pnpm run prisma:emit",
     "format": "prettier --write \"**/*.{ts,tsx,md}\"",
     "check-types": "turbo run check-types"
   },
