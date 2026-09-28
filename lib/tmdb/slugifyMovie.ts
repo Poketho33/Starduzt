@@ -1,7 +1,6 @@
 
 
 export function slugifyMovie(title: string, id: number): string {
-    console.log(title);
 
     return `${title
         .toLowerCase()

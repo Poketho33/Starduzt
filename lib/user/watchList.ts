@@ -1,4 +1,5 @@
-// import { prisma } from '@/prisma';
+import { db } from "@/prisma";
+import { TRPCError } from "@trpc/server";
 
 export async function SetWatchListMovie({
     userId,
@@ -12,8 +13,8 @@ export async function SetWatchListMovie({
     movieURL: string | null;
 }) {
     try {
-        const movie = await prisma.movie.upsert({
-            where: { tmdbId: movieTMDBId },
+        const movie = await db.orm.public.Movie.upsert({
+            conflictOn: { tmdbId: movieTMDBId },
             update: { 
                 imgURL: movieURL,
                 title: movieTitle,
@@ -25,19 +26,42 @@ export async function SetWatchListMovie({
             }
         });
 
-        await prisma.userProfile.update({
-            where: { userId: userId },
-            data: {
-                 watchList: {
-                    connect: { id: movie.id }
-                 }
-            },
-        })
+        // maybe the profile doesnt have to be fetched and the favorite insert can be one call?
+        const profile = await db.orm.public.UserProfile
+            .where({ userId })
+            .select("id")
+            .first();
+
+        if(!profile){
+            throw new TRPCError({
+                code: "NOT_FOUND",
+                message: "User not found",
+            });
+        }
+
+        await db.orm.public.WatchListMovies
+            .upsert({
+                conflictOn: { a: movie.id, b: profile.id },
+                create: {
+                    a: movie.id,
+                    b: profile.id,
+                },
+                update: {}, 
+            });
 
         return { success: true };
     } catch (error) {
-        console.error('Error setting movie on watch list:', error);
-        return { success: false, error };
+        if (error instanceof TRPCError) {
+            throw error;
+        }
+
+        throw new TRPCError({
+            code: "INTERNAL_SERVER_ERROR",
+            message:
+                error instanceof Error
+                    ? error.message
+                    : "Unexpected TMDb API error",
+        });
     }
 }
 
@@ -51,25 +75,28 @@ export async function GetWatchListMovie({
     movieTMDBId: number;
 }) {
     try {
-        const profile = await prisma.userProfile.findUnique({
-            where: { userId },
-            include: {
-                watchList: {
-                    where: {
-                        tmdbId: movieTMDBId,
-                    },
-                    select: { id: true },
-                },
-            },
-        });
+        const watchlist = await db.orm.public.WatchListMovies
+            .where((wlm) => wlm.userProfile.some((up) => up.userId.eq(userId)))
+            .where((wlm) => wlm.movie.some((m) => m.tmdbId.eq(movieTMDBId)))
+            .select("a")
+            .first();
 
         return {
             success: true,
-            isOnWatchList: (profile?.watchList.length ?? 0) > 0,
+            isOnWatchList: watchlist !== null,
         };
     } catch (error) {
-        console.error("Error getting movie on watch list:", error);
-        return { success: false, error, isOnWatchList: false };
+        if (error instanceof TRPCError) {
+            throw error;
+        }
+
+        throw new TRPCError({
+            code: "INTERNAL_SERVER_ERROR",
+            message:
+                error instanceof Error
+                    ? error.message
+                    : "Unexpected TMDb API error",
+        });
     }
 }
   
@@ -82,18 +109,24 @@ export async function RemoveWatchListMovie({
     movieTMDBId: number;
 }) {
     try {
-        await prisma.userProfile.update({
-            where: { userId: userId },
-            data: {
-                watchList: {
-                    disconnect: { tmdbId: movieTMDBId }
-                }
-            }
-        });
+        await db.orm.public.WatchListMovies
+            .where((wlm) => wlm.userProfile.some((up) => up.userId.eq(userId)))
+            .where((wlm) => wlm.movie.some((m) => m.tmdbId.eq(movieTMDBId)))
+            .select("a")
+            .delete();
 
         return { success: true };
     } catch (error) {
-        console.error('Error removing movie on watch list:', error);
-        return { success: false, error };
+        if (error instanceof TRPCError) {
+            throw error;
+        }
+
+        throw new TRPCError({
+            code: "INTERNAL_SERVER_ERROR",
+            message:
+                error instanceof Error
+                    ? error.message
+                    : "Unexpected TMDb API error",
+        });
     }
 }

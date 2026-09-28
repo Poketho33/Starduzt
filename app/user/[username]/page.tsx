@@ -32,6 +32,18 @@ export default async function UserPage({
     const { data } = await auth.getSession();
     const session = data;
 
+
+    // // make a selection of favorite movies that dont include the personal selection
+    // const personalTmdbIds = new Set(
+    //     (userProfile.personalSelection ?? []).flatMap((ps) =>
+    //         ps.movie ? [ps.movie.tmdbId] : []
+    //     )
+    // );
+
+    // const favoriteMovies = (userProfile.favoriteMovies ?? []).flatMap((fm) =>
+    //     fm.movie && !personalTmdbIds.has(fm.movie.tmdbId) ? [fm.movie] : []
+    // );
+
     
     return (
         <div className="pt-[150px] px-[125px] space-x-[125px] flex flex-row">
@@ -98,7 +110,7 @@ export default async function UserPage({
                 </div>
 
                 <PersonalSelection movies={userProfile.personalSelection ?? []} />
-                <Favorite movies={userProfile.favoriteMovies ?? []} />
+                <Favorite favoriteMovies={userProfile.favoriteMovies ?? []} personalSelection={userProfile.personalSelection ?? []} />
                 <WatchList movies={userProfile.watchListMovies ?? []} />
                 <RecentActivity movies={[]}/>
 

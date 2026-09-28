@@ -17,32 +17,6 @@ export async function GetUserProfile({
 
 
     try {
-        // const profile = await db.orm.public.UserProfile
-        //     .where((p) => 
-        //         userId 
-        //         ? p.userId.eq(userId)
-        //         : p.username.ilike(username!)
-        //     )
-        // .select("userId", "username", "image", "bio", "mood")
-        // .include("obsession")
-        // .include("favoriteMovies")
-        // .include("watchListMovies")
-        // .include("personalSelection")
-        // .first();
-
-        // // Single relation
-        // obsession: p.obsession().select("id", "imgURL", "title", "tmdbId"),
-
-        // // Join table relation -> specify nested movie selection
-        // favoriteMovies: p.favoriteMovies().select((fm) => ({
-        // movie: fm.movie().select("id", "tmdbId", "title", "imgURL"),
-        // })),
-
-        // // Apply the same pattern for watchlist
-        // watchListMovies: p.watchListMovies().select((wm) => ({
-        // movie: wm.movie().select("id", "tmdbId", "title", "imgURL"),
-        // })),
-
         const profile = await db.orm.public.UserProfile
             .where((p) => 
                 userId 
@@ -72,26 +46,6 @@ export async function GetUserProfile({
                 ),
             )
             .first();
-
-        // {
-        //     select: {
-        //         userId: true,
-        //         username: true,
-        //         image: true,
-
-        //         bio: true,
-        //         mood: true,
-        //         obsession: true,
-        //         personalSelection: {
-        //             orderBy: { order: 'asc' },
-        //             include: { movie: true }
-        //         },
-        //         favoriteMovies: true,
-        //         watchList: true,
-        //     },
-        // });
-
-        console.log(profile);
 
         if (!profile) {
             throw new TRPCError({
