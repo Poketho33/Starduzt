@@ -48,17 +48,22 @@ export async function SetFavoriteMovie({
                 return { success: true };
             }
 
-            await tx.orm.public.FavoriteMovies.upsert({
-                conflictOn: { a: movie.id, b: profile.id },
-                create: { a: movie.id, b: profile.id },
-                update: {},
-            });
+            await tx.orm.public.FavoriteMovies
+                .upsert({
+                    conflictOn: { a: movie.id, b: profile.id },
+                    create: { 
+                        a: movie.id, 
+                        b: profile.id 
+                    },
+                    update: {},
+                });
 
-            await tx.orm.public.Activity.create({
-                movieId: movie.id,
-                userProfileId: profile.id,
-                type: "favorited",
-            });
+            await tx.orm.public.Activity
+                .create({
+                    movieId: movie.id,
+                    userProfileId: profile.id,
+                    type: "favorited",
+                });
         });
 
     } catch (error: unknown) {
@@ -120,12 +125,19 @@ export async function RemoveFavoriteMovie({
     movieTMDBId: number;
 }) {
     try {
-        await db.orm.public.FavoriteMovies
-            .where((f) => f.userProfile.some((u) => u.userId.eq(userId)))
-            .where((f) => f.movie.some((m) => m.tmdbId.eq(movieTMDBId)))
-            .deleteAll();
+        return await db.transaction(async (tx) => {
+            await tx.orm.public.FavoriteMovies
+                .where((f) => f.userProfile.some((u) => u.userId.eq(userId)))
+                .where((f) => f.movie.some((m) => m.tmdbId.eq(movieTMDBId)))
+                .deleteAll();
+    
+            await tx.orm.public.Activity
+                .where((a) => a.userProfile.some((u) => u.userId.eq(userId)))
+                .where((a) => a.movie.some((m) => m.tmdbId.eq(movieTMDBId)))
+                .where((a) => a.type.eq("favorited"))
+                .deleteAll();
 
-        return { success: true };
+        });
     } catch (error: unknown) {
         if (error instanceof TRPCError) {
             throw error;

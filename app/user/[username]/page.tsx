@@ -35,9 +35,9 @@ export default async function UserPage({
 
     
     return (
-        <div className="pt-[150px] px-[125px] space-x-[125px] flex flex-row">
+        <div className="pt-[150px] px-[125px] space-x-[100px] flex flex-row">
             {/* Left side items */}
-            <div className="max-w-[250px]">
+            <div className="max-w-[275px]">
                 {userProfile.image &&
                     <Image
                         src={userProfile.image}
