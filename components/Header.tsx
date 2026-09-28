@@ -113,7 +113,7 @@ export default function Header() {
 
             {isPending ?
               (
-                <div className="h-[60px] w-[60px] bg-background rounded-full"></div>
+                <div className="h-[45px] w-[45px] bg-background rounded-full"></div>
               ) :
               (session ? (
                 <>

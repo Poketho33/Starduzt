@@ -4,6 +4,10 @@
   "target": "postgres",
   "profileHash": "3916f444a8a17ad749191acf9e08dad97d1a327b88c2f1d45d12f240296aa8b2",
   "roots": {
+    "Activity": {
+      "model": "Activity",
+      "namespace": "public"
+    },
     "Movie": {
       "model": "Movie",
       "namespace": "public"
@@ -28,7 +32,133 @@
   "domain": {
     "namespaces": {
       "public": {
+        "enum": {
+          "activityTypes": {
+            "codecId": "pg/text@1",
+            "members": [
+              {
+                "name": "watchlisted",
+                "value": "watchlisted"
+              },
+              {
+                "name": "favorited",
+                "value": "favorited"
+              },
+              {
+                "name": "seen",
+                "value": "seen"
+              },
+              {
+                "name": "rewatched",
+                "value": "rewatched"
+              }
+            ]
+          }
+        },
         "models": {
+          "Activity": {
+            "fields": {
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 6
+                  }
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "movieId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "type": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "activityTypes",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              },
+              "userProfileId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "movie": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "movieId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Movie",
+                  "namespace": "public"
+                }
+              },
+              "userProfile": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "userProfileId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "UserProfile",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "createdAt": {
+                  "column": "createdAt"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "movieId": {
+                  "column": "movieId"
+                },
+                "type": {
+                  "column": "type"
+                },
+                "userProfileId": {
+                  "column": "userProfileId"
+                }
+              },
+              "namespaceId": "public",
+              "table": "Activity"
+            }
+          },
           "FavoriteMovies": {
             "fields": {
               "a": {
@@ -125,6 +255,21 @@
               }
             },
             "relations": {
+              "activityBy": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "movieId"
+                  ]
+                },
+                "to": {
+                  "model": "Activity",
+                  "namespace": "public"
+                }
+              },
               "favoritedBy": {
                 "cardinality": "1:N",
                 "on": {
@@ -362,6 +507,21 @@
               }
             },
             "relations": {
+              "activities": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "userProfileId"
+                  ]
+                },
+                "to": {
+                  "model": "Activity",
+                  "namespace": "public"
+                }
+              },
               "favoriteMovies": {
                 "cardinality": "1:N",
                 "on": {
@@ -531,6 +691,125 @@
       "public": {
         "entries": {
           "table": {
+            "Activity": {
+              "checks": [
+                {
+                  "expression": "\"type\" IN ('watchlisted', 'favorited', 'seen', 'rewatched')",
+                  "name": "Activity_type_check_9b9452b1",
+                  "prefix": "Activity_type_check"
+                }
+              ],
+              "columns": {
+                "createdAt": {
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nativeType": "timestamptz",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 6
+                  }
+                },
+                "id": {
+                  "codecId": "pg/int4@1",
+                  "default": {
+                    "expression": "autoincrement()",
+                    "kind": "function"
+                  },
+                  "nativeType": "int4",
+                  "nullable": false
+                },
+                "movieId": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": false
+                },
+                "type": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "activityTypes",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                },
+                "userProfileId": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "name": "Activity_movieId_fkey",
+                  "onDelete": "cascade",
+                  "onUpdate": "cascade",
+                  "source": {
+                    "columns": [
+                      "movieId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Activity"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Movie"
+                  }
+                },
+                {
+                  "name": "Activity_userProfileId_fkey",
+                  "onDelete": "cascade",
+                  "onUpdate": "cascade",
+                  "source": {
+                    "columns": [
+                      "userProfileId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Activity"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "UserProfile"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "movieId"
+                  ],
+                  "name": "Activity_movieId_idx_8cb9f9db",
+                  "prefix": "Activity_movieId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "userProfileId",
+                    "createdAt"
+                  ],
+                  "name": "Activity_userProfileId_createdAt_idx_53b253e6",
+                  "prefix": "Activity_userProfileId_createdAt_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ],
+                "name": "Activity_pkey"
+              },
+              "uniques": []
+            },
             "Movie": {
               "columns": {
                 "id": {
@@ -902,13 +1181,24 @@
               },
               "uniques": []
             }
+          },
+          "valueSet": {
+            "activityTypes": {
+              "kind": "valueSet",
+              "values": [
+                "watchlisted",
+                "favorited",
+                "seen",
+                "rewatched"
+              ]
+            }
           }
         },
         "id": "public",
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "8bddc1cfd60d4169128f5cf7777b9d4cc92584a2800692190650fd1ca88d9ece"
+    "storageHash": "fc4b106a2d28671c827be74d82e2381806f0589fc281b3e2e4ca1cd76615263e"
   },
   "execution": {
     "executionHash": "b36229e742370bed03eef987d6ff06e54662d0271d44513676888b255593bb58",

@@ -39,11 +39,19 @@ export async function GetUserProfile({
             )
             .include("personalSelection", (ps) => 
                 ps
-                .select("order")
                 .orderBy((p) => p.order.asc())
+                .select("order")
                 .include("movie", (m) => 
                     m.select("tmdbId", "title", "imgURL")
                 ),
+            )
+            .include("activities", (al) => 
+                al
+                .orderBy((a) => a.createdAt.desc())
+                .select("type")
+                .include("movie", (m) => 
+                    m.select("tmdbId", "title", "imgURL")
+                )
             )
             .first();
 

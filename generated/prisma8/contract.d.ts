@@ -34,7 +34,7 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'8bddc1cfd60d4169128f5cf7777b9d4cc92584a2800692190650fd1ca88d9ece'>;
+  StorageHashBase<'fc4b106a2d28671c827be74d82e2381806f0589fc281b3e2e4ca1cd76615263e'>;
 export type ExecutionHash =
   ExecutionHashBase<'b36229e742370bed03eef987d6ff06e54662d0271d44513676888b255593bb58'>;
 export type ProfileHash =
@@ -250,6 +250,13 @@ type DefaultLiteralValue<CodecId extends string, Encoded> = CodecId extends keyo
 
 export type FieldOutputTypes = {
   readonly public: {
+    readonly Activity: {
+      readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
+      readonly id: CodecTypes['pg/int4@1']['output'];
+      readonly movieId: CodecTypes['pg/text@1']['output'];
+      readonly type: 'watchlisted' | 'favorited' | 'seen' | 'rewatched';
+      readonly userProfileId: CodecTypes['pg/text@1']['output'];
+    };
     readonly FavoriteMovies: {
       readonly a: CodecTypes['pg/text@1']['output'];
       readonly b: CodecTypes['pg/text@1']['output'];
@@ -285,6 +292,13 @@ export type FieldOutputTypes = {
 };
 export type FieldInputTypes = {
   readonly public: {
+    readonly Activity: {
+      readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
+      readonly id: CodecTypes['pg/int4@1']['input'];
+      readonly movieId: CodecTypes['pg/text@1']['input'];
+      readonly type: 'watchlisted' | 'favorited' | 'seen' | 'rewatched';
+      readonly userProfileId: CodecTypes['pg/text@1']['input'];
+    };
     readonly FavoriteMovies: {
       readonly a: CodecTypes['pg/text@1']['input'];
       readonly b: CodecTypes['pg/text@1']['input'];
@@ -328,6 +342,13 @@ export type StorageColumnTypes = {
       readonly A: CodecTypes['pg/text@1']['output'];
       readonly B: CodecTypes['pg/text@1']['output'];
     };
+    readonly Activity: {
+      readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
+      readonly id: CodecTypes['pg/int4@1']['output'];
+      readonly movieId: CodecTypes['pg/text@1']['output'];
+      readonly type: 'watchlisted' | 'favorited' | 'seen' | 'rewatched';
+      readonly userProfileId: CodecTypes['pg/text@1']['output'];
+    };
     readonly Movie: {
       readonly id: CodecTypes['pg/text@1']['output'];
       readonly imgURL: CodecTypes['pg/text@1']['output'] | null;
@@ -363,6 +384,13 @@ export type StorageColumnInputTypes = {
       readonly A: CodecTypes['pg/text@1']['input'];
       readonly B: CodecTypes['pg/text@1']['input'];
     };
+    readonly Activity: {
+      readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
+      readonly id: CodecTypes['pg/int4@1']['input'];
+      readonly movieId: CodecTypes['pg/text@1']['input'];
+      readonly type: 'watchlisted' | 'favorited' | 'seen' | 'rewatched';
+      readonly userProfileId: CodecTypes['pg/text@1']['input'];
+    };
     readonly Movie: {
       readonly id: CodecTypes['pg/text@1']['input'];
       readonly imgURL: CodecTypes['pg/text@1']['input'] | null;
@@ -390,6 +418,16 @@ export type StorageColumnInputTypes = {
 };
 
 export namespace Models {
+  export type public_Activity = {
+    createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
+    id: CodecTypes['pg/int4@1']['output'];
+    movieId: CodecTypes['pg/text@1']['output'];
+    type: 'watchlisted' | 'favorited' | 'seen' | 'rewatched';
+    userProfileId: CodecTypes['pg/text@1']['output'];
+    movie: public_Movie;
+    userProfile: public_UserProfile;
+    readonly [RelationKeys]?: 'movie' | 'userProfile';
+  };
   export type public_FavoriteMovies = {
     a: CodecTypes['pg/text@1']['output'];
     b: CodecTypes['pg/text@1']['output'];
@@ -402,11 +440,13 @@ export namespace Models {
     imgURL: CodecTypes['pg/text@1']['output'] | null;
     title: CodecTypes['pg/text@1']['output'];
     tmdbId: CodecTypes['pg/int4@1']['output'];
+    activityBy: public_Activity[];
     favoritedBy: public_FavoriteMovies[];
     obsessionBy: public_UserProfile[];
     selectedBy: public_UserMovieSelection[];
     watchlistedBy: public_WatchListMovies[];
-    readonly [RelationKeys]?: 'favoritedBy' | 'obsessionBy' | 'selectedBy' | 'watchlistedBy';
+    readonly [RelationKeys]?:
+      'activityBy' | 'favoritedBy' | 'obsessionBy' | 'selectedBy' | 'watchlistedBy';
   };
   export type public_UserMovieSelection = {
     id: CodecTypes['pg/text@1']['output'];
@@ -427,12 +467,13 @@ export namespace Models {
     updatedAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
     userId: CodecTypes['pg/uuid@1']['output'];
     username: CodecTypes['pg/text@1']['output'];
+    activities: public_Activity[];
     favoriteMovies: public_FavoriteMovies[];
     obsession: public_Movie | null;
     personalSelection: public_UserMovieSelection[];
     watchListMovies: public_WatchListMovies[];
     readonly [RelationKeys]?:
-      'favoriteMovies' | 'obsession' | 'personalSelection' | 'watchListMovies';
+      'activities' | 'favoriteMovies' | 'obsession' | 'personalSelection' | 'watchListMovies';
   };
   export type public_WatchListMovies = {
     a: CodecTypes['pg/text@1']['output'];
@@ -445,6 +486,7 @@ export namespace Models {
 
 export declare const models: {
   public: {
+    Activity: Models.public_Activity;
     FavoriteMovies: Models.public_FavoriteMovies;
     Movie: Models.public_Movie;
     UserMovieSelection: Models.public_UserMovieSelection;
@@ -576,6 +618,85 @@ type ContractBase = Omit<
                     readonly columns: readonly ['id'];
                   };
                   readonly name: '_WatchListMovies_B_fkey';
+                },
+              ];
+            };
+            readonly Activity: {
+              columns: {
+                readonly createdAt: {
+                  readonly nativeType: 'timestamptz';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 6 };
+                };
+                readonly id: {
+                  readonly nativeType: 'int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: 'autoincrement()';
+                  };
+                };
+                readonly movieId: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+                readonly type: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+                readonly userProfileId: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id']; readonly name: 'Activity_pkey' };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'Activity_movieId_idx_8cb9f9db';
+                  readonly prefix: 'Activity_movieId_idx';
+                  readonly columns: readonly ['movieId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'Activity_userProfileId_createdAt_idx_53b253e6';
+                  readonly prefix: 'Activity_userProfileId_createdAt_idx';
+                  readonly columns: readonly ['userProfileId', 'createdAt'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Activity';
+                    readonly columns: readonly ['movieId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Movie';
+                    readonly columns: readonly ['id'];
+                  };
+                  readonly name: 'Activity_movieId_fkey';
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Activity';
+                    readonly columns: readonly ['userProfileId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'UserProfile';
+                    readonly columns: readonly ['id'];
+                  };
+                  readonly name: 'Activity_userProfileId_fkey';
                 },
               ];
             };
@@ -754,6 +875,12 @@ type ContractBase = Omit<
               ];
             };
           };
+          readonly valueSet: {
+            readonly activityTypes: {
+              readonly kind: 'valueSet';
+              readonly values: readonly ['watchlisted', 'favorited', 'seen', 'rewatched'];
+            };
+          };
         };
       };
     };
@@ -764,6 +891,7 @@ type ContractBase = Omit<
   readonly target: 'postgres';
   readonly targetFamily: 'sql';
   readonly roots: {
+    readonly Activity: { readonly namespace: 'public' & NamespaceId; readonly model: 'Activity' };
     readonly Movie: { readonly namespace: 'public' & NamespaceId; readonly model: 'Movie' };
     readonly UserMovieSelection: {
       readonly namespace: 'public' & NamespaceId;
@@ -786,6 +914,71 @@ type ContractBase = Omit<
     readonly namespaces: {
       readonly public: {
         readonly models: {
+          readonly Activity: {
+            readonly fields: {
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                  readonly typeParams: { readonly precision: 6 };
+                };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly movieId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly type: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly userProfileId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: {
+              readonly movie: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Movie';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['movieId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly userProfile: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'UserProfile';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['userProfileId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'Activity';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly id: { readonly column: 'id' };
+                readonly movieId: { readonly column: 'movieId' };
+                readonly type: { readonly column: 'type' };
+                readonly userProfileId: { readonly column: 'userProfileId' };
+              };
+            };
+          };
           readonly FavoriteMovies: {
             readonly fields: {
               readonly a: {
@@ -852,6 +1045,17 @@ type ContractBase = Omit<
               };
             };
             readonly relations: {
+              readonly activityBy: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Activity';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['movieId'];
+                };
+              };
               readonly favoritedBy: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
@@ -1012,6 +1216,17 @@ type ContractBase = Omit<
               };
             };
             readonly relations: {
+              readonly activities: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Activity';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['userProfileId'];
+                };
+              };
               readonly favoriteMovies: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
@@ -1119,6 +1334,17 @@ type ContractBase = Omit<
                 readonly b: { readonly column: 'B' };
               };
             };
+          };
+        };
+        readonly enum: {
+          readonly activityTypes: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'watchlisted'; readonly value: 'watchlisted' },
+              { readonly name: 'favorited'; readonly value: 'favorited' },
+              { readonly name: 'seen'; readonly value: 'seen' },
+              { readonly name: 'rewatched'; readonly value: 'rewatched' },
+            ];
           };
         };
       };

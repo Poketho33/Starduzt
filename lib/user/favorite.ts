@@ -26,31 +26,41 @@ export async function SetFavoriteMovie({
             }
         });
 
-        // maybe the profile doesnt have to be fetched and the favorite insert can be one call?
-        const profile = await db.orm.public.UserProfile
-            .where({ userId })
-            .select("id")
-            .first();
+        return await db.transaction(async (tx) => {
+            // maybe the profile doesnt have to be fetched and the favorite insert can be one call? or one only one userprofile update call?
+            const profile = await tx.orm.public.UserProfile
+                .where({ userId })
+                .select("id")
+                .first();
+    
+            if(!profile){
+                throw new TRPCError({
+                    code: "NOT_FOUND",
+                    message: "User not found",
+                });
+            }
+    
+            const exists = await tx.orm.public.FavoriteMovies
+                .where({ a: movie.id, b: profile.id })
+                .first();
 
-        if(!profile){
-            throw new TRPCError({
-                code: "NOT_FOUND",
-                message: "User not found",
-            });
-        }
+            if (exists) {
+                return { success: true };
+            }
 
-        await db.orm.public.FavoriteMovies
-            .upsert({
+            await tx.orm.public.FavoriteMovies.upsert({
                 conflictOn: { a: movie.id, b: profile.id },
-                create: {
-                    a: movie.id,
-                    b: profile.id,
-                },
-                update: {}, 
+                create: { a: movie.id, b: profile.id },
+                update: {},
             });
 
+            await tx.orm.public.Activity.create({
+                movieId: movie.id,
+                userProfileId: profile.id,
+                type: "favorited",
+            });
+        });
 
-        return { success: true };
     } catch (error: unknown) {
         if (error instanceof TRPCError) {
             throw error;
@@ -61,7 +71,7 @@ export async function SetFavoriteMovie({
             message:
                 error instanceof Error
                     ? error.message
-                    : "Unexpected TMDb API error",
+                    : "Unexpected server error",
         });
     }
 }

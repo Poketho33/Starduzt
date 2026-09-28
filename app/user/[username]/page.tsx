@@ -11,6 +11,7 @@ import PersonalSelection from './PersonalSelection';
 import Favorite from './Favorite';
 import WatchList from './WatchList';
 import RecentActivity from './RecentActivity';
+import Activities from './Activities';
 
 type paramsType = Promise<{ username: string }>;
 
@@ -31,18 +32,6 @@ export default async function UserPage({
     // get session to check if profile page is of current session holder for edit button
     const { data } = await auth.getSession();
     const session = data;
-
-
-    // // make a selection of favorite movies that dont include the personal selection
-    // const personalTmdbIds = new Set(
-    //     (userProfile.personalSelection ?? []).flatMap((ps) =>
-    //         ps.movie ? [ps.movie.tmdbId] : []
-    //     )
-    // );
-
-    // const favoriteMovies = (userProfile.favoriteMovies ?? []).flatMap((fm) =>
-    //     fm.movie && !personalTmdbIds.has(fm.movie.tmdbId) ? [fm.movie] : []
-    // );
 
     
     return (
@@ -79,7 +68,7 @@ export default async function UserPage({
 
                 <div className="mt-12">
                     <p className="text-sm font-semibold">Recent Activity</p>
-                    <p className="text-sm">coming soon...</p>
+                    <Activities username={userProfile.username} activities={userProfile.activities} />
                 </div>
             </div>
 

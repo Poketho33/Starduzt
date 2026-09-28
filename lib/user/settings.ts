@@ -21,17 +21,6 @@ export async function UpdateSettings({
 }) {
 
     try {
-        // const movieRelation = obsession ?
-        // {
-        //     connectOrCreate: {
-        //         where: { tmdbId: obsession.tmdbId },
-        //         create: {
-        //             tmdbId: obsession.tmdbId,
-        //             title: obsession.title,
-        //             imgURL: obsession.imgUrl,
-        //         },
-        //     },
-        // } : undefined;
 
         let movie = null;
 
