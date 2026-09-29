@@ -1,0 +1,83 @@
+[
+  {
+    "id": "dropColumn.ProfileMovie.rewatchedCounter",
+    "label": "Drop column \"rewatchedCounter\" from \"ProfileMovie\"",
+    "operationClass": "destructive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "rewatchedCounter",
+        "table": "ProfileMovie"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"rewatchedCounter\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "ProfileMovie",
+          "rewatchedCounter"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop column \"rewatchedCounter\"",
+        "sql": "ALTER TABLE \"public\".\"ProfileMovie\" DROP COLUMN \"rewatchedCounter\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"rewatchedCounter\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "ProfileMovie",
+          "rewatchedCounter"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.Activity.Activity_userProfileId_movieId_type_idx_d3a20c76",
+    "label": "Create index \"Activity_userProfileId_movieId_type_idx_d3a20c76\" on \"Activity\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "Activity_userProfileId_movieId_type_idx_d3a20c76",
+        "table": "Activity"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Activity_userProfileId_movieId_type_idx_d3a20c76\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Activity_userProfileId_movieId_type_idx_d3a20c76\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Activity_userProfileId_movieId_type_idx_d3a20c76\"",
+        "sql": "CREATE INDEX \"Activity_userProfileId_movieId_type_idx_d3a20c76\" ON \"public\".\"Activity\" (\"userProfileId\", \"movieId\", \"type\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Activity_userProfileId_movieId_type_idx_d3a20c76\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Activity_userProfileId_movieId_type_idx_d3a20c76\""
+        ]
+      }
+    ]
+  }
+]

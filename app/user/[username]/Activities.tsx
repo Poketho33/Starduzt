@@ -16,7 +16,7 @@ export default function Activities({ username, activities }: activityProps) {
                 return (
                     <p>
                         {username} added 
-                        <Link href={`/movies/${slugifyMovie(item.movie.title, item.movie.tmdbId)}`} className="font-semibold underline text-foreground"> {item.movie.title} </Link>
+                        <Link href={`/movies/${slugifyMovie(item.movie.title, item.movie.tmdbId)}`} className="font-semibold  text-foreground"> {item.movie.title} </Link>
                         to their watchlist
                     </p>
                 );
@@ -24,21 +24,21 @@ export default function Activities({ username, activities }: activityProps) {
                 return (
                     <p>
                         {username} favorited 
-                        <Link href={`/movies/${slugifyMovie(item.movie.title, item.movie.tmdbId)}`} className="font-semibold underline text-foreground"> {item.movie.title} </Link>
+                        <Link href={`/movies/${slugifyMovie(item.movie.title, item.movie.tmdbId)}`} className="font-semibold  text-foreground"> {item.movie.title} </Link>
                     </p>
                 );
             case "seen":
                 return (
                     <p>
                         {username} watched 
-                        <Link href={`/movies/${slugifyMovie(item.movie.title, item.movie.tmdbId)}`} className="font-semibold underline text-foreground"> {item.movie.title} </Link>
+                        <Link href={`/movies/${slugifyMovie(item.movie.title, item.movie.tmdbId)}`} className="font-semibold  text-foreground"> {item.movie.title} </Link>
                     </p>
                 );
             case "rewatched":
                 return (
                     <p>
                         {username} rewatched 
-                        <Link href={`/movies/${slugifyMovie(item.movie.title, item.movie.tmdbId)}`} className="font-semibold underline text-foreground"> {item.movie.title} </Link>
+                        <Link href={`/movies/${slugifyMovie(item.movie.title, item.movie.tmdbId)}`} className="font-semibold  text-foreground"> {item.movie.title} </Link>
                         for the xth time
                     </p>
                 );
@@ -46,7 +46,7 @@ export default function Activities({ username, activities }: activityProps) {
                 return (
                     <p>
                         {username} {item.type} 
-                        <Link href={`/movies/${slugifyMovie(item.movie.title, item.movie.tmdbId)}`} className="font-semibold underline text-foreground"> {item.movie.title} </Link>
+                        <Link href={`/movies/${slugifyMovie(item.movie.title, item.movie.tmdbId)}`} className="font-semibold  text-foreground"> {item.movie.title} </Link>
                     </p>
                 );
         }

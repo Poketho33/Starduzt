@@ -12,6 +12,10 @@
       "model": "Movie",
       "namespace": "public"
     },
+    "ProfileMovie": {
+      "model": "ProfileMovie",
+      "namespace": "public"
+    },
     "UserMovieSelection": {
       "model": "UserMovieSelection",
       "namespace": "public"
@@ -19,25 +23,13 @@
     "UserProfile": {
       "model": "UserProfile",
       "namespace": "public"
-    },
-    "_FavoriteMovies": {
-      "model": "FavoriteMovies",
-      "namespace": "public"
-    },
-    "_SeenMovies": {
-      "model": "SeenMovies",
-      "namespace": "public"
-    },
-    "_WatchListMovies": {
-      "model": "WatchListMovies",
-      "namespace": "public"
     }
   },
   "domain": {
     "namespaces": {
       "public": {
         "enum": {
-          "activityTypes": {
+          "activityType": {
             "codecId": "pg/text@1",
             "members": [
               {
@@ -94,7 +86,7 @@
                 },
                 "valueSet": {
                   "entityKind": "enum",
-                  "entityName": "activityTypes",
+                  "entityName": "activityType",
                   "namespaceId": "public",
                   "plane": "domain"
                 }
@@ -163,70 +155,6 @@
               "table": "Activity"
             }
           },
-          "FavoriteMovies": {
-            "fields": {
-              "a": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/text@1",
-                  "kind": "scalar"
-                }
-              },
-              "b": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/text@1",
-                  "kind": "scalar"
-                }
-              }
-            },
-            "relations": {
-              "movie": {
-                "cardinality": "N:1",
-                "nullable": false,
-                "on": {
-                  "localFields": [
-                    "a"
-                  ],
-                  "targetFields": [
-                    "id"
-                  ]
-                },
-                "to": {
-                  "model": "Movie",
-                  "namespace": "public"
-                }
-              },
-              "userProfile": {
-                "cardinality": "N:1",
-                "nullable": false,
-                "on": {
-                  "localFields": [
-                    "b"
-                  ],
-                  "targetFields": [
-                    "id"
-                  ]
-                },
-                "to": {
-                  "model": "UserProfile",
-                  "namespace": "public"
-                }
-              }
-            },
-            "storage": {
-              "fields": {
-                "a": {
-                  "column": "A"
-                },
-                "b": {
-                  "column": "B"
-                }
-              },
-              "namespaceId": "public",
-              "table": "_FavoriteMovies"
-            }
-          },
           "Movie": {
             "fields": {
               "id": {
@@ -274,21 +202,6 @@
                   "namespace": "public"
                 }
               },
-              "favoritedBy": {
-                "cardinality": "1:N",
-                "on": {
-                  "localFields": [
-                    "id"
-                  ],
-                  "targetFields": [
-                    "a"
-                  ]
-                },
-                "to": {
-                  "model": "FavoriteMovies",
-                  "namespace": "public"
-                }
-              },
               "obsessionBy": {
                 "cardinality": "1:N",
                 "on": {
@@ -304,18 +217,18 @@
                   "namespace": "public"
                 }
               },
-              "seenBy": {
+              "profileMovies": {
                 "cardinality": "1:N",
                 "on": {
                   "localFields": [
                     "id"
                   ],
                   "targetFields": [
-                    "a"
+                    "movieId"
                   ]
                 },
                 "to": {
-                  "model": "SeenMovies",
+                  "model": "ProfileMovie",
                   "namespace": "public"
                 }
               },
@@ -331,21 +244,6 @@
                 },
                 "to": {
                   "model": "UserMovieSelection",
-                  "namespace": "public"
-                }
-              },
-              "watchlistedBy": {
-                "cardinality": "1:N",
-                "on": {
-                  "localFields": [
-                    "id"
-                  ],
-                  "targetFields": [
-                    "a"
-                  ]
-                },
-                "to": {
-                  "model": "WatchListMovies",
                   "namespace": "public"
                 }
               }
@@ -369,20 +267,57 @@
               "table": "Movie"
             }
           },
-          "SeenMovies": {
+          "ProfileMovie": {
             "fields": {
-              "a": {
+              "favoritedAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 6
+                  }
+                }
+              },
+              "id": {
                 "nullable": false,
                 "type": {
                   "codecId": "pg/text@1",
                   "kind": "scalar"
                 }
               },
-              "b": {
+              "movieId": {
                 "nullable": false,
                 "type": {
                   "codecId": "pg/text@1",
                   "kind": "scalar"
+                }
+              },
+              "seenAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 6
+                  }
+                }
+              },
+              "userProfileId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "watchlistedAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 6
+                  }
                 }
               }
             },
@@ -392,7 +327,7 @@
                 "nullable": false,
                 "on": {
                   "localFields": [
-                    "a"
+                    "movieId"
                   ],
                   "targetFields": [
                     "id"
@@ -408,7 +343,7 @@
                 "nullable": false,
                 "on": {
                   "localFields": [
-                    "b"
+                    "userProfileId"
                   ],
                   "targetFields": [
                     "id"
@@ -422,15 +357,27 @@
             },
             "storage": {
               "fields": {
-                "a": {
-                  "column": "A"
+                "favoritedAt": {
+                  "column": "favoritedAt"
                 },
-                "b": {
-                  "column": "B"
+                "id": {
+                  "column": "id"
+                },
+                "movieId": {
+                  "column": "movieId"
+                },
+                "seenAt": {
+                  "column": "seenAt"
+                },
+                "userProfileId": {
+                  "column": "userProfileId"
+                },
+                "watchlistedAt": {
+                  "column": "watchlistedAt"
                 }
               },
               "namespaceId": "public",
-              "table": "_SeenMovies"
+              "table": "ProfileMovie"
             }
           },
           "UserMovieSelection": {
@@ -605,21 +552,6 @@
                   "namespace": "public"
                 }
               },
-              "favoriteMovies": {
-                "cardinality": "1:N",
-                "on": {
-                  "localFields": [
-                    "id"
-                  ],
-                  "targetFields": [
-                    "b"
-                  ]
-                },
-                "to": {
-                  "model": "FavoriteMovies",
-                  "namespace": "public"
-                }
-              },
               "obsession": {
                 "cardinality": "N:1",
                 "nullable": true,
@@ -651,33 +583,18 @@
                   "namespace": "public"
                 }
               },
-              "seenMovies": {
+              "profileMovies": {
                 "cardinality": "1:N",
                 "on": {
                   "localFields": [
                     "id"
                   ],
                   "targetFields": [
-                    "b"
+                    "userProfileId"
                   ]
                 },
                 "to": {
-                  "model": "SeenMovies",
-                  "namespace": "public"
-                }
-              },
-              "watchListMovies": {
-                "cardinality": "1:N",
-                "on": {
-                  "localFields": [
-                    "id"
-                  ],
-                  "targetFields": [
-                    "b"
-                  ]
-                },
-                "to": {
-                  "model": "WatchListMovies",
+                  "model": "ProfileMovie",
                   "namespace": "public"
                 }
               }
@@ -714,70 +631,6 @@
               },
               "namespaceId": "public",
               "table": "UserProfile"
-            }
-          },
-          "WatchListMovies": {
-            "fields": {
-              "a": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/text@1",
-                  "kind": "scalar"
-                }
-              },
-              "b": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/text@1",
-                  "kind": "scalar"
-                }
-              }
-            },
-            "relations": {
-              "movie": {
-                "cardinality": "N:1",
-                "nullable": false,
-                "on": {
-                  "localFields": [
-                    "a"
-                  ],
-                  "targetFields": [
-                    "id"
-                  ]
-                },
-                "to": {
-                  "model": "Movie",
-                  "namespace": "public"
-                }
-              },
-              "userProfile": {
-                "cardinality": "N:1",
-                "nullable": false,
-                "on": {
-                  "localFields": [
-                    "b"
-                  ],
-                  "targetFields": [
-                    "id"
-                  ]
-                },
-                "to": {
-                  "model": "UserProfile",
-                  "namespace": "public"
-                }
-              }
-            },
-            "storage": {
-              "fields": {
-                "a": {
-                  "column": "A"
-                },
-                "b": {
-                  "column": "B"
-                }
-              },
-              "namespaceId": "public",
-              "table": "_WatchListMovies"
             }
           }
         }
@@ -830,7 +683,7 @@
                   "nullable": false,
                   "valueSet": {
                     "entityKind": "valueSet",
-                    "entityName": "activityTypes",
+                    "entityName": "activityType",
                     "namespaceId": "public",
                     "plane": "storage"
                   }
@@ -898,6 +751,16 @@
                   "name": "Activity_userProfileId_createdAt_idx_53b253e6",
                   "prefix": "Activity_userProfileId_createdAt_idx",
                   "unique": false
+                },
+                {
+                  "columns": [
+                    "userProfileId",
+                    "movieId",
+                    "type"
+                  ],
+                  "name": "Activity_userProfileId_movieId_type_idx_d3a20c76",
+                  "prefix": "Activity_userProfileId_movieId_type_idx",
+                  "unique": false
                 }
               ],
               "primaryKey": {
@@ -949,6 +812,160 @@
                     "tmdbId"
                   ],
                   "name": "Movie_tmdbId_key"
+                }
+              ]
+            },
+            "ProfileMovie": {
+              "columns": {
+                "favoritedAt": {
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "nativeType": "timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 6
+                  }
+                },
+                "id": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": false
+                },
+                "movieId": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": false
+                },
+                "seenAt": {
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "nativeType": "timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 6
+                  }
+                },
+                "userProfileId": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": false
+                },
+                "watchlistedAt": {
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "nativeType": "timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 6
+                  }
+                }
+              },
+              "foreignKeys": [
+                {
+                  "name": "ProfileMovie_movieId_fkey",
+                  "onDelete": "cascade",
+                  "onUpdate": "cascade",
+                  "source": {
+                    "columns": [
+                      "movieId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "ProfileMovie"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Movie"
+                  }
+                },
+                {
+                  "name": "ProfileMovie_userProfileId_fkey",
+                  "onDelete": "cascade",
+                  "onUpdate": "cascade",
+                  "source": {
+                    "columns": [
+                      "userProfileId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "ProfileMovie"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "UserProfile"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "movieId",
+                    "favoritedAt"
+                  ],
+                  "name": "ProfileMovie_movieId_favoritedAt_idx_955f1c89",
+                  "prefix": "ProfileMovie_movieId_favoritedAt_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "movieId",
+                    "seenAt"
+                  ],
+                  "name": "ProfileMovie_movieId_seenAt_idx_4c9988c8",
+                  "prefix": "ProfileMovie_movieId_seenAt_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "movieId",
+                    "watchlistedAt"
+                  ],
+                  "name": "ProfileMovie_movieId_watchlistedAt_idx_70347a63",
+                  "prefix": "ProfileMovie_movieId_watchlistedAt_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "userProfileId",
+                    "favoritedAt"
+                  ],
+                  "name": "ProfileMovie_userProfileId_favoritedAt_idx_642a79de",
+                  "prefix": "ProfileMovie_userProfileId_favoritedAt_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "userProfileId",
+                    "seenAt"
+                  ],
+                  "name": "ProfileMovie_userProfileId_seenAt_idx_9d58c3a2",
+                  "prefix": "ProfileMovie_userProfileId_seenAt_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "userProfileId",
+                    "watchlistedAt"
+                  ],
+                  "name": "ProfileMovie_userProfileId_watchlistedAt_idx_7d8ca9ac",
+                  "prefix": "ProfileMovie_userProfileId_watchlistedAt_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ],
+                "name": "ProfileMovie_pkey"
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "userProfileId",
+                    "movieId"
+                  ],
+                  "name": "ProfileMovie_userProfileId_movieId_key"
                 }
               ]
             },
@@ -1136,223 +1153,10 @@
                   "name": "UserProfile_username_key"
                 }
               ]
-            },
-            "_FavoriteMovies": {
-              "columns": {
-                "A": {
-                  "codecId": "pg/text@1",
-                  "nativeType": "text",
-                  "nullable": false
-                },
-                "B": {
-                  "codecId": "pg/text@1",
-                  "nativeType": "text",
-                  "nullable": false
-                }
-              },
-              "foreignKeys": [
-                {
-                  "name": "_FavoriteMovies_A_fkey",
-                  "onDelete": "cascade",
-                  "onUpdate": "cascade",
-                  "source": {
-                    "columns": [
-                      "A"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "_FavoriteMovies"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "Movie"
-                  }
-                },
-                {
-                  "name": "_FavoriteMovies_B_fkey",
-                  "onDelete": "cascade",
-                  "onUpdate": "cascade",
-                  "source": {
-                    "columns": [
-                      "B"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "_FavoriteMovies"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "UserProfile"
-                  }
-                }
-              ],
-              "indexes": [
-                {
-                  "columns": [
-                    "B"
-                  ],
-                  "name": "_FavoriteMovies_B_index",
-                  "unique": false
-                }
-              ],
-              "primaryKey": {
-                "columns": [
-                  "A",
-                  "B"
-                ],
-                "name": "_FavoriteMovies_AB_pkey"
-              },
-              "uniques": []
-            },
-            "_SeenMovies": {
-              "columns": {
-                "A": {
-                  "codecId": "pg/text@1",
-                  "nativeType": "text",
-                  "nullable": false
-                },
-                "B": {
-                  "codecId": "pg/text@1",
-                  "nativeType": "text",
-                  "nullable": false
-                }
-              },
-              "foreignKeys": [
-                {
-                  "name": "_SeenMovies_A_fkey",
-                  "onDelete": "cascade",
-                  "onUpdate": "cascade",
-                  "source": {
-                    "columns": [
-                      "A"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "_SeenMovies"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "Movie"
-                  }
-                },
-                {
-                  "name": "_SeenMovies_B_fkey",
-                  "onDelete": "cascade",
-                  "onUpdate": "cascade",
-                  "source": {
-                    "columns": [
-                      "B"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "_SeenMovies"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "UserProfile"
-                  }
-                }
-              ],
-              "indexes": [
-                {
-                  "columns": [
-                    "B"
-                  ],
-                  "name": "_SeenMovies_B_index",
-                  "unique": false
-                }
-              ],
-              "primaryKey": {
-                "columns": [
-                  "A",
-                  "B"
-                ],
-                "name": "_SeenMovies_AB_pkey"
-              },
-              "uniques": []
-            },
-            "_WatchListMovies": {
-              "columns": {
-                "A": {
-                  "codecId": "pg/text@1",
-                  "nativeType": "text",
-                  "nullable": false
-                },
-                "B": {
-                  "codecId": "pg/text@1",
-                  "nativeType": "text",
-                  "nullable": false
-                }
-              },
-              "foreignKeys": [
-                {
-                  "name": "_WatchListMovies_A_fkey",
-                  "onDelete": "cascade",
-                  "onUpdate": "cascade",
-                  "source": {
-                    "columns": [
-                      "A"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "_WatchListMovies"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "Movie"
-                  }
-                },
-                {
-                  "name": "_WatchListMovies_B_fkey",
-                  "onDelete": "cascade",
-                  "onUpdate": "cascade",
-                  "source": {
-                    "columns": [
-                      "B"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "_WatchListMovies"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "UserProfile"
-                  }
-                }
-              ],
-              "indexes": [
-                {
-                  "columns": [
-                    "B"
-                  ],
-                  "name": "_WatchListMovies_B_index",
-                  "unique": false
-                }
-              ],
-              "primaryKey": {
-                "columns": [
-                  "A",
-                  "B"
-                ],
-                "name": "_WatchListMovies_AB_pkey"
-              },
-              "uniques": []
             }
           },
           "valueSet": {
-            "activityTypes": {
+            "activityType": {
               "kind": "valueSet",
               "values": [
                 "watchlisted",
@@ -1367,10 +1171,10 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "3f5acdd93aa093a58c1a95bd0d81e10680ee0db5d3c72a61c32a324b346f4de9"
+    "storageHash": "708a95dfc79974e173564ddeab9ce7ecea6098e40bde9234dcb44fa08632e16c"
   },
   "execution": {
-    "executionHash": "b36229e742370bed03eef987d6ff06e54662d0271d44513676888b255593bb58",
+    "executionHash": "a6d90bf6843adddbaa77c0e6eaff5d47480189183d099fbb1829768cb3df2ca0",
     "mutations": {
       "defaults": [
         {
@@ -1382,6 +1186,17 @@
             "column": "id",
             "namespace": "public",
             "table": "Movie"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "cuid2",
+            "kind": "generator"
+          },
+          "ref": {
+            "column": "id",
+            "namespace": "public",
+            "table": "ProfileMovie"
           }
         },
         {

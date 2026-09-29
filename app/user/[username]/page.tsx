@@ -76,7 +76,7 @@ export default async function UserPage({
             <div className="flex flex-col space-y-8 w-full">
                 <div className="flex flex-row justify-between items-end">
                     <div className="flex flex-row space-x-8 mt-4 text-gray-300">
-                        <p className=""><span className="text-4xl font-bold">{userProfile.seenMovies.seenCount}</span> {userProfile.seenMovies.seenCount === 1 ? "movie" : "movies"}</p>
+                        <p className=""><span className="text-4xl font-bold">{userProfile.profileMovies.count}</span> {userProfile.profileMovies.count === 1 ? "movie" : "movies"}</p>
                         <p className=""><span className="text-4xl font-bold">0</span> series</p>
                     </div>
                     {userProfile.obsession &&
@@ -99,8 +99,8 @@ export default async function UserPage({
                 </div>
 
                 <PersonalSelection movies={userProfile.personalSelection ?? []} />
-                <Favorite favoriteMovies={userProfile.favoriteMovies ?? []} personalSelection={userProfile.personalSelection ?? []} />
-                <WatchList movies={userProfile.watchListMovies ?? []} />
+                <Favorite favoriteMovies={userProfile.profileMovies.favorites ?? []} personalSelection={userProfile.personalSelection ?? []} />
+                <WatchList movies={userProfile.profileMovies.watchlist ?? []} />
                 <RecentActivity movies={[]}/>
 
             </div>

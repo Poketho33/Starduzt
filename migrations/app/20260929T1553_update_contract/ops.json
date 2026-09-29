@@ -1,0 +1,128 @@
+[
+  {
+    "id": "dropCheckConstraint.ProfileMovie.ProfileMovie_rewatchedAt_elem_not_null_00af25e2",
+    "label": "Drop check constraint \"ProfileMovie_rewatchedAt_elem_not_null_00af25e2\" on \"ProfileMovie\"",
+    "operationClass": "destructive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "ProfileMovie_rewatchedAt_elem_not_null_00af25e2",
+        "table": "ProfileMovie"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"ProfileMovie_rewatchedAt_elem_not_null_00af25e2\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "ProfileMovie_rewatchedAt_elem_not_null_00af25e2",
+          "public",
+          "\"public\".\"ProfileMovie\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop check constraint \"ProfileMovie_rewatchedAt_elem_not_null_00af25e2\"",
+        "sql": "ALTER TABLE \"public\".\"ProfileMovie\" DROP CONSTRAINT \"ProfileMovie_rewatchedAt_elem_not_null_00af25e2\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"ProfileMovie_rewatchedAt_elem_not_null_00af25e2\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "ProfileMovie_rewatchedAt_elem_not_null_00af25e2",
+          "public",
+          "\"public\".\"ProfileMovie\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "dropColumn.ProfileMovie.rewatchedAt",
+    "label": "Drop column \"rewatchedAt\" from \"ProfileMovie\"",
+    "operationClass": "destructive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "rewatchedAt",
+        "table": "ProfileMovie"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"rewatchedAt\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "ProfileMovie",
+          "rewatchedAt"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop column \"rewatchedAt\"",
+        "sql": "ALTER TABLE \"public\".\"ProfileMovie\" DROP COLUMN \"rewatchedAt\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"rewatchedAt\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "ProfileMovie",
+          "rewatchedAt"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.ProfileMovie.rewatchedCounter",
+    "label": "Add column \"rewatchedCounter\" to \"ProfileMovie\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "rewatchedCounter",
+        "table": "ProfileMovie"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"rewatchedCounter\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "ProfileMovie",
+          "rewatchedCounter"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"rewatchedCounter\"",
+        "sql": "ALTER TABLE \"public\".\"ProfileMovie\" ADD COLUMN \"rewatchedCounter\" int4 DEFAULT 0 NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"rewatchedCounter\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "ProfileMovie",
+          "rewatchedCounter"
+        ]
+      }
+    ]
+  }
+]

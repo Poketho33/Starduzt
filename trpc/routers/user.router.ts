@@ -1,20 +1,21 @@
 import { z } from "zod";
 import { protectedProcedure, createTRPCRouter, baseProcedure } from '@/trpc/init';
 
-import { GetFavoriteMovie, RemoveFavoriteMovie, SetFavoriteMovie } from "@/lib/user/favorite";
-import { GetWatchListMovie, RemoveWatchListMovie, SetWatchListMovie } from "@/lib/user/watchList";
-import { GetSeenMovie, RemoveSeenMovie, SetSeenMovie } from "@/lib/user/seen";
+import { zodActivityTypes } from "@/lib/types/activities";
+
 import { UpdateSettings, updatePersonalSelection } from "@/lib/user/settings";
 import { GetUserProfile } from "@/lib/user/profile";
 import { SearchByUrl } from '@/lib/tmdb/search';
+import { GetProfileMovie, RemoveStatusFromProfileMovie, SetStatusInProfileMovie } from "@/lib/user/profileMovie";
 
 export const userRouter = createTRPCRouter({
 
-  // Favorite movies
-  setFavorite: protectedProcedure
+  // Profile Movies (favorite, watchlist, seen etc.)
+  setStatusInProfileMovie: protectedProcedure
     .input(
       z.object({
         tmdbId: z.number(),
+        updateType: z.enum(zodActivityTypes),
       })
     )
     .mutation(async ({ input, ctx }) => {
@@ -22,142 +23,48 @@ export const userRouter = createTRPCRouter({
         const url = `https://api.themoviedb.org/3/movie/${encodeURIComponent(input.tmdbId)}`;
 
         const movie = await SearchByUrl({
-            tmdbUrl: url,
-        });
-
-        return await SetFavoriteMovie({
-          userId: ctx.user.id,
-          movieTMDBId: input.tmdbId,
-          movieTitle: movie.title,
-          movieURL: movie.poster_path ?? null,
-        });
-    }),
-
-  getFavorite: protectedProcedure
-    .input(
-      z.object({
-        tmdbId: z.number(),
-      })
-    )
-    .query(async ({ input, ctx }) => {
-      return await GetFavoriteMovie({
-        userId: ctx.user.id,
-        movieTMDBId: input.tmdbId,
-      });
-    }),
-
-  removeFavorite: protectedProcedure
-    .input(
-      z.object({
-        tmdbId: z.number(),
-      })
-    )
-    .mutation(async ({ input, ctx }) => {
-      return await RemoveFavoriteMovie({
-        userId: ctx.user.id,
-        movieTMDBId: input.tmdbId,
-      });
-    }),
-
-
-  // Watchlist
-  setWatchListMovie: protectedProcedure
-    .input(
-      z.object({
-        tmdbId: z.number(),
-      })
-    )
-    .mutation(async ({ input, ctx }) => {
-      const url = `https://api.themoviedb.org/3/movie/${encodeURIComponent(input.tmdbId)}`;
-
-      const movie = await SearchByUrl({
           tmdbUrl: url,
-      });
-
-      return await SetWatchListMovie({
-        userId: ctx.user.id,
-        movieTMDBId: input.tmdbId,
-        movieTitle: movie.title,
-        movieURL: movie.poster_path ?? null,
-      });
-    }),
-
-  getWatchListMovie: protectedProcedure
-    .input(
-      z.object({
-        tmdbId: z.number(),
-      })
-    )
-    .query(async ({ input, ctx }) => {
-      return await GetWatchListMovie({
-        userId: ctx.user.id,
-        movieTMDBId: input.tmdbId,
-      });
-    }),
-
-  removeWatchListMovie: protectedProcedure
-    .input(
-      z.object({
-        tmdbId: z.number(),
-      })
-    )
-    .mutation(async ({ input, ctx }) => {
-      return await RemoveWatchListMovie({
-        userId: ctx.user.id,
-        movieTMDBId: input.tmdbId,
-      });
-    }),
-
-
-  // Seen Movies
-  setSeen: protectedProcedure
-    .input(
-      z.object({
-        tmdbId: z.number(),
-      })
-    )
-    .mutation(async ({ input, ctx }) => {
-        // get movie title and img url
-        const url = `https://api.themoviedb.org/3/movie/${encodeURIComponent(input.tmdbId)}`;
-
-        const movie = await SearchByUrl({
-            tmdbUrl: url,
         });
 
-        return await SetSeenMovie({
+        return await SetStatusInProfileMovie({
           userId: ctx.user.id,
           movieTMDBId: input.tmdbId,
           movieTitle: movie.title,
           movieURL: movie.poster_path ?? null,
+          updateType: input.updateType,
         });
     }),
 
-  getSeen: protectedProcedure
+  // Profile Movies (favorite, watchlist, seen etc.)
+  getProfileMovie: protectedProcedure
     .input(
       z.object({
         tmdbId: z.number(),
       })
     )
     .query(async ({ input, ctx }) => {
-      return await GetSeenMovie({
-        userId: ctx.user.id,
-        movieTMDBId: input.tmdbId,
-      });
+        return await GetProfileMovie({
+          userId: ctx.user.id,
+          movieTMDBId: input.tmdbId,
+        });
     }),
 
-  removeSeen: protectedProcedure
+  removeStatusFromProfileMovie: protectedProcedure
     .input(
       z.object({
         tmdbId: z.number(),
+        updateType: z.enum(zodActivityTypes),
       })
     )
     .mutation(async ({ input, ctx }) => {
-      return await RemoveSeenMovie({
+      return await RemoveStatusFromProfileMovie({
         userId: ctx.user.id,
         movieTMDBId: input.tmdbId,
+        updateType: input.updateType,
       });
     }),
 
+  
 
   // profile items
   updateSettings: protectedProcedure
@@ -223,8 +130,6 @@ export const userRouter = createTRPCRouter({
         })
       );
 
-      // console.log([input.username, ctx.user.id]);
-
       return await UpdateSettings({
         userId: ctx.user.id,
         username: input.username,
@@ -238,60 +143,7 @@ export const userRouter = createTRPCRouter({
       });
     }),
 
-  // updatePersonalSelection: protectedProcedure
-  //   .input(
-  //     z.object({
-  //       personalSelection: z.array(z.tuple([
-  //         z.number().min(-1),               // tmdbId
-  //         z.number().min(0).max(4), // order
-  //       ])).min(1).max(5, "Personal selection cannot exceed 5 items"),
-  //     })
-  //     .refine(
-  //       (data) => {
-  //         const orders = data.personalSelection.map(([_, order]) => order);
-  //         return new Set(orders).size === orders.length;
-  //       },
-  //       { message: "Duplicate slot position found in selection." }
-  //     )
-  //   )
-  //   .mutation(async ({ input, ctx }) => {
-  //     const deleteSelection: number[] = [];
-  //     const fetchTargets: { tmdbId: number; order: number }[] = [];
-
-  //     for (const [tmdbId, order] of input.personalSelection) {
-  //       if (tmdbId === -1) {
-  //         deleteSelection.push(order);
-  //       } else {
-  //         fetchTargets.push({ tmdbId, order });
-  //       }
-  //     }
-
-  //     // maybe fetch in the updatePersonalSelection instead of the router?
-
-  //     const personalSelection = await Promise.all(
-  //       fetchTargets.map(async ({ tmdbId, order }) => {
-  //         const url = `https://api.themoviedb.org/3/movie/${encodeURIComponent(tmdbId)}`;
-
-  //         const movie = await SearchByUrl({ tmdbUrl: url });
-
-  //         return {
-  //           order,
-  //           movie: {
-  //             tmdbId: movie.id,
-  //             title: movie.title,
-  //             imgURL: movie.poster_path ?? null,
-  //           },
-  //         };
-  //       })
-  //     );
-
-
-  //     return await updatePersonalSelection({
-  //       userId: ctx.user.id,
-  //       deleteSelection: deleteSelection,
-  //       personalSelection: personalSelection
-  //     });
-  // }),
+  
 
   getUserProfile: baseProcedure
     .input(

@@ -42,27 +42,13 @@ type HeaderProps = {
 export default function MoviePage({ movie } : HeaderProps) {
     const {
         data: session,
-        isPending: sessionIsPending,
+        // isPending: sessionIsPending,
     } = authClient.useSession()
 
     // TRPC user states
-    const TRPC_SET_FAVORITE_MOVIE = trpc.user.setFavorite.useMutation();
-    const TRPC_REMOVE_FAVORITE_MOVIE = trpc.user.removeFavorite.useMutation();
-    const { data: data_favorite, isLoading: isLoading_favorite } = trpc.user.getFavorite.useQuery(
-        { tmdbId: movie.id },
-        { enabled: !!session && !!movie.id }
-    );
-
-    const TRPC_SET_WATCHLIST_MOVIE = trpc.user.setWatchListMovie.useMutation();
-    const TRPC_REMOVE_WATCHLIST_MOVIE = trpc.user.removeWatchListMovie.useMutation();
-    const { data: data_watchList, isLoading: isLoading_watchList } = trpc.user.getWatchListMovie.useQuery(
-        { tmdbId: movie.id },
-        { enabled: !!session && !!movie.id }
-    );
-
-    const TRPC_SET_SEEN_MOVIE = trpc.user.setSeen.useMutation();
-    const TRPC_REMOVE_SEEN_MOVIE = trpc.user.removeSeen.useMutation();
-    const { data: data_seen, isLoading: isLoading_seen } = trpc.user.getSeen.useQuery(
+    const TRPC_SET_STATUS_IN_PROFILE_MOVIE = trpc.user.setStatusInProfileMovie.useMutation();
+    const TRPC_REMOVE_STATUS_FROM_PROFILE_MOVIE = trpc.user.removeStatusFromProfileMovie.useMutation();
+    const { data: data_profile, isLoading: isLoading_profile } = trpc.user.getProfileMovie.useQuery(
         { tmdbId: movie.id },
         { enabled: !!session && !!movie.id }
     );
@@ -70,9 +56,8 @@ export default function MoviePage({ movie } : HeaderProps) {
     // Buttons
     const [favorite, setFavorite] = useState(false);
     const [favoriteAnimation, setFavoriteAnimation] = useState<AnimState>("idle");
-
+    
     const [watchList, setWatchList] = useState(false);
-
     const [seen, setSeen] = useState(false);
 
     // Morph ref
@@ -93,24 +78,15 @@ export default function MoviePage({ movie } : HeaderProps) {
     }, [movie.colors]);
 
     useEffect(() => {
-        if (!isLoading_favorite && data_favorite) {
-            setFavorite(data_favorite.isFavorite);
+        if (!isLoading_profile && data_profile) {
+            setFavorite(data_profile.isFavorited);
+            setWatchList(data_profile.isWatchlisted);
+            setSeen(data_profile.isSeen);
         }
-    }, [isLoading_favorite, data_favorite]);
-
-    useEffect(() => {
-        if (!isLoading_watchList && data_watchList) {
-            setWatchList(data_watchList.isOnWatchList);
-        }
-    }, [isLoading_watchList, data_watchList]);
-
-    useEffect(() => {
-        if (!isLoading_seen && data_seen) {
-            setSeen(data_seen.hasSeen);
-        }
-    }, [isLoading_seen, data_seen]);
+    }, [isLoading_profile, data_profile]);
     
 
+    // button animations
     useEffect(() => {
         if (favoriteAnimation !== "enter" || !moviePathRef.current) return;
 
@@ -170,6 +146,7 @@ export default function MoviePage({ movie } : HeaderProps) {
         });
     }, [seen]);
 
+
     return (
         <div className="my-5 relative flex gap-x-4">
             <div className="relative group">
@@ -197,12 +174,14 @@ export default function MoviePage({ movie } : HeaderProps) {
                         setFavorite((prev) => !prev);
                         if (!favorite) {
                             setFavoriteAnimation("enter");
-                            TRPC_SET_FAVORITE_MOVIE.mutate({
+                            TRPC_SET_STATUS_IN_PROFILE_MOVIE.mutate({
                                 tmdbId: movie.id,
+                                updateType: "favorited",
                             });
                         }else{
-                            TRPC_REMOVE_FAVORITE_MOVIE.mutate({
+                            TRPC_REMOVE_STATUS_FROM_PROFILE_MOVIE.mutate({
                                 tmdbId: movie.id,
+                                updateType: "favorited",
                             });
                         }
                     }}
@@ -313,12 +292,14 @@ export default function MoviePage({ movie } : HeaderProps) {
                             }
                             setWatchList((prev) => !prev);
                             if (!watchList) {
-                                TRPC_SET_WATCHLIST_MOVIE.mutate({
+                                TRPC_SET_STATUS_IN_PROFILE_MOVIE.mutate({
                                     tmdbId: movie.id,
+                                    updateType: "watchlisted",
                                 });
                             } else {
-                                TRPC_REMOVE_WATCHLIST_MOVIE.mutate({
+                                TRPC_REMOVE_STATUS_FROM_PROFILE_MOVIE.mutate({
                                     tmdbId: movie.id,
+                                    updateType: "watchlisted",
                                 });
                             }
                         }}
@@ -354,12 +335,14 @@ export default function MoviePage({ movie } : HeaderProps) {
                             }
                             setSeen((prev) => !prev);
                             if (!seen) {
-                                TRPC_SET_SEEN_MOVIE.mutate({
+                                TRPC_SET_STATUS_IN_PROFILE_MOVIE.mutate({
                                     tmdbId: movie.id,
+                                    updateType: "seen",
                                 });
                             } else {
-                                TRPC_REMOVE_SEEN_MOVIE.mutate({
+                                TRPC_REMOVE_STATUS_FROM_PROFILE_MOVIE.mutate({
                                     tmdbId: movie.id,
+                                    updateType: "seen",
                                 });
                             }
                         }}

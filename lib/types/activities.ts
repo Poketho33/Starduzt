@@ -1,6 +1,7 @@
 import type { Movie } from './movie';
 
-export type activityTypes = "watchlisted" | "favorited" | "seen" | "rewatched"
+export const zodActivityTypes = ["watchlisted", "favorited", "seen", "rewatched"] as const;
+export type activityTypes = (typeof zodActivityTypes)[number];
 
 export type activities = {
     activities: Array<{

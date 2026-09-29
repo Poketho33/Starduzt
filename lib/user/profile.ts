@@ -27,43 +27,34 @@ export async function GetUserProfile({
             .include("obsession", (o) =>
                 o.select("tmdbId", "title", "imgURL")
             )
-            .include("favoriteMovies", (fm) =>
-                fm.include("movie", (m) =>
-                    m.select("tmdbId", "title", "imgURL")
-                )
-                .limit(10)
-            )
-            .include("watchListMovies", (wm) => 
-                wm.include("movie", (m) => 
-                    m.select("tmdbId", "title", "imgURL")
-                )
-                .limit(5)
-            )
-            .include("seenMovies", (sm) => 
-                sm.combine({
-                    recent: sm
-                        .include("movie", (m) => 
-                            m.select("tmdbId", "title", "imgURL")
-                        )
-                        .limit(5),
-                    seenCount: sm.count(),
-                })
-                
-                // sm.include("movie", (m) => 
-                //     m.select("tmdbId", "title", "imgURL")
-                // )
-                // .limit(5)
+            .include("profileMovies", (pm) =>
+                pm.combine({
+                    favorites: pm
+                        .where((p) => p.favoritedAt.isNotNull())
+                        .orderBy((p) => p.favoritedAt.desc())
+                        .select("favoritedAt")
+                        .include("movie", (m) => m.select("tmdbId", "title", "imgURL"))
+                        .limit(10),
 
-//                 .include("activities", (al) =>
-//                      al.combine({
-//                          recent: al
-//                              .orderBy((a) => a.createdAt.desc())
-//                              .select("type")
-//                              .include("movie", (m) => m.select("tmdbId", "title", "imgURL"))
-//                              .limit(6),
-//                          seenCount: al.where((a) => a.type.eq("seen")).count(),
-//                      })
-//                  )
+                    watchlist: pm
+                        .where((p) => p.watchlistedAt.isNotNull())
+                        .orderBy((p) => p.watchlistedAt.desc())
+                        .select("watchlistedAt")
+                        .include("movie", (m) => m.select("tmdbId", "title", "imgURL"))
+                        .limit(5),
+
+                    seen: pm
+                        .where((p) => p.seenAt.isNotNull())
+                        .orderBy((p) => p.seenAt.desc())
+                        .select("seenAt")
+                        .include("movie", (m) => m.select("tmdbId", "title", "imgURL"))
+                        .limit(5),
+
+                    favoriteCount: pm.where((p) => p.favoritedAt.isNotNull()).count(),
+                    watchlistCount: pm.where((p) => p.watchlistedAt.isNotNull()).count(),
+                    seenCount: pm.where((p) => p.seenAt.isNotNull()).count(),
+                    count: pm.count(),
+                })
             )
             .include("personalSelection", (ps) => 
                 ps
