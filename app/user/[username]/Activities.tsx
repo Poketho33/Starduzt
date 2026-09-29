@@ -32,7 +32,6 @@ export default function Activities({ username, activities }: activityProps) {
                     <p>
                         {username} watched 
                         <Link href={`/movies/${slugifyMovie(item.movie.title, item.movie.tmdbId)}`} className="font-semibold underline text-foreground"> {item.movie.title} </Link>
-                        to their watchlist
                     </p>
                 );
             case "rewatched":

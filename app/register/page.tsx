@@ -16,7 +16,7 @@ export default function GitHubSignInPage() {
     try {
       await authClient.signIn.social({ provider: "github" });
       // After successful login, redirect to dashboard or home
-      router.push("/profile/userName");
+      router.push("/settings");
       router.refresh();
     } catch (err) {
       setError(err instanceof Error ? err.message : "GitHub sign-in failed");

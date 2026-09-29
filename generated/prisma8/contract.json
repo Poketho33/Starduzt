@@ -24,6 +24,10 @@
       "model": "FavoriteMovies",
       "namespace": "public"
     },
+    "_SeenMovies": {
+      "model": "SeenMovies",
+      "namespace": "public"
+    },
     "_WatchListMovies": {
       "model": "WatchListMovies",
       "namespace": "public"
@@ -300,6 +304,21 @@
                   "namespace": "public"
                 }
               },
+              "seenBy": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "a"
+                  ]
+                },
+                "to": {
+                  "model": "SeenMovies",
+                  "namespace": "public"
+                }
+              },
               "selectedBy": {
                 "cardinality": "1:N",
                 "on": {
@@ -348,6 +367,70 @@
               },
               "namespaceId": "public",
               "table": "Movie"
+            }
+          },
+          "SeenMovies": {
+            "fields": {
+              "a": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "b": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "movie": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "a"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Movie",
+                  "namespace": "public"
+                }
+              },
+              "userProfile": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "b"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "UserProfile",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "a": {
+                  "column": "A"
+                },
+                "b": {
+                  "column": "B"
+                }
+              },
+              "namespaceId": "public",
+              "table": "_SeenMovies"
             }
           },
           "UserMovieSelection": {
@@ -565,6 +648,21 @@
                 },
                 "to": {
                   "model": "UserMovieSelection",
+                  "namespace": "public"
+                }
+              },
+              "seenMovies": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "b"
+                  ]
+                },
+                "to": {
+                  "model": "SeenMovies",
                   "namespace": "public"
                 }
               },
@@ -1110,6 +1208,77 @@
               },
               "uniques": []
             },
+            "_SeenMovies": {
+              "columns": {
+                "A": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": false
+                },
+                "B": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "name": "_SeenMovies_A_fkey",
+                  "onDelete": "cascade",
+                  "onUpdate": "cascade",
+                  "source": {
+                    "columns": [
+                      "A"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "_SeenMovies"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Movie"
+                  }
+                },
+                {
+                  "name": "_SeenMovies_B_fkey",
+                  "onDelete": "cascade",
+                  "onUpdate": "cascade",
+                  "source": {
+                    "columns": [
+                      "B"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "_SeenMovies"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "UserProfile"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "B"
+                  ],
+                  "name": "_SeenMovies_B_index",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "A",
+                  "B"
+                ],
+                "name": "_SeenMovies_AB_pkey"
+              },
+              "uniques": []
+            },
             "_WatchListMovies": {
               "columns": {
                 "A": {
@@ -1198,7 +1367,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "fc4b106a2d28671c827be74d82e2381806f0589fc281b3e2e4ca1cd76615263e"
+    "storageHash": "3f5acdd93aa093a58c1a95bd0d81e10680ee0db5d3c72a61c32a324b346f4de9"
   },
   "execution": {
     "executionHash": "b36229e742370bed03eef987d6ff06e54662d0271d44513676888b255593bb58",

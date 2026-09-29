@@ -3,6 +3,7 @@ import { protectedProcedure, createTRPCRouter, baseProcedure } from '@/trpc/init
 
 import { GetFavoriteMovie, RemoveFavoriteMovie, SetFavoriteMovie } from "@/lib/user/favorite";
 import { GetWatchListMovie, RemoveWatchListMovie, SetWatchListMovie } from "@/lib/user/watchList";
+import { GetSeenMovie, RemoveSeenMovie, SetSeenMovie } from "@/lib/user/seen";
 import { UpdateSettings, updatePersonalSelection } from "@/lib/user/settings";
 import { GetUserProfile } from "@/lib/user/profile";
 import { SearchByUrl } from '@/lib/tmdb/search';
@@ -59,7 +60,7 @@ export const userRouter = createTRPCRouter({
     }),
 
 
-  // Watch list
+  // Watchlist
   setWatchListMovie: protectedProcedure
     .input(
       z.object({
@@ -102,6 +103,56 @@ export const userRouter = createTRPCRouter({
     )
     .mutation(async ({ input, ctx }) => {
       return await RemoveWatchListMovie({
+        userId: ctx.user.id,
+        movieTMDBId: input.tmdbId,
+      });
+    }),
+
+
+  // Seen Movies
+  setSeen: protectedProcedure
+    .input(
+      z.object({
+        tmdbId: z.number(),
+      })
+    )
+    .mutation(async ({ input, ctx }) => {
+        // get movie title and img url
+        const url = `https://api.themoviedb.org/3/movie/${encodeURIComponent(input.tmdbId)}`;
+
+        const movie = await SearchByUrl({
+            tmdbUrl: url,
+        });
+
+        return await SetSeenMovie({
+          userId: ctx.user.id,
+          movieTMDBId: input.tmdbId,
+          movieTitle: movie.title,
+          movieURL: movie.poster_path ?? null,
+        });
+    }),
+
+  getSeen: protectedProcedure
+    .input(
+      z.object({
+        tmdbId: z.number(),
+      })
+    )
+    .query(async ({ input, ctx }) => {
+      return await GetSeenMovie({
+        userId: ctx.user.id,
+        movieTMDBId: input.tmdbId,
+      });
+    }),
+
+  removeSeen: protectedProcedure
+    .input(
+      z.object({
+        tmdbId: z.number(),
+      })
+    )
+    .mutation(async ({ input, ctx }) => {
+      return await RemoveSeenMovie({
         userId: ctx.user.id,
         movieTMDBId: input.tmdbId,
       });

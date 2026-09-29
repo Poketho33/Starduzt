@@ -1,0 +1,164 @@
+[
+  {
+    "id": "table._SeenMovies",
+    "label": "Create table \"_SeenMovies\"",
+    "summary": "Creates table \"_SeenMovies\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "_SeenMovies"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"_SeenMovies\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"_SeenMovies\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"_SeenMovies\"",
+        "sql": "CREATE TABLE \"public\".\"_SeenMovies\" (\n  \"A\" text NOT NULL,\n  \"B\" text NOT NULL,\n  CONSTRAINT \"_SeenMovies_AB_pkey\" PRIMARY KEY (\"A\", \"B\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"_SeenMovies\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"_SeenMovies\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index._SeenMovies._SeenMovies_B_index",
+    "label": "Create index \"_SeenMovies_B_index\" on \"_SeenMovies\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "_SeenMovies_B_index",
+        "table": "_SeenMovies"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"_SeenMovies_B_index\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"_SeenMovies_B_index\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"_SeenMovies_B_index\"",
+        "sql": "CREATE INDEX \"_SeenMovies_B_index\" ON \"public\".\"_SeenMovies\" (\"B\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"_SeenMovies_B_index\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"_SeenMovies_B_index\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey._SeenMovies._SeenMovies_A_fkey",
+    "label": "Add foreign key \"_SeenMovies_A_fkey\" on \"_SeenMovies\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "_SeenMovies_A_fkey",
+        "table": "_SeenMovies"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"_SeenMovies_A_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "_SeenMovies_A_fkey",
+          "public",
+          "\"public\".\"_SeenMovies\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"_SeenMovies_A_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"_SeenMovies\"\nADD CONSTRAINT \"_SeenMovies_A_fkey\"\nFOREIGN KEY (\"A\")\nREFERENCES \"public\".\"Movie\" (\"id\")\nON DELETE CASCADE\nON UPDATE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"_SeenMovies_A_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "_SeenMovies_A_fkey",
+          "public",
+          "\"public\".\"_SeenMovies\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey._SeenMovies._SeenMovies_B_fkey",
+    "label": "Add foreign key \"_SeenMovies_B_fkey\" on \"_SeenMovies\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "_SeenMovies_B_fkey",
+        "table": "_SeenMovies"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"_SeenMovies_B_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "_SeenMovies_B_fkey",
+          "public",
+          "\"public\".\"_SeenMovies\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"_SeenMovies_B_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"_SeenMovies\"\nADD CONSTRAINT \"_SeenMovies_B_fkey\"\nFOREIGN KEY (\"B\")\nREFERENCES \"public\".\"UserProfile\" (\"id\")\nON DELETE CASCADE\nON UPDATE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"_SeenMovies_B_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "_SeenMovies_B_fkey",
+          "public",
+          "\"public\".\"_SeenMovies\""
+        ]
+      }
+    ]
+  }
+]

@@ -31,11 +31,39 @@ export async function GetUserProfile({
                 fm.include("movie", (m) =>
                     m.select("tmdbId", "title", "imgURL")
                 )
+                .limit(10)
             )
             .include("watchListMovies", (wm) => 
                 wm.include("movie", (m) => 
                     m.select("tmdbId", "title", "imgURL")
                 )
+                .limit(5)
+            )
+            .include("seenMovies", (sm) => 
+                sm.combine({
+                    recent: sm
+                        .include("movie", (m) => 
+                            m.select("tmdbId", "title", "imgURL")
+                        )
+                        .limit(5),
+                    seenCount: sm.count(),
+                })
+                
+                // sm.include("movie", (m) => 
+                //     m.select("tmdbId", "title", "imgURL")
+                // )
+                // .limit(5)
+
+//                 .include("activities", (al) =>
+//                      al.combine({
+//                          recent: al
+//                              .orderBy((a) => a.createdAt.desc())
+//                              .select("type")
+//                              .include("movie", (m) => m.select("tmdbId", "title", "imgURL"))
+//                              .limit(6),
+//                          seenCount: al.where((a) => a.type.eq("seen")).count(),
+//                      })
+//                  )
             )
             .include("personalSelection", (ps) => 
                 ps
@@ -43,7 +71,8 @@ export async function GetUserProfile({
                 .select("order")
                 .include("movie", (m) => 
                     m.select("tmdbId", "title", "imgURL")
-                ),
+                )
+                .limit(5)
             )
             .include("activities", (al) => 
                 al
@@ -52,6 +81,7 @@ export async function GetUserProfile({
                 .include("movie", (m) => 
                     m.select("tmdbId", "title", "imgURL")
                 )
+                .limit(6)
             )
             .first();
 

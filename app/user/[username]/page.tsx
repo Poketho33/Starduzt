@@ -76,8 +76,8 @@ export default async function UserPage({
             <div className="flex flex-col space-y-8 w-full">
                 <div className="flex flex-row justify-between items-end">
                     <div className="flex flex-row space-x-8 mt-4 text-gray-300">
-                        <p className=""><span className="text-4xl font-bold">218</span> movies</p>
-                        <p className=""><span className="text-4xl font-bold">100</span> series</p>
+                        <p className=""><span className="text-4xl font-bold">{userProfile.seenMovies.seenCount}</span> {userProfile.seenMovies.seenCount === 1 ? "movie" : "movies"}</p>
+                        <p className=""><span className="text-4xl font-bold">0</span> series</p>
                     </div>
                     {userProfile.obsession &&
                         <div className="flex flex-row items-end space-x-4">

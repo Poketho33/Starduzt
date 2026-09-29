@@ -23,6 +23,14 @@ const WATCHLIST_PATH_OPEN = `
 M12.16,28a3,3,0,0,1-2.35-1.13L3.22,18.62a1,1,0,0,1,1.56-1.24l6.59,8.24A1,1,0,0,0,13,25.56L27.17,4.44a1,1,0,1,1,1.66,1.12L14.67,26.67A3,3,0,0,1,12.29,28Z
 `;
 
+// seen paths
+const SEEN_PATH_CLOSED = `
+M17 6 C17 5.44772 16.5523 5 16 5 C15.4477 5 15 5.44772 15 6 V15 H6 C5.44772 15 5 15.4477 5 16 C5 16.5523 5.44772 17 6 17 H15 V26 C15 26.5523 15.4477 27 16 27 C16.5523 27 17 26.5523 17 26 V17 H26 C26.5523 17 27 16.5523 27 16 C27 15.4477 26.5523 15 26 15 H17 V6 Z
+`;
+const SEEN_PATH_OPEN = `
+M12.16,28a3,3,0,0,1-2.35-1.13L3.22,18.62a1,1,0,0,1,1.56-1.24l6.59,8.24A1,1,0,0,0,13,25.56L27.17,4.44a1,1,0,1,1,1.66,1.12L14.67,26.67A3,3,0,0,1,12.29,28Z
+`;
+
 
 type AnimState = "idle" | "enter" | "exit";
 
@@ -37,6 +45,7 @@ export default function MoviePage({ movie } : HeaderProps) {
         isPending: sessionIsPending,
     } = authClient.useSession()
 
+    // TRPC user states
     const TRPC_SET_FAVORITE_MOVIE = trpc.user.setFavorite.useMutation();
     const TRPC_REMOVE_FAVORITE_MOVIE = trpc.user.removeFavorite.useMutation();
     const { data: data_favorite, isLoading: isLoading_favorite } = trpc.user.getFavorite.useQuery(
@@ -51,15 +60,25 @@ export default function MoviePage({ movie } : HeaderProps) {
         { enabled: !!session && !!movie.id }
     );
 
+    const TRPC_SET_SEEN_MOVIE = trpc.user.setSeen.useMutation();
+    const TRPC_REMOVE_SEEN_MOVIE = trpc.user.removeSeen.useMutation();
+    const { data: data_seen, isLoading: isLoading_seen } = trpc.user.getSeen.useQuery(
+        { tmdbId: movie.id },
+        { enabled: !!session && !!movie.id }
+    );
+
     // Buttons
     const [favorite, setFavorite] = useState(false);
     const [favoriteAnimation, setFavoriteAnimation] = useState<AnimState>("idle");
 
     const [watchList, setWatchList] = useState(false);
 
+    const [seen, setSeen] = useState(false);
+
     // Morph ref
     const moviePathRef = useRef<SVGPathElement | null>(null);
     const watchListPathRef = useRef<SVGPathElement | null>(null);
+    const seenPathRef = useRef<SVGPathElement | null>(null);
 
     // change colors globally
     useEffect(() => {
@@ -84,6 +103,12 @@ export default function MoviePage({ movie } : HeaderProps) {
             setWatchList(data_watchList.isOnWatchList);
         }
     }, [isLoading_watchList, data_watchList]);
+
+    useEffect(() => {
+        if (!isLoading_seen && data_seen) {
+            setSeen(data_seen.hasSeen);
+        }
+    }, [isLoading_seen, data_seen]);
     
 
     useEffect(() => {
@@ -132,6 +157,18 @@ export default function MoviePage({ movie } : HeaderProps) {
             ease: "power2.out",
         });
     }, [watchList]);
+
+    useEffect(() => {
+        if (!seenPathRef.current) return;
+
+        gsap.to(seenPathRef.current, {
+            duration: 0.25,
+            morphSVG: seen
+                ? SEEN_PATH_OPEN
+                : SEEN_PATH_CLOSED,
+            ease: "power2.out",
+        });
+    }, [seen]);
 
     return (
         <div className="my-5 relative flex gap-x-4">
@@ -251,6 +288,7 @@ export default function MoviePage({ movie } : HeaderProps) {
                     />
                 </svg>
             </div>
+
             {/* watch list button */}
             <div className="relative group">
                 {!session && (
@@ -262,7 +300,7 @@ export default function MoviePage({ movie } : HeaderProps) {
                         opacity-0 transition
                         group-hover:opacity-100
                         ">
-                        Log in to favorite this movie
+                        Log in to add this movie to your watchlist
                     </div>
                 )}
                 <svg    xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 32 32"
@@ -287,6 +325,47 @@ export default function MoviePage({ movie } : HeaderProps) {
                 >
                     <path   ref={watchListPathRef}
                             d={watchList ? WATCHLIST_PATH_CLOSED : WATCHLIST_PATH_OPEN}
+                            className="fill-foreground"
+                    />
+                </svg>
+            </div>
+
+            {/* seen button */}
+            <div className="relative group">
+                {!session && (
+                    <div className="
+                        pointer-events-none
+                        absolute -top-10 left-1/2 -translate-x-1/2
+                        rounded bg-black px-2 py-1
+                        text-xs text-white
+                        opacity-0 transition
+                        group-hover:opacity-100
+                        ">
+                        Log in to set this movie as seen
+                    </div>
+                )}
+                <svg    xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 32 32"
+                        className={`
+                            hover:scale-[1.1] transition-scale duration-300 cursor-pointer  
+                        `}
+                        onClick={() => {
+                            if (!session) {
+                                return;
+                            }
+                            setSeen((prev) => !prev);
+                            if (!seen) {
+                                TRPC_SET_SEEN_MOVIE.mutate({
+                                    tmdbId: movie.id,
+                                });
+                            } else {
+                                TRPC_REMOVE_SEEN_MOVIE.mutate({
+                                    tmdbId: movie.id,
+                                });
+                            }
+                        }}
+                >
+                    <path   ref={seenPathRef}
+                            d={seen ? SEEN_PATH_CLOSED : SEEN_PATH_OPEN}
                             className="fill-foreground"
                     />
                 </svg>
