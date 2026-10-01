@@ -10,6 +10,7 @@ type activityProps = {
 export default function Activities({ username, activities }: activityProps) {
     const visibleActivities = activities.slice(0, 7);
 
+    // sentence changed based on activity
     const renderActivityText = (item: typeof activities[number]) => {
         switch (item.type) {
             case "watchlisted":

@@ -32,21 +32,21 @@ export async function GetUserProfile({
                     favorites: pm
                         .where((p) => p.favoritedAt.isNotNull())
                         .orderBy((p) => p.favoritedAt.desc())
-                        .select("favoritedAt")
+                        .select("id")
                         .include("movie", (m) => m.select("tmdbId", "title", "imgURL"))
                         .limit(10),
 
                     watchlist: pm
                         .where((p) => p.watchlistedAt.isNotNull())
                         .orderBy((p) => p.watchlistedAt.desc())
-                        .select("watchlistedAt")
+                        .select("id")
                         .include("movie", (m) => m.select("tmdbId", "title", "imgURL"))
                         .limit(5),
 
                     seen: pm
                         .where((p) => p.seenAt.isNotNull())
                         .orderBy((p) => p.seenAt.desc())
-                        .select("seenAt")
+                        .select("id")
                         .include("movie", (m) => m.select("tmdbId", "title", "imgURL"))
                         .limit(5),
 

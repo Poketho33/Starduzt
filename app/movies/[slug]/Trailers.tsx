@@ -32,29 +32,29 @@ export default function Trending({ movie }: MovieTabsProps) {
 
     return (
         <div className="p-12 lg:px-16">
-            <div className="h-[551px] flex flex-row justify-between">
+            <div className="h-[586px] flex flex-row items-center justify-center space-x-16">
                 {!trailer && <p>No trailer found.</p>}
 
                 {selected && (
                     <div className="">
                         <iframe
-                            width="800"
-                            height="515"
+                            width="1000"
+                            height="550"
                             className="rounded-xl"
                             src={`https://www.youtube-nocookie.com/embed/${selected.key}?autoplay=0&playsinline=1`}
                             title={selected.name}
                             allowFullScreen
                         />
-                        <h2 className="font-bold text-xl mt-2 max-w-[700px] line-clamp-1">{selected.name}</h2>
+                        <h2 className="font-bold text-xl mt-1 max-w-[700px] line-clamp-1">{selected.name}</h2>
                     </div>
                 )}
 
                 <div className="flex gap-4 flex-col overflow-y-auto overflow-x-hidden h-full custom-scrollbar pr-2">
                     {movie.videos
                         .map((video: TMDBVideo) => (
-                            <div className="max-w-[250px]" key={video.key}>
+                            <div className="max-w-[275px]" key={video.key}>
                                 <Image
-                                    width={250}
+                                    width={275}
                                     height={145}
                                     title={video.name}
                                     onClick={() => setSelected(video)}
@@ -62,7 +62,7 @@ export default function Trending({ movie }: MovieTabsProps) {
                                     alt={video.name}
                                     className={video === selected ? "cursor-pointer rounded-xl border-4 border-white" : "cursor-pointer rounded-xl"}
                                 />
-                                <p className="text-sm font-semibold line-clamp-2">{video.name}</p>
+                                <p className="text-sm mt-1 font-semibold line-clamp-2">{video.name}</p>
                             </div>
                         ))}
                 </div>
