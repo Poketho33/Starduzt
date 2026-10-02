@@ -27,7 +27,7 @@ export default async function UserPage({
     if (!profileData || !profileData.userProfile) {
         notFound();
     }
-    const { userProfile } = profileData;
+    const { userProfile, activities } = profileData;
     
     // get session to check if profile page is of current session holder for edit button
     const { data } = await auth.getSession();
@@ -68,7 +68,7 @@ export default async function UserPage({
 
                 <div className="mt-12">
                     <p className="text-sm font-semibold">Recent Activity</p>
-                    <Activities username={userProfile.username} activities={userProfile.activities} />
+                    <Activities username={userProfile.username} activities={activities} />
                 </div>
             </div>
 

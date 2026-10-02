@@ -7,5 +7,6 @@ export type activities = {
     activities: Array<{
         type: activityTypes;
         movie: Movie;
+        rewatchNumber: number | null;
     }>;
 }

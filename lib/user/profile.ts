@@ -23,7 +23,7 @@ export async function GetUserProfile({
                 ? p.userId.eq(userId)
                 : p.username.ilike(username!)
             )
-            .select("userId", "username", "image", "bio", "mood")
+            .select("id", "userId", "username", "image", "bio", "mood")
             .include("obsession", (o) =>
                 o.select("tmdbId", "title", "imgURL")
             )
@@ -68,7 +68,7 @@ export async function GetUserProfile({
             .include("activities", (al) => 
                 al
                 .orderBy((a) => a.createdAt.desc())
-                .select("type")
+                .select("id", "type", "movieId")
                 .include("movie", (m) => 
                     m.select("tmdbId", "title", "imgURL")
                 )
@@ -83,9 +83,34 @@ export async function GetUserProfile({
             });
         }
 
+        const rewatchedMovieIds = [
+            ...new Set(
+                profile.activities.filter((a) => a.type === "rewatched").map((a) => a.movieId)
+            ),
+        ];
+
+        const rewatches = rewatchedMovieIds.length
+            ? await db.orm.public.Activity
+                .where({ userProfileId: profile.id, type: "rewatched" })
+                .where((a) => a.movieId.in(rewatchedMovieIds))
+                .select("id", "movieId")
+                .all()
+            : [];
+
+        const activities = profile.activities.map((a) => {
+            if (a.type !== "rewatched") return { ...a, rewatchNumber: null };
+
+            const forMovie = rewatches.filter((r) => r.movieId === a.movieId);
+            return {
+                ...a,
+                rewatchNumber: forMovie.filter((r) => r.id <= a.id).length,
+            };
+        });
+
         return { 
             success: true,
             userProfile: profile,
+            activities: activities,
         };
     } catch (error: unknown) {
         if (error instanceof TRPCError) {

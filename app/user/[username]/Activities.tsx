@@ -8,6 +8,12 @@ type activityProps = {
 } & activities;
 
 export default function Activities({ username, activities }: activityProps) {
+    function ordinal(n: number) {
+        const s = ["th", "st", "nd", "rd"];
+        const v = n % 100;
+        return n + (s[(v - 20) % 10] ?? s[v] ?? s[0]);
+    }
+
     const visibleActivities = activities.slice(0, 7);
 
     // sentence changed based on activity
@@ -40,7 +46,7 @@ export default function Activities({ username, activities }: activityProps) {
                     <p>
                         {username} rewatched 
                         <Link href={`/movies/${slugifyMovie(item.movie.title, item.movie.tmdbId)}`} className="font-semibold  text-foreground"> {item.movie.title} </Link>
-                        for the xth time
+                        {item.rewatchNumber != null && item.rewatchNumber > 1 && <>for the {ordinal(item.rewatchNumber)} time</>}
                     </p>
                 );
             default:
