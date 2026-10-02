@@ -32,6 +32,7 @@
     "node-vibrant": "^4.0.4",
     "react": "^19.3.0",
     "react-dom": "^19.3.0",
+    "use-long-press": "^3.3.0",
     "versor": "^0.2.0",
     "zod": "^4.6.5"
   },

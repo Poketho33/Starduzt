@@ -3,6 +3,7 @@
 import { trpc } from "@/trpc/client";
 import { authClient } from "@/lib/auth/client";
 import { useEffect, useState, useRef } from 'react';
+import { useLongPress, LongPressEventType } from "use-long-press";
 
 import { CornerCounter } from "@/components/counterSVG";
 
@@ -47,9 +48,15 @@ export default function MoviePage({ movie } : HeaderProps) {
         // isPending: sessionIsPending,
     } = authClient.useSession()
 
+    const utils = trpc.useUtils();
+
     // TRPC user states
-    const TRPC_SET_STATUS_IN_PROFILE_MOVIE = trpc.user.setStatusInProfileMovie.useMutation();
-    const TRPC_REMOVE_STATUS_FROM_PROFILE_MOVIE = trpc.user.removeStatusFromProfileMovie.useMutation();
+    const TRPC_SET_STATUS_IN_PROFILE_MOVIE = trpc.user.setStatusInProfileMovie.useMutation({
+        onSuccess: () => utils.user.getProfileMovie.invalidate({ tmdbId: movie.id }),
+    });
+    const TRPC_REMOVE_STATUS_FROM_PROFILE_MOVIE = trpc.user.removeStatusFromProfileMovie.useMutation({
+        onSuccess: () => utils.user.getProfileMovie.invalidate({ tmdbId: movie.id }),
+    });
     const { data: data_profile, isLoading: isLoading_profile } = trpc.user.getProfileMovie.useQuery(
         { tmdbId: movie.id },
         { enabled: !!session && !!movie.id }
@@ -147,6 +154,58 @@ export default function MoviePage({ movie } : HeaderProps) {
             ease: "power2.out",
         });
     }, [seen]);
+
+    // rewatch logic
+    const longPressFired = useRef(false);
+
+    const bind = useLongPress(
+        () => {
+            longPressFired.current = true;
+            if (session && seen) {
+                TRPC_SET_STATUS_IN_PROFILE_MOVIE.mutate({
+                    tmdbId: movie.id,
+                    updateType: "rewatched",
+                });
+            }
+        },
+        {
+            threshold: 500,
+            detect: LongPressEventType.Pointer,
+            cancelOnMovement: true,
+        }
+    );
+
+    function handleOnClick() {
+        if (longPressFired.current) {
+            longPressFired.current = false;
+            return;
+        }
+
+        if (!session || !data_profile) {
+            return;
+        }
+
+        if(data_profile?.rewatchCount > 0){
+            TRPC_REMOVE_STATUS_FROM_PROFILE_MOVIE.mutate({
+                tmdbId: movie.id,
+                updateType: "rewatched",
+            });
+            return;
+        }
+
+        setSeen((prev) => !prev);
+        if (!seen) {
+            TRPC_SET_STATUS_IN_PROFILE_MOVIE.mutate({
+                tmdbId: movie.id,
+                updateType: "seen",
+            });
+        } else {
+            TRPC_REMOVE_STATUS_FROM_PROFILE_MOVIE.mutate({
+                tmdbId: movie.id,
+                updateType: "seen",
+            });
+        }
+    }
 
 
     return (
@@ -327,28 +386,18 @@ export default function MoviePage({ movie } : HeaderProps) {
                         Log in to set this movie as seen
                     </div>
                 )}
-                <div className="relative w-[45px] h-[45px]">
+                <button 
+                    className="
+                        relative w-[45px] h-[45px] group cursor-pointer 
+                        select-none [-webkit-touch-callout:none]
+                    "
+
+                    {...bind()}
+                    onClick={handleOnClick}
+                    onContextMenu={(e) => e.preventDefault()}
+                >
                     <svg    xmlns="http://www.w3.org/2000/svg" width="45" height="45" viewBox="0 0 32 32"
-                            className={`
-                                hover:scale-[1.1] transition-scale duration-300 cursor-pointer  
-                            `}
-                            onClick={() => {
-                                if (!session) {
-                                    return;
-                                }
-                                setSeen((prev) => !prev);
-                                if (!seen) {
-                                    TRPC_SET_STATUS_IN_PROFILE_MOVIE.mutate({
-                                        tmdbId: movie.id,
-                                        updateType: "seen",
-                                    });
-                                } else {
-                                    TRPC_REMOVE_STATUS_FROM_PROFILE_MOVIE.mutate({
-                                        tmdbId: movie.id,
-                                        updateType: "seen",
-                                    });
-                                }
-                            }}
+                            className="group-hover:scale-[1.1] transition-scale duration-300 pointer-events-none"
                     >
                         <path   ref={seenPathRef}
                                 d={seen ? SEEN_PATH_CLOSED : SEEN_PATH_OPEN}
@@ -357,7 +406,7 @@ export default function MoviePage({ movie } : HeaderProps) {
                     </svg>
                     {data_profile && seen && 
                         <div className="absolute -bottom-2 -right-2 size-7">
-                            <div className="hover:rotate-45 hover:scale-105">
+                            <div className="group-hover:rotate-45 group-hover:scale-105 duration-300 transition-all group-hover:scale-[1.2]">
                                 <CornerCounter count={data_profile?.rewatchCount + 1}/>
                             </div>
                             <span className={data_profile?.rewatchCount >= 10 ? "absolute inset-0 grid place-items-center text-sm   font-semibold" : "absolute inset-0 grid place-items-center text-md font-semibold"}>
@@ -365,7 +414,7 @@ export default function MoviePage({ movie } : HeaderProps) {
                             </span>
                         </div>
                     }
-                </div>
+                </button>
             </div>
         </div>
     );
