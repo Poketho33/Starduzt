@@ -22,9 +22,8 @@ export default function Activities({ username, activities }: activityProps) {
             case "watchlisted":
                 return (
                     <p>
-                        {username} added 
                         <Link href={`/movies/${slugifyMovie(item.movie.title, item.movie.tmdbId)}`} className="font-semibold  text-foreground"> {item.movie.title} </Link>
-                        to their watchlist
+                        added to watchlist by {username}
                     </p>
                 );
             case "favorited":
