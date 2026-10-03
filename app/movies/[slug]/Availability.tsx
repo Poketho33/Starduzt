@@ -5,7 +5,7 @@ import { trpc } from '@/trpc/client';
 import { useMemo, useState } from "react";
 import Image from "next/image";
 
-import { biggestFlatrateProviders } from "@/lib/types/availability";
+import { biggestFlatrateProviders, ProviderItem } from "@/lib/types/availability";
 
 import ISOcountries from "i18n-iso-countries";
 import en from "i18n-iso-countries/langs/en.json";
@@ -27,50 +27,32 @@ function isoToFlagEmoji(iso: string) {
         );
 }
 
-function groupByProviderId(results: Record<string, any> = {}) {
-    const map: Record<number, string[]> = {};
+
+const bigIds = new Set(biggestFlatrateProviders.map((p) => p.id));
+
+function groupProviders(results: Record<string, any> = {}) {
+    const countriesById: Record<number, string[]> = {};
+    const extraProviders = new Map<number, ProviderItem>();
+
     for (const [countryCode, country] of Object.entries(results)) {
         for (const p of country.flatrate ?? []) {
-            (map[p.provider_id] ??= []).push(countryCode);
+            (countriesById[p.provider_id] ??= []).push(countryCode);
+
+            if (!extraProviders.has(p.provider_id) && !bigIds.has(p.provider_id)) {
+                extraProviders.set(p.provider_id, {
+                    id: p.provider_id,
+                    name: p.provider_name,
+                    imageUrl: p.logo_path
+                        ? `https://image.tmdb.org/t/p/w154${p.logo_path}`
+                        : null,
+                });
+            }
         }
     }
-    return map;
+
+    return { countriesById, extraProvidersUnsorted: [...extraProviders.values()] };
 }
 
-function groupByProvider(results: Record<string, any>) {
-    const providerMap: Record<string, string[]> = {};
-
-    Object.entries(results).forEach(([countryCode, country]) => {
-        ["flatrate"].forEach((type) => {
-            const providers = country[type as keyof typeof country];
-            if (!providers) return;
-
-            providers.forEach((p: any) => {
-                // initialize array if needed
-                if (!providerMap[p.provider_name]) providerMap[p.provider_name] = [];
-                // add country code if not already there
-                if (!providerMap[p.provider_name].includes(countryCode)) {
-                    providerMap[p.provider_name].push(countryCode);
-                }
-            });
-        });
-    });
-
-    return providerMap;
-}
-
-function getFlatRateProviders(results: Record<string, any>) {
-    const countryProviderMap: Record<string, string[]> = {};
-
-    Object.entries(results).forEach(([countryCode, country]) => {
-        const flatrate = country.flatrate ?? [];
-        if (flatrate.length > 0) {
-            countryProviderMap[countryCode] = flatrate.map((p: any) => p.provider_name);
-        }
-    });
-
-    return countryProviderMap;
-}
 
 export default function Availability({ movie }: MovieTabsProps) {
     const [selected, setSelected] = useState<number[]>([8]);
@@ -81,7 +63,17 @@ export default function Availability({ movie }: MovieTabsProps) {
     );
 
     
-    const providerMap = useMemo(() => groupByProviderId(data?.results), [data]);
+    const { countriesById, extraProviders } = useMemo(() => {
+        const { countriesById, extraProvidersUnsorted } = groupProviders(data?.results);
+
+        const extraProviders = extraProvidersUnsorted
+            .sort((a, b) => (countriesById[b.id]?.length ?? 0) - (countriesById[a.id]?.length ?? 0));
+        
+        // console.log(countriesById); 
+        // console.log(extraProviders); 
+        return { countriesById, extraProviders };
+    }, [data]);
+    
     
     if (isLoading) return <p className="">Loading...</p>
     
@@ -90,25 +82,25 @@ export default function Availability({ movie }: MovieTabsProps) {
             prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]
     );
 
-    const selectedProviders = biggestFlatrateProviders.filter((p) =>
+    const selectedProviders = [...biggestFlatrateProviders, ...extraProviders].filter((p) =>
         selected.includes(p.id)
     );
 
     const availableSelected = selectedProviders.filter(
-        (p) => (providerMap[p.id]?.length ?? 0) > 0
+        (p) => (countriesById[p.id]?.length ?? 0) > 0
     );
 
 
     return (
-        <div className="space-y-6 mx-[150px] pb-8">
-            {/* provider picker */}
-            <div className="flex flex-row justify-center items-center gap-10 overflow-x-scroll">
+        <div className="space-y-8 mx-[100px] pb-8">
+            {/* providers */}
+            <div className="flex flex-col space-y-8">
                 <div className="space-y-1">
                     <p className="text-sm text-gray-400">Popular streaming services</p>
 
                     {biggestFlatrateProviders.map((provider) => {
                         const isSelected = selected.includes(provider.id);
-                        const count = providerMap[provider.id]?.length ?? 0;
+                        const count = countriesById[provider.id]?.length ?? 0;
 
                         return (
                             <button
@@ -122,9 +114,9 @@ export default function Availability({ movie }: MovieTabsProps) {
                                     <Image
                                         src={provider.imageUrl}
                                         alt={provider.name}
-                                        width={80}
-                                        height={80}
-                                        className={`rounded-md border-4 ${
+                                        width={65}
+                                        height={65}
+                                        className={`rounded-lg border-4 ${
                                             isSelected ? "border-foreground" : "border-transparent"
                                         }`}
                                     />
@@ -142,9 +134,9 @@ export default function Availability({ movie }: MovieTabsProps) {
 
                 <div className="space-y-1">                    
                     <p className="text-sm text-gray-400">All streaming services with this movie</p>
-                    {biggestFlatrateProviders.map((provider) => {
+                    {extraProviders.map((provider) => {
                         const isSelected = selected.includes(provider.id);
-                        const count = providerMap[provider.id]?.length ?? 0;
+                        const count = countriesById[provider.id]?.length ?? 0;
 
                         return (
                             <button
@@ -152,15 +144,15 @@ export default function Availability({ movie }: MovieTabsProps) {
                                 type="button"
                                 aria-pressed={isSelected}
                                 onClick={() => toggle(provider.id)}
-                                className={count === 0 ? "opacity-50 mx-1" : "mx-1"}
+                                className={count === 0 ? "opacity-40 mx-1" : "mx-1"}
                             >
                                 {provider.imageUrl ? (
                                     <Image
                                         src={provider.imageUrl}
                                         alt={provider.name}
-                                        width={80}
-                                        height={80}
-                                        className={`rounded-md border-4 ${
+                                        width={65}
+                                        height={65}
+                                        className={`rounded-lg border-4 ${
                                             isSelected ? "border-foreground" : "border-transparent"
                                         }`}
                                     />
@@ -188,11 +180,11 @@ export default function Availability({ movie }: MovieTabsProps) {
             )}
 
             {/* one card per selected provider */}
-            <div className="flex flex-wrap gap-4">
+            <div className="flex flex-row gap-4 mx-10 overflow-x-auto">
                 {availableSelected.map((provider) => {
-                    const countries = providerMap[provider.id];
+                    const countries = countriesById[provider.id];
                     return (
-                        <div key={provider.id} className="p-4 border-2 border-gray-600 h-[600px] w-[350px] rounded-md">
+                        <div key={provider.id} className="p-4 border-2 border-gray-600 h-[600px] w-[350px] shrink-0 rounded-md">
                             <div className="flex items-center gap-x-4 pb-4">
                                 {provider.imageUrl && (
                                     <Image
