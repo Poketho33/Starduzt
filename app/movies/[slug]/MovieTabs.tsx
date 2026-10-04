@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useRef, useEffect } from "react";
-import type { MovieById } from "./page";
+import type { MovieById } from "@/lib/types/movie";
 
 import AboutMovie from "./AboutMovie";
 import Availability from "./Availability";

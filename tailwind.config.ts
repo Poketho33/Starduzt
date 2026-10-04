@@ -141,6 +141,26 @@ export default {
             rotate: "-60deg",
           },
         },
+
+        rewatchRotate: {
+          "0%": {
+            rotate: "45deg",
+            scale: "1.05",
+          },
+          // "25%": {
+          //   rotate: "135deg",
+          // },
+          "50%": {
+            scale: "1.4",
+          },
+          // "75%": {
+          //   rotate: "315deg",
+          // },
+          "100%": {
+            rotate: "360deg",
+            scale: "1",
+          },          
+        }
       },
       animation: {
         // favorite animation
@@ -150,7 +170,10 @@ export default {
         favoritePopStar_1: "favoritePopStar_1 900ms ease-out forwards",
         favoritePopStar_2: "favoritePopStar_2 900ms ease-out forwards",
         favoritePopStar_3: "favoritePopStar_3 900ms ease-out forwards",
-        favoritePopStar_4: "favoritePopStar_4 900ms ease-out forwards"
+        favoritePopStar_4: "favoritePopStar_4 900ms ease-out forwards",
+
+        // rewatch animation
+        rewatchRotate: "rewatchRotate 700ms ease-out forwards",
       },
     },
   },

@@ -1,5 +1,5 @@
 import Image from 'next/image';
-import type { MovieById } from "./page";
+import type { MovieById } from "@/lib/types/movie";
 import Trailers from './Trailers';
 import Awards from './Awards';
 import Collection from './Collection';
@@ -85,17 +85,8 @@ export default function MovieTabs({ setActiveTab, movie }: MovieTabsProps) {
 
                     {movie.credits && (
                         <div className="space-y-6">
-                            <div className="space-x-2 flex flex-wrap">
-                                {keyPeople.slice(0, 3).map((person, index) => (
-                                    <div key={index} className="inline-block px-4">
-                                        <p className="inline-block pr-2">{person.name}</p>
-                                        <div className="h-[2px] bg-secondary w-full"></div>
-                                        <p className="text-sm opacity-50 pr-2">{person.role}</p>
-                                    </div>
-                                ))}
-                            </div>
-                            <div className="space-x-2 flex flex-wrap">
-                                {keyPeople.slice(3, 6).map((person, index) => (
+                            <div className="gap-4 flex flex-wrap">
+                                {keyPeople.map((person, index) => (
                                     <div key={index} className="inline-block px-4">
                                         <p className="inline-block pr-2">{person.name}</p>
                                         <div className="h-[2px] bg-secondary w-full"></div>

@@ -8,77 +8,7 @@ import { slugifyMovie } from '@/lib/tmdb/slugifyMovie';
 import MovieTabs from './MovieTabs';
 import ClientSide from './clientSide';
 
-
-type Genre = {
-    id: number;
-    name: string;
-};
-
-type Collection = {
-    id: number;
-    name: string;
-};
-
-export type TMDBVideo = {
-    key: string;
-    site: string;
-    type: string;
-    official: boolean;
-    name: string;
-};
-
-type MovieColors = {
-    vibrant: string;
-    darkMuted: string;
-};
-
-// movie by id (TMDB) type
-type Credits = {
-    cast: Array<{
-        credit_id: string;
-        name: string;
-        character: string;
-        profile_path?: string;
-    }>;
-    crew: Array<{
-        credit_id: string;
-        name: string;
-        job: string;
-        profile_path?: string;
-    }>;
-};
-
-type MovieLogo = {
-    file_path: string;
-    width: number;
-    height: number;
-    aspect_ratio: number;
-    iso_639_1: string | null;
-};
-
-type MovieByIdPartial = {
-    id: number;
-    title: string;
-    backdrop_path: string | null;
-    release_date?: string;
-    runtime?: number;
-    tagline?: string;
-    popularity: number;
-    genres: Genre[];
-    colors: MovieColors;
-    belongs_to_collection: Collection | null;
-
-    overview?: string;
-    poster_path: string | null;
-};
-
-export type MovieById = MovieByIdPartial & {
-    images?: {
-        logos?: MovieLogo[];
-    };
-    credits?: Credits;
-    videos: TMDBVideo[];
-};
+import type { Genre, MovieById } from '@/lib/types/movie';
 
 type paramsType = Promise<{ slug: string }>;
 

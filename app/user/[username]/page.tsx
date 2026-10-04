@@ -1,17 +1,19 @@
 import 'server-only'
 
 import Image from 'next/image';
-import Link from 'next/link';
-
-import { trpc } from '@/trpc/server';
+import { cache } from "react";
+import { trpc } from "@/trpc/server";
 import { notFound } from 'next/navigation';
-import { auth } from '@/lib/auth/server';
 
 import PersonalSelection from './PersonalSelection';
 import Favorite from './Favorite';
 import WatchList from './WatchList';
 import RecentActivity from './RecentActivity';
 import Activities from './Activities';
+import EditButton from './EditButton';
+
+export const revalidate = 60;
+const getProfile = cache((username: string) => trpc.user.getUserProfile({ username }));
 
 type paramsType = Promise<{ username: string }>;
 
@@ -22,17 +24,8 @@ export default async function UserPage({
 }) {
     const { username } = await params;
 
-    // check if profile exists
-    const profileData = await trpc.user.getUserProfile({ username });
-    if (!profileData || !profileData.userProfile) {
-        notFound();
-    }
-    const { userProfile } = profileData;
-    
-    // get session to check if profile page is of current session holder for edit button
-    const { data } = await auth.getSession();
-    const session = data;
-
+    const { userProfile, activities } = await getProfile(username);
+    if (!userProfile) notFound();
     
     return (
         <div className="pt-[150px] px-[125px] space-x-[100px] flex flex-row">
@@ -48,13 +41,9 @@ export default async function UserPage({
                     />
                 }
                 <p className="font-bold text-xl mt-6">{userProfile.username}</p>
-                <div className="text-sm whitespace-pre-wrap">
-                    {userProfile.bio}
-                </div>
+                <div className="text-sm whitespace-pre-wrap">{userProfile.bio}</div>
 
-                {session?.user?.id === userProfile.userId &&
-                    <Link href="/settings" className="block text-center bg-gray-700 mt-4 w-full py-2 rounded-xl text-sm">Edit profile</Link>
-                }
+                <EditButton userId={userProfile.userId} />
 
                 <div className="flex flex-row space-x-1 my-4 text-gray-300">
                     <p className="text-sm">1 follower</p>
@@ -68,7 +57,7 @@ export default async function UserPage({
 
                 <div className="mt-12">
                     <p className="text-sm font-semibold">Recent Activity</p>
-                    <Activities username={userProfile.username} activities={userProfile.activities} />
+                    <Activities username={userProfile.username} activities={activities} />
                 </div>
             </div>
 

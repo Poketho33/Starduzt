@@ -2,68 +2,46 @@
 
 import { trpc } from "@/trpc/client";
 import { authClient } from "@/lib/auth/client";
-import { useEffect, useState, useRef } from 'react';
+import { useEffect, useState } from 'react';
 
-import gsap from 'gsap';
-import { MorphSVGPlugin } from "gsap/MorphSVGPlugin";
-gsap.registerPlugin(MorphSVGPlugin);
+import FavoriteButton from '@/components/movieButtons/favorite';
+import WatchlistButton from "@/components/movieButtons/watchlist";
+import SeenButton from "@/components/movieButtons/seen";
+import RatingButton from "@/components/movieButtons/rating";
 
-// movie paths
-const MOVIE_PATH_CLOSED = `
-M0.156066 19.8547L0.165274 18.6816C0.867748 9.35932 1.21268 4.78185 3.6803 2.51023C6.06091 0.318717 10.4171 0.273287 18.976 0.184028L106.673 0H110.173C119.358 0.265598 123.378 -0.0255458 125.085 1.82104C126.83 3.70915 126.158 7.8322 126.117 17.0705L126.002 43.484L125.992 97.402L125.957 98.5746C125.955 107.431 125.954 111.948 123.695 114.252C121.342 116.652 116.542 116.652 106.742 116.652H19.2503L18.0777 116.653C-0.007658 116.653 -0.00766253 116.653 0.000325454 97.402L0.00831605 42.7416L0.000328076 42.0292C0.000326779 38.2819 0.000327349 37.627 2.95532 37.5144C1.63611 37.5562 0.949926 37.6266 0.617379 37.317C0.218063 36.9454 0.328652 36.0259 0.465437 33.8513L0.156066 19.8547ZM106.673 8.98877H95.7893L111.673 27.5L115.673 27.6217L115.62 17.3026L115.555 16.4092C115.629 12.8611 115.668 10.9812 114.75 9.97322C113.715 8.83733 111.459 9.04948 106.673 8.98877ZM81.673 9.75415H61.1618L78.673 27.6217H98.173L81.673 9.75415ZM46.673 10.5197H26.5272L44.4095 27.6217L64.173 27.9501L46.673 10.5197ZM29.673 28.3651L13.673 11C11.0724 10.786 10.5934 16.9019 10.6535 19.6227L10.8531 28.3651H29.673ZM100.673 104C93.673 104 87.173 104 87.173 104H62.673H38.173C38.173 104 32.673 104 23.173 104C13.673 104 13.673 104 13.673 90C13.673 76 13.673 76 13.673 76V62C13.673 62 13.673 58 13.673 53C13.673 48 13.673 48 21.173 48C28.673 48 64.173 48 64.173 48H87.173C87.173 48 102.673 48 107.173 48C111.673 48 111.673 48 111.673 52C111.673 56 111.673 62 111.673 62V76C111.673 76 111.673 79 111.673 91.5C111.673 104 107.673 104 100.673 104Z
-`;
-const MOVIE_PATH_OPEN = `
-M20.8849 12.8724L21.5191 11.8854C27.0907 4.37843 29.8265 0.692288 33.1258 0.0891876C36.3088 -0.492646 40.0164 1.79495 47.3007 6.28949L121.548 52.9598L124.507 54.8286C132.132 59.9578 135.686 61.8578 136.143 64.3306C136.611 66.8589 133.841 69.9859 128.874 77.7755L126.002 84.604L125.992 138.522L125.957 139.695C125.955 148.551 125.954 153.068 123.695 155.373C121.342 157.772 116.542 157.772 106.742 157.772H19.2503L18.0777 157.773C-0.00765991 157.773 -0.00765992 157.773 0.000328064 138.522L0.00831866 83.8616L0.000328064 81.0892C0.000326767 77.3419 96.5003 82.5892 100 79.5743C98.6811 79.6161 14.3329 28.8987 14.0003 28.5892C13.601 28.2175 12.3963 26.6375 13.673 24.872L20.8849 12.8724ZM116.749 60.56L107.546 54.7486L111.092 78.8812L114.409 81.1199L119.874 72.3668L120.297 71.5767C122.253 68.6161 123.29 67.0475 123.052 65.705C122.784 64.1922 120.763 63.1669 116.749 60.56ZM95.202 47.8583L77.8594 36.9063L83.1251 61.3638L99.6126 71.7758L95.202 47.8583ZM65.2002 29.8173L48.1666 19.0604L54.1547 43.0687L70.6897 53.8991L65.2002 29.8173ZM41.2979 35.8287L37.0417 12.603C34.9572 11.0335 31.2865 15.9488 29.8846 18.2814L25.3853 25.7797L41.2979 35.8287ZM100.673 145.12C93.673 145.12 87.173 145.12 87.173 145.12H62.673H38.173C38.173 145.12 32.673 145.12 23.173 145.12C13.673 145.12 13.673 145.12 13.673 131.12C13.673 117.12 13.673 117.12 13.673 117.12V103.12C13.673 103.12 13.673 99.1199 13.673 94.1199C13.673 89.1199 13.673 89.12 21.173 89.12C28.673 89.12 64.173 89.12 64.173 89.12H87.173C87.173 89.12 102.673 89.12 107.173 89.12C111.673 89.12 111.673 89.1199 111.673 93.1199C111.673 97.1199 111.673 103.12 111.673 103.12V117.12C111.673 117.12 111.673 120.12 111.673 132.62C111.673 145.12 107.673 145.12 100.673 145.12Z
-`;
-// watchlist paths
-const WATCHLIST_PATH_CLOSED = `
-M17 6 C17 5.44772 16.5523 5 16 5 C15.4477 5 15 5.44772 15 6 V15 H6 C5.44772 15 5 15.4477 5 16 C5 16.5523 5.44772 17 6 17 H15 V26 C15 26.5523 15.4477 27 16 27 C16.5523 27 17 26.5523 17 26 V17 H26 C26.5523 17 27 16.5523 27 16 C27 15.4477 26.5523 15 26 15 H17 V6 Z
-`;
-const WATCHLIST_PATH_OPEN = `
-M12.16,28a3,3,0,0,1-2.35-1.13L3.22,18.62a1,1,0,0,1,1.56-1.24l6.59,8.24A1,1,0,0,0,13,25.56L27.17,4.44a1,1,0,1,1,1.66,1.12L14.67,26.67A3,3,0,0,1,12.29,28Z
-`;
+import type { MovieById } from '@/lib/types/movie';
 
-// seen paths
-const SEEN_PATH_CLOSED = `
-M17 6 C17 5.44772 16.5523 5 16 5 C15.4477 5 15 5.44772 15 6 V15 H6 C5.44772 15 5 15.4477 5 16 C5 16.5523 5.44772 17 6 17 H15 V26 C15 26.5523 15.4477 27 16 27 C16.5523 27 17 26.5523 17 26 V17 H26 C26.5523 17 27 16.5523 27 16 C27 15.4477 26.5523 15 26 15 H17 V6 Z
-`;
-const SEEN_PATH_OPEN = `
-M12.16,28a3,3,0,0,1-2.35-1.13L3.22,18.62a1,1,0,0,1,1.56-1.24l6.59,8.24A1,1,0,0,0,13,25.56L27.17,4.44a1,1,0,1,1,1.66,1.12L14.67,26.67A3,3,0,0,1,12.29,28Z
-`;
-
-
-type AnimState = "idle" | "enter" | "exit";
-
-import type { MovieById } from './page';
 type HeaderProps = {
     movie: MovieById;
 };
 
 export default function MoviePage({ movie } : HeaderProps) {
-    const {
-        data: session,
-        // isPending: sessionIsPending,
-    } = authClient.useSession()
+    const { data: session } = authClient.useSession();
+
+    const utils = trpc.useUtils();
 
     // TRPC user states
-    const TRPC_SET_STATUS_IN_PROFILE_MOVIE = trpc.user.setStatusInProfileMovie.useMutation();
-    const TRPC_REMOVE_STATUS_FROM_PROFILE_MOVIE = trpc.user.removeStatusFromProfileMovie.useMutation();
+    const TRPC_SET_STATUS_IN_PROFILE_MOVIE = trpc.user.setStatusInProfileMovie.useMutation({
+        onSuccess: () => utils.user.getProfileMovie.invalidate({ tmdbId: movie.id }),
+        onSettled: () => utils.user.getProfileMovie.invalidate({ tmdbId: movie.id }),
+        onError: () => utils.user.getProfileMovie.invalidate({ tmdbId: movie.id }),
+    });
+    const TRPC_REMOVE_STATUS_FROM_PROFILE_MOVIE = trpc.user.removeStatusFromProfileMovie.useMutation({
+        onSuccess: () => utils.user.getProfileMovie.invalidate({ tmdbId: movie.id }),
+        onSettled: () => utils.user.getProfileMovie.invalidate({ tmdbId: movie.id }),
+        onError: () => utils.user.getProfileMovie.invalidate({ tmdbId: movie.id }),
+    });
     const { data: data_profile, isLoading: isLoading_profile } = trpc.user.getProfileMovie.useQuery(
         { tmdbId: movie.id },
         { enabled: !!session && !!movie.id }
     );
 
-    // Buttons
+    // Button states
     const [favorite, setFavorite] = useState(false);
-    const [favoriteAnimation, setFavoriteAnimation] = useState<AnimState>("idle");
-    
-    const [watchList, setWatchList] = useState(false);
     const [seen, setSeen] = useState(false);
-
-    // Morph ref
-    const moviePathRef = useRef<SVGPathElement | null>(null);
-    const watchListPathRef = useRef<SVGPathElement | null>(null);
-    const seenPathRef = useRef<SVGPathElement | null>(null);
+    const [rewatchCounter, setRewatchCounter] = useState(0);
+    const [watchlist, setWatchlist] = useState(false);
+    // const [rating, setRating] = useState(null);
 
     // change colors globally
     useEffect(() => {
@@ -80,279 +58,72 @@ export default function MoviePage({ movie } : HeaderProps) {
     useEffect(() => {
         if (!isLoading_profile && data_profile) {
             setFavorite(data_profile.isFavorited);
-            setWatchList(data_profile.isWatchlisted);
+            setWatchlist(data_profile.isWatchlisted);
             setSeen(data_profile.isSeen);
+            setRewatchCounter(data_profile.rewatchCount ?? 0);
         }
     }, [isLoading_profile, data_profile]);
-    
 
-    // button animations
-    useEffect(() => {
-        if (favoriteAnimation !== "enter" || !moviePathRef.current) return;
 
-        const tl = gsap.timeline({
-            onComplete: () => setFavoriteAnimation("idle"),
-        });
+    // Button Toggles
+    function handleFavoriteToggle() {
+        setFavorite((prev) => !prev);
+        if (!favorite) {
+            TRPC_SET_STATUS_IN_PROFILE_MOVIE.mutate({ tmdbId: movie.id, updateType: "favorited" });
+        } else {
+            TRPC_REMOVE_STATUS_FROM_PROFILE_MOVIE.mutate({ tmdbId: movie.id, updateType: "favorited" });
+        }
+    }
 
-        tl
-            .fromTo(
-                moviePathRef.current,
-                { scale: 0, transformOrigin: "50% 50%" },
-                { scale: 1, duration: 0.25, ease: "back.out(2)" }
-            )
-            .to(moviePathRef.current, {
-                duration: 0.25,
-                morphSVG: MOVIE_PATH_OPEN,
-                ease: "power2.out",
-            })
-            .to({}, { duration: 0.08 }) // small pause
-            .to(moviePathRef.current, {
-                duration: 0.25,
-                morphSVG: MOVIE_PATH_CLOSED,
-                ease: "power2.inOut",
-            })
-            .to(moviePathRef.current, {
-                scale: 0,
-                duration: 0.2,
-                ease: "power2.in",
+    function handleWatchlistToggle() {
+        setWatchlist((prev) => !prev);
+        if (!watchlist) {
+            TRPC_SET_STATUS_IN_PROFILE_MOVIE.mutate({ tmdbId: movie.id, updateType: "watchlisted" });
+        } else {
+            TRPC_REMOVE_STATUS_FROM_PROFILE_MOVIE.mutate({ tmdbId: movie.id, updateType: "watchlisted" });
+        }
+    }
+
+    function handleSeenToggle() {
+        if(rewatchCounter > 0){
+            setRewatchCounter((c) => c - 1);
+            TRPC_REMOVE_STATUS_FROM_PROFILE_MOVIE.mutate({
+                tmdbId: movie.id,
+                updateType: "rewatched",
             });
+            return;
+        }
 
-        return () => {
-            tl.kill();
-        };
-    }, [favoriteAnimation]);
+        setSeen((prev) => !prev);
+        if (!seen) {
+            TRPC_SET_STATUS_IN_PROFILE_MOVIE.mutate({
+                tmdbId: movie.id,
+                updateType: "seen",
+            });
+        } else {
+            TRPC_REMOVE_STATUS_FROM_PROFILE_MOVIE.mutate({
+                tmdbId: movie.id,
+                updateType: "seen",
+            });
+        }
+    }
 
-    useEffect(() => {
-        if (!watchListPathRef.current) return;
-
-        gsap.to(watchListPathRef.current, {
-            duration: 0.25,
-            morphSVG: watchList
-                ? WATCHLIST_PATH_OPEN
-                : WATCHLIST_PATH_CLOSED,
-            ease: "power2.out",
+    function handleSeenLongPress() {
+        setRewatchCounter((c) => c + 1);
+        TRPC_SET_STATUS_IN_PROFILE_MOVIE.mutate({
+            tmdbId: movie.id,
+            updateType: "rewatched",
         });
-    }, [watchList]);
+    }
 
-    useEffect(() => {
-        if (!seenPathRef.current) return;
-
-        gsap.to(seenPathRef.current, {
-            duration: 0.25,
-            morphSVG: seen
-                ? SEEN_PATH_OPEN
-                : SEEN_PATH_CLOSED,
-            ease: "power2.out",
-        });
-    }, [seen]);
-
+    const isLoggedIn = !!session;
 
     return (
         <div className="my-5 relative flex gap-x-4">
-            <div className="relative group">
-                {!session && (
-                    <div className="
-                        pointer-events-none
-                        absolute -top-10 left-1/2 -translate-x-1/2
-                        rounded bg-black px-2 py-1
-                        text-xs text-white
-                        opacity-0 transition
-                        group-hover:opacity-100
-                        ">
-                        Log in to favorite this movie
-                    </div>
-                )}
-                <svg xmlns="http://www.w3.org/2000/svg" width="40" height={40 / 55 * 52} viewBox="-2 -2 60 58"
-                    className={`
-                            hover:scale-[1.1] transition-scale duration-300 cursor-pointer
-                            ${favoriteAnimation === "enter" ? "animate-favoritePop" : ""}    
-                        `}
-                    onClick={() => {
-                        if (!session) {
-                            return;
-                        }
-                        setFavorite((prev) => !prev);
-                        if (!favorite) {
-                            setFavoriteAnimation("enter");
-                            TRPC_SET_STATUS_IN_PROFILE_MOVIE.mutate({
-                                tmdbId: movie.id,
-                                updateType: "favorited",
-                            });
-                        }else{
-                            TRPC_REMOVE_STATUS_FROM_PROFILE_MOVIE.mutate({
-                                tmdbId: movie.id,
-                                updateType: "favorited",
-                            });
-                        }
-                    }}
-                >
-                    <path
-                        d="M24.2065 2.07295C25.1046 -0.690981 29.0148 -0.690971 29.9129 2.07296L34.2441 15.4033C34.6458 16.6393 35.7976 17.4762 37.0973 17.4762L51.1136 17.4762C54.0198 17.4762 55.2281 21.1951 52.877 22.9033L41.5375 31.1418C40.4861 31.9058 40.0461 33.2599 40.4477 34.4959L44.779 47.8263C45.6771 50.5902 42.5136 52.8886 40.1625 51.1804L28.823 42.9418C27.7716 42.1778 26.3478 42.1778 25.2963 42.9418L13.9569 51.1804C11.6057 52.8886 8.44231 50.5902 9.34037 47.8263L13.6716 34.4959C14.0733 33.2599 13.6333 31.9058 12.5818 31.1418L1.24239 22.9033C-1.10875 21.1951 0.099585 17.4762 3.00575 17.4762L17.0221 17.4762C18.3217 17.4762 19.4736 16.6393 19.8752 15.4033L24.2065 2.07295Z"
-                        className={`stroke-[3px] ${favorite ? "fill-yellow-400 stroke-yellow-400 " : "stroke-white"}`}
-                    />
-                </svg>
-
-
-                {/* Small Stars */}
-                <svg xmlns="http://www.w3.org/2000/svg" width="15" height={15 / 55 * 52} viewBox="-2 -2 60 58"
-                    className={`
-                            absolute -top-2 -left-4
-                            ${favoriteAnimation === "enter" ? "animate-favoritePopStar_4" : "scale-0"}    
-                        `}
-                    fill="#FED7AA"
-                >
-                    <path
-                        d="M24.2065 2.07295C25.1046 -0.690981 29.0148 -0.690971 29.9129 2.07296L34.2441 15.4033C34.6458 16.6393 35.7976 17.4762 37.0973 17.4762L51.1136 17.4762C54.0198 17.4762 55.2281 21.1951 52.877 22.9033L41.5375 31.1418C40.4861 31.9058 40.0461 33.2599 40.4477 34.4959L44.779 47.8263C45.6771 50.5902 42.5136 52.8886 40.1625 51.1804L28.823 42.9418C27.7716 42.1778 26.3478 42.1778 25.2963 42.9418L13.9569 51.1804C11.6057 52.8886 8.44231 50.5902 9.34037 47.8263L13.6716 34.4959C14.0733 33.2599 13.6333 31.9058 12.5818 31.1418L1.24239 22.9033C-1.10875 21.1951 0.099585 17.4762 3.00575 17.4762L17.0221 17.4762C18.3217 17.4762 19.4736 16.6393 19.8752 15.4033L24.2065 2.07295Z"
-                    />
-                </svg>
-
-                <svg xmlns="http://www.w3.org/2000/svg" width="10" height={10 / 55 * 52} viewBox="-2 -2 60 58"
-                    className={`
-                            absolute top-10 -left-1
-                            ${favoriteAnimation === "enter" ? "animate-favoritePopStar_2" : "scale-0"}   
-                        `}
-                    fill="#FED7AA"
-                >
-                    <path
-                        d="M24.2065 2.07295C25.1046 -0.690981 29.0148 -0.690971 29.9129 2.07296L34.2441 15.4033C34.6458 16.6393 35.7976 17.4762 37.0973 17.4762L51.1136 17.4762C54.0198 17.4762 55.2281 21.1951 52.877 22.9033L41.5375 31.1418C40.4861 31.9058 40.0461 33.2599 40.4477 34.4959L44.779 47.8263C45.6771 50.5902 42.5136 52.8886 40.1625 51.1804L28.823 42.9418C27.7716 42.1778 26.3478 42.1778 25.2963 42.9418L13.9569 51.1804C11.6057 52.8886 8.44231 50.5902 9.34037 47.8263L13.6716 34.4959C14.0733 33.2599 13.6333 31.9058 12.5818 31.1418L1.24239 22.9033C-1.10875 21.1951 0.099585 17.4762 3.00575 17.4762L17.0221 17.4762C18.3217 17.4762 19.4736 16.6393 19.8752 15.4033L24.2065 2.07295Z"
-                    />
-                </svg>
-
-                <svg xmlns="http://www.w3.org/2000/svg" width="10" height={10 / 55 * 52} viewBox="-2 -2 60 58"
-                    className={`
-                            absolute -top-3 left-7
-                            ${favoriteAnimation === "enter" ? "animate-favoritePopStar_3" : "scale-0"}
-                        `}
-                    fill="#FED7AA"
-                >
-                    <path
-                        d="M24.2065 2.07295C25.1046 -0.690981 29.0148 -0.690971 29.9129 2.07296L34.2441 15.4033C34.6458 16.6393 35.7976 17.4762 37.0973 17.4762L51.1136 17.4762C54.0198 17.4762 55.2281 21.1951 52.877 22.9033L41.5375 31.1418C40.4861 31.9058 40.0461 33.2599 40.4477 34.4959L44.779 47.8263C45.6771 50.5902 42.5136 52.8886 40.1625 51.1804L28.823 42.9418C27.7716 42.1778 26.3478 42.1778 25.2963 42.9418L13.9569 51.1804C11.6057 52.8886 8.44231 50.5902 9.34037 47.8263L13.6716 34.4959C14.0733 33.2599 13.6333 31.9058 12.5818 31.1418L1.24239 22.9033C-1.10875 21.1951 0.099585 17.4762 3.00575 17.4762L17.0221 17.4762C18.3217 17.4762 19.4736 16.6393 19.8752 15.4033L24.2065 2.07295Z"
-                    />
-                </svg>
-
-                <svg xmlns="http://www.w3.org/2000/svg" width="15" height={15 / 55 * 52} viewBox="-2 -2 60 58"
-                    className={`
-                            absolute top-10 left-7
-                            ${favoriteAnimation === "enter" ? "animate-favoritePopStar_1" : "scale-0"}
-                        `}
-                    fill="#FED7AA"
-                >
-                    <path
-                        d="M24.2065 2.07295C25.1046 -0.690981 29.0148 -0.690971 29.9129 2.07296L34.2441 15.4033C34.6458 16.6393 35.7976 17.4762 37.0973 17.4762L51.1136 17.4762C54.0198 17.4762 55.2281 21.1951 52.877 22.9033L41.5375 31.1418C40.4861 31.9058 40.0461 33.2599 40.4477 34.4959L44.779 47.8263C45.6771 50.5902 42.5136 52.8886 40.1625 51.1804L28.823 42.9418C27.7716 42.1778 26.3478 42.1778 25.2963 42.9418L13.9569 51.1804C11.6057 52.8886 8.44231 50.5902 9.34037 47.8263L13.6716 34.4959C14.0733 33.2599 13.6333 31.9058 12.5818 31.1418L1.24239 22.9033C-1.10875 21.1951 0.099585 17.4762 3.00575 17.4762L17.0221 17.4762C18.3217 17.4762 19.4736 16.6393 19.8752 15.4033L24.2065 2.07295Z"
-                    />
-                </svg>
-
-
-                {/* Custom movie svg */}
-                <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    width="40" height="40" viewBox="0 0 132 157"
-                    className={`
-                            absolute top-0 left-0
-                            fill-foreground rotate-[8deg]
-                            ${favoriteAnimation === "enter"
-                            ? "animate-favoritePopMovieSVG"
-                            : "scale-0"}
-                        `}
-                    onAnimationEnd={() => {
-                        if (favoriteAnimation === "enter") {
-                            setFavoriteAnimation("idle");
-                        }
-                    }}
-                >
-                    <path
-                        fillRule="evenodd" clipRule="evenodd"
-                        ref={moviePathRef}
-                        d={MOVIE_PATH_CLOSED}
-                    />
-                </svg>
-            </div>
-
-            {/* watch list button */}
-            <div className="relative group">
-                {!session && (
-                    <div className="
-                        pointer-events-none
-                        absolute -top-10 left-1/2 -translate-x-1/2
-                        rounded bg-black px-2 py-1
-                        text-xs text-white
-                        opacity-0 transition
-                        group-hover:opacity-100
-                        ">
-                        Log in to add this movie to your watchlist
-                    </div>
-                )}
-                <svg    xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 32 32"
-                        className={`
-                            hover:scale-[1.1] transition-scale duration-300 cursor-pointer  
-                        `}
-                        onClick={() => {
-                            if (!session) {
-                                return;
-                            }
-                            setWatchList((prev) => !prev);
-                            if (!watchList) {
-                                TRPC_SET_STATUS_IN_PROFILE_MOVIE.mutate({
-                                    tmdbId: movie.id,
-                                    updateType: "watchlisted",
-                                });
-                            } else {
-                                TRPC_REMOVE_STATUS_FROM_PROFILE_MOVIE.mutate({
-                                    tmdbId: movie.id,
-                                    updateType: "watchlisted",
-                                });
-                            }
-                        }}
-                >
-                    <path   ref={watchListPathRef}
-                            d={watchList ? WATCHLIST_PATH_CLOSED : WATCHLIST_PATH_OPEN}
-                            className="fill-foreground"
-                    />
-                </svg>
-            </div>
-
-            {/* seen button */}
-            <div className="relative group">
-                {!session && (
-                    <div className="
-                        pointer-events-none
-                        absolute -top-10 left-1/2 -translate-x-1/2
-                        rounded bg-black px-2 py-1
-                        text-xs text-white
-                        opacity-0 transition
-                        group-hover:opacity-100
-                        ">
-                        Log in to set this movie as seen
-                    </div>
-                )}
-                <svg    xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 32 32"
-                        className={`
-                            hover:scale-[1.1] transition-scale duration-300 cursor-pointer  
-                        `}
-                        onClick={() => {
-                            if (!session) {
-                                return;
-                            }
-                            setSeen((prev) => !prev);
-                            if (!seen) {
-                                TRPC_SET_STATUS_IN_PROFILE_MOVIE.mutate({
-                                    tmdbId: movie.id,
-                                    updateType: "seen",
-                                });
-                            } else {
-                                TRPC_REMOVE_STATUS_FROM_PROFILE_MOVIE.mutate({
-                                    tmdbId: movie.id,
-                                    updateType: "seen",
-                                });
-                            }
-                        }}
-                >
-                    <path   ref={seenPathRef}
-                            d={seen ? SEEN_PATH_CLOSED : SEEN_PATH_OPEN}
-                            className="fill-foreground"
-                    />
-                </svg>
-            </div>
+            <FavoriteButton isLoggedIn={isLoggedIn} favorite={favorite} onToggle={() => handleFavoriteToggle()} />
+            <WatchlistButton isLoggedIn={isLoggedIn} watchlist={watchlist} onToggle={() => handleWatchlistToggle()} />
+            <SeenButton isLoggedIn={isLoggedIn} seen={seen} rewatchCount={rewatchCounter} onToggle={() => handleSeenToggle()} onLongPress={() => handleSeenLongPress()} />
+            <RatingButton />
         </div>
     );
 }

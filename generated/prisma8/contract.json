@@ -47,6 +47,27 @@
               {
                 "name": "rewatched",
                 "value": "rewatched"
+              },
+              {
+                "name": "liked",
+                "value": "liked"
+              },
+              {
+                "name": "disliked",
+                "value": "disliked"
+              }
+            ]
+          },
+          "rating": {
+            "codecId": "pg/text@1",
+            "members": [
+              {
+                "name": "liked",
+                "value": "liked"
+              },
+              {
+                "name": "disliked",
+                "value": "disliked"
               }
             ]
           }
@@ -293,6 +314,19 @@
                   "kind": "scalar"
                 }
               },
+              "rating": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "rating",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              },
               "seenAt": {
                 "nullable": true,
                 "type": {
@@ -365,6 +399,9 @@
                 },
                 "movieId": {
                   "column": "movieId"
+                },
+                "rating": {
+                  "column": "rating"
                 },
                 "seenAt": {
                   "column": "seenAt"
@@ -645,8 +682,8 @@
             "Activity": {
               "checks": [
                 {
-                  "expression": "\"type\" IN ('watchlisted', 'favorited', 'seen', 'rewatched')",
-                  "name": "Activity_type_check_9b9452b1",
+                  "expression": "\"type\" IN ('watchlisted', 'favorited', 'seen', 'rewatched', 'liked', 'disliked')",
+                  "name": "Activity_type_check_732a69a7",
                   "prefix": "Activity_type_check"
                 }
               ],
@@ -816,6 +853,13 @@
               ]
             },
             "ProfileMovie": {
+              "checks": [
+                {
+                  "expression": "\"rating\" IN ('liked', 'disliked')",
+                  "name": "ProfileMovie_rating_check_9a620f1c",
+                  "prefix": "ProfileMovie_rating_check"
+                }
+              ],
               "columns": {
                 "favoritedAt": {
                   "codecId": "pg/timestamptz-temporal@1",
@@ -834,6 +878,17 @@
                   "codecId": "pg/text@1",
                   "nativeType": "text",
                   "nullable": false
+                },
+                "rating": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": true,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "rating",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
                 },
                 "seenAt": {
                   "codecId": "pg/timestamptz-temporal@1",
@@ -910,6 +965,15 @@
                 {
                   "columns": [
                     "movieId",
+                    "rating"
+                  ],
+                  "name": "ProfileMovie_movieId_rating_idx_14d11e74",
+                  "prefix": "ProfileMovie_movieId_rating_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "movieId",
                     "seenAt"
                   ],
                   "name": "ProfileMovie_movieId_seenAt_idx_4c9988c8",
@@ -932,6 +996,15 @@
                   ],
                   "name": "ProfileMovie_userProfileId_favoritedAt_idx_642a79de",
                   "prefix": "ProfileMovie_userProfileId_favoritedAt_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "userProfileId",
+                    "rating"
+                  ],
+                  "name": "ProfileMovie_userProfileId_rating_idx_aaf69fbc",
+                  "prefix": "ProfileMovie_userProfileId_rating_idx",
                   "unique": false
                 },
                 {
@@ -1162,7 +1235,16 @@
                 "watchlisted",
                 "favorited",
                 "seen",
-                "rewatched"
+                "rewatched",
+                "liked",
+                "disliked"
+              ]
+            },
+            "rating": {
+              "kind": "valueSet",
+              "values": [
+                "liked",
+                "disliked"
               ]
             }
           }
@@ -1171,7 +1253,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "708a95dfc79974e173564ddeab9ce7ecea6098e40bde9234dcb44fa08632e16c"
+    "storageHash": "f5c7dc44d0ac876c15fde100cd85b02230cd95daf323fb851907538494f25ae1"
   },
   "execution": {
     "executionHash": "a6d90bf6843adddbaa77c0e6eaff5d47480189183d099fbb1829768cb3df2ca0",
