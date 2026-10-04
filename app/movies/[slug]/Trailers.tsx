@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useEffect, useState } from "react";
-import type { MovieById, TMDBVideo } from "./page";
+import type { MovieById, TMDBVideo } from "@/lib/types/movie";
 
 type MovieTabsProps = {
     movie: MovieById;

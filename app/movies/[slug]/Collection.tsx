@@ -1,6 +1,6 @@
 import { trpc } from "@/trpc/client";
 
-import type { MovieById } from "./page";
+import type { MovieById } from "@/lib/types/movie";
 import MovieCard from "@/components/MovieCard";
 
 

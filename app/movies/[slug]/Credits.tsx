@@ -1,7 +1,7 @@
 'use client'
 
 import Image from 'next/image';
-import type { MovieById } from "./page";
+import type { MovieById } from "@/lib/types/movie";
 
 type Credits = {
     cast: Array<{

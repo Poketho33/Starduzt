@@ -1,6 +1,6 @@
 'use client'
 
-import type { MovieById } from "./page";
+import type { MovieById } from "@/lib/types/movie";
 import { trpc } from '@/trpc/client';
 import { useMemo, useState } from "react";
 import Image from "next/image";

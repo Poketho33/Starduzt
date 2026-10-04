@@ -1,0 +1,1 @@
+export type AnimState = "idle" | "enter" | "exit";

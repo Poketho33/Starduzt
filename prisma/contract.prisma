@@ -37,6 +37,12 @@ model Movie {
   @@map("Movie")
 }
 
+enum rating {
+  @@type("pg/text@1")
+  liked = "liked"
+  disliked = "disliked"
+}
+
 model ProfileMovie {
   id                String            @id(map: "ProfileMovie_pkey") @default(cuid(2))
   userProfileId     String
@@ -45,6 +51,7 @@ model ProfileMovie {
   favoritedAt       Timestamptz(6)?   
   watchlistedAt     Timestamptz(6)?
   seenAt            Timestamptz(6)?
+  rating            rating?
 
   movie             Movie             @relation(fields: [movieId], references: [id], onDelete: Cascade, onUpdate: Cascade, map: "ProfileMovie_movieId_fkey", index: false)
   userProfile       UserProfile       @relation(fields: [userProfileId], references: [id], onDelete: Cascade, onUpdate: Cascade, map: "ProfileMovie_userProfileId_fkey", index: false)
@@ -54,10 +61,12 @@ model ProfileMovie {
   @@index([userProfileId, favoritedAt])
   @@index([userProfileId, watchlistedAt])
   @@index([userProfileId, seenAt])
+  @@index([userProfileId, rating])
 
   @@index([movieId, favoritedAt])
   @@index([movieId, watchlistedAt])
   @@index([movieId, seenAt])
+  @@index([movieId, rating])
 
   @@map("ProfileMovie")
 }
@@ -80,7 +89,8 @@ enum activityType {
   favorited = "favorited"
   seen = "seen"
   rewatched = "rewatched"
-
+  liked = "liked"
+  disliked = "disliked"
 }
 
 model Activity {

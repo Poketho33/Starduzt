@@ -1,0 +1,248 @@
+[
+  {
+    "id": "dropCheckConstraint.Activity.Activity_type_check_9b9452b1",
+    "label": "Drop check constraint \"Activity_type_check_9b9452b1\" on \"Activity\"",
+    "operationClass": "destructive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "Activity_type_check_9b9452b1",
+        "table": "Activity"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"Activity_type_check_9b9452b1\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Activity_type_check_9b9452b1",
+          "public",
+          "\"public\".\"Activity\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop check constraint \"Activity_type_check_9b9452b1\"",
+        "sql": "ALTER TABLE \"public\".\"Activity\" DROP CONSTRAINT \"Activity_type_check_9b9452b1\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"Activity_type_check_9b9452b1\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Activity_type_check_9b9452b1",
+          "public",
+          "\"public\".\"Activity\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.ProfileMovie.rating",
+    "label": "Add column \"rating\" to \"ProfileMovie\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "rating",
+        "table": "ProfileMovie"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"rating\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "ProfileMovie",
+          "rating"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"rating\"",
+        "sql": "ALTER TABLE \"public\".\"ProfileMovie\" ADD COLUMN \"rating\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"rating\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "ProfileMovie",
+          "rating"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.Activity.Activity_type_check_732a69a7",
+    "label": "Add check constraint \"Activity_type_check_732a69a7\" on \"Activity\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "Activity_type_check_732a69a7",
+        "table": "Activity"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"Activity_type_check_732a69a7\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Activity_type_check_732a69a7",
+          "public",
+          "\"public\".\"Activity\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"Activity_type_check_732a69a7\"",
+        "sql": "ALTER TABLE \"public\".\"Activity\" ADD CONSTRAINT \"Activity_type_check_732a69a7\" CHECK (\"type\" IN ('watchlisted', 'favorited', 'seen', 'rewatched', 'liked', 'disliked'))"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"Activity_type_check_732a69a7\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Activity_type_check_732a69a7",
+          "public",
+          "\"public\".\"Activity\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.ProfileMovie.ProfileMovie_rating_check_9a620f1c",
+    "label": "Add check constraint \"ProfileMovie_rating_check_9a620f1c\" on \"ProfileMovie\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "ProfileMovie_rating_check_9a620f1c",
+        "table": "ProfileMovie"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"ProfileMovie_rating_check_9a620f1c\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "ProfileMovie_rating_check_9a620f1c",
+          "public",
+          "\"public\".\"ProfileMovie\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"ProfileMovie_rating_check_9a620f1c\"",
+        "sql": "ALTER TABLE \"public\".\"ProfileMovie\" ADD CONSTRAINT \"ProfileMovie_rating_check_9a620f1c\" CHECK (\"rating\" IN ('liked', 'disliked'))"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"ProfileMovie_rating_check_9a620f1c\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "ProfileMovie_rating_check_9a620f1c",
+          "public",
+          "\"public\".\"ProfileMovie\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.ProfileMovie.ProfileMovie_movieId_rating_idx_14d11e74",
+    "label": "Create index \"ProfileMovie_movieId_rating_idx_14d11e74\" on \"ProfileMovie\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "ProfileMovie_movieId_rating_idx_14d11e74",
+        "table": "ProfileMovie"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"ProfileMovie_movieId_rating_idx_14d11e74\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ProfileMovie_movieId_rating_idx_14d11e74\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"ProfileMovie_movieId_rating_idx_14d11e74\"",
+        "sql": "CREATE INDEX \"ProfileMovie_movieId_rating_idx_14d11e74\" ON \"public\".\"ProfileMovie\" (\"movieId\", \"rating\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"ProfileMovie_movieId_rating_idx_14d11e74\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ProfileMovie_movieId_rating_idx_14d11e74\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.ProfileMovie.ProfileMovie_userProfileId_rating_idx_aaf69fbc",
+    "label": "Create index \"ProfileMovie_userProfileId_rating_idx_aaf69fbc\" on \"ProfileMovie\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "ProfileMovie_userProfileId_rating_idx_aaf69fbc",
+        "table": "ProfileMovie"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"ProfileMovie_userProfileId_rating_idx_aaf69fbc\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ProfileMovie_userProfileId_rating_idx_aaf69fbc\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"ProfileMovie_userProfileId_rating_idx_aaf69fbc\"",
+        "sql": "CREATE INDEX \"ProfileMovie_userProfileId_rating_idx_aaf69fbc\" ON \"public\".\"ProfileMovie\" (\"userProfileId\", \"rating\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"ProfileMovie_userProfileId_rating_idx_aaf69fbc\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ProfileMovie_userProfileId_rating_idx_aaf69fbc\""
+        ]
+      }
+    ]
+  }
+]

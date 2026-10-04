@@ -92,6 +92,22 @@ export async function SetStatusInProfileMovie({
                         })
                     break;
 
+                case "disliked":
+                case "liked": 
+                    await tx.orm.public.ProfileMovie
+                        .upsert({
+                            conflictOn: { userProfileId: profile.id, movieId: movie.id },
+                            create: {
+                                userProfileId: profile.id, 
+                                movieId: movie.id,
+                                rating: updateType
+                            },
+                            update: {
+                                rating: updateType
+                            }
+                        })
+                    break;
+
                 default:
                     throw new TRPCError({
                         code: "INTERNAL_SERVER_ERROR",
@@ -220,6 +236,8 @@ export async function RemoveStatusFromProfileMovie({
                 favorited: { favoritedAt: null },
                 watchlisted: { watchlistedAt: null },
                 seen: { seenAt: null },
+                liked: { rating: null },
+                disliked: { rating: null },
             } as const;
 
             await tx.orm.public.ProfileMovie
@@ -232,6 +250,7 @@ export async function RemoveStatusFromProfileMovie({
                 .where((pm) => pm.favoritedAt.isNull())
                 .where((pm) => pm.watchlistedAt.isNull())
                 .where((pm) => pm.seenAt.isNull())
+                .where((pm) => pm.rating.isNull())
                 .deleteAll();
     
             await tx.orm.public.Activity

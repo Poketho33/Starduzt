@@ -34,7 +34,7 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'708a95dfc79974e173564ddeab9ce7ecea6098e40bde9234dcb44fa08632e16c'>;
+  StorageHashBase<'f5c7dc44d0ac876c15fde100cd85b02230cd95daf323fb851907538494f25ae1'>;
 export type ExecutionHash =
   ExecutionHashBase<'a6d90bf6843adddbaa77c0e6eaff5d47480189183d099fbb1829768cb3df2ca0'>;
 export type ProfileHash =
@@ -254,7 +254,7 @@ export type FieldOutputTypes = {
       readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
       readonly id: CodecTypes['pg/int4@1']['output'];
       readonly movieId: CodecTypes['pg/text@1']['output'];
-      readonly type: 'watchlisted' | 'favorited' | 'seen' | 'rewatched';
+      readonly type: 'watchlisted' | 'favorited' | 'seen' | 'rewatched' | 'liked' | 'disliked';
       readonly userProfileId: CodecTypes['pg/text@1']['output'];
     };
     readonly Movie: {
@@ -267,6 +267,7 @@ export type FieldOutputTypes = {
       readonly favoritedAt: CodecTypes['pg/timestamptz-temporal@1']['output'] | null;
       readonly id: CodecTypes['pg/text@1']['output'];
       readonly movieId: CodecTypes['pg/text@1']['output'];
+      readonly rating: 'liked' | 'disliked' | null;
       readonly seenAt: CodecTypes['pg/timestamptz-temporal@1']['output'] | null;
       readonly userProfileId: CodecTypes['pg/text@1']['output'];
       readonly watchlistedAt: CodecTypes['pg/timestamptz-temporal@1']['output'] | null;
@@ -296,7 +297,7 @@ export type FieldInputTypes = {
       readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
       readonly id: CodecTypes['pg/int4@1']['input'];
       readonly movieId: CodecTypes['pg/text@1']['input'];
-      readonly type: 'watchlisted' | 'favorited' | 'seen' | 'rewatched';
+      readonly type: 'watchlisted' | 'favorited' | 'seen' | 'rewatched' | 'liked' | 'disliked';
       readonly userProfileId: CodecTypes['pg/text@1']['input'];
     };
     readonly Movie: {
@@ -309,6 +310,7 @@ export type FieldInputTypes = {
       readonly favoritedAt: CodecTypes['pg/timestamptz-temporal@1']['input'] | null;
       readonly id: CodecTypes['pg/text@1']['input'];
       readonly movieId: CodecTypes['pg/text@1']['input'];
+      readonly rating: 'liked' | 'disliked' | null;
       readonly seenAt: CodecTypes['pg/timestamptz-temporal@1']['input'] | null;
       readonly userProfileId: CodecTypes['pg/text@1']['input'];
       readonly watchlistedAt: CodecTypes['pg/timestamptz-temporal@1']['input'] | null;
@@ -338,7 +340,7 @@ export type StorageColumnTypes = {
       readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
       readonly id: CodecTypes['pg/int4@1']['output'];
       readonly movieId: CodecTypes['pg/text@1']['output'];
-      readonly type: 'watchlisted' | 'favorited' | 'seen' | 'rewatched';
+      readonly type: 'watchlisted' | 'favorited' | 'seen' | 'rewatched' | 'liked' | 'disliked';
       readonly userProfileId: CodecTypes['pg/text@1']['output'];
     };
     readonly Movie: {
@@ -351,6 +353,7 @@ export type StorageColumnTypes = {
       readonly favoritedAt: CodecTypes['pg/timestamptz-temporal@1']['output'] | null;
       readonly id: CodecTypes['pg/text@1']['output'];
       readonly movieId: CodecTypes['pg/text@1']['output'];
+      readonly rating: 'liked' | 'disliked' | null;
       readonly seenAt: CodecTypes['pg/timestamptz-temporal@1']['output'] | null;
       readonly userProfileId: CodecTypes['pg/text@1']['output'];
       readonly watchlistedAt: CodecTypes['pg/timestamptz-temporal@1']['output'] | null;
@@ -380,7 +383,7 @@ export type StorageColumnInputTypes = {
       readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
       readonly id: CodecTypes['pg/int4@1']['input'];
       readonly movieId: CodecTypes['pg/text@1']['input'];
-      readonly type: 'watchlisted' | 'favorited' | 'seen' | 'rewatched';
+      readonly type: 'watchlisted' | 'favorited' | 'seen' | 'rewatched' | 'liked' | 'disliked';
       readonly userProfileId: CodecTypes['pg/text@1']['input'];
     };
     readonly Movie: {
@@ -393,6 +396,7 @@ export type StorageColumnInputTypes = {
       readonly favoritedAt: CodecTypes['pg/timestamptz-temporal@1']['input'] | null;
       readonly id: CodecTypes['pg/text@1']['input'];
       readonly movieId: CodecTypes['pg/text@1']['input'];
+      readonly rating: 'liked' | 'disliked' | null;
       readonly seenAt: CodecTypes['pg/timestamptz-temporal@1']['input'] | null;
       readonly userProfileId: CodecTypes['pg/text@1']['input'];
       readonly watchlistedAt: CodecTypes['pg/timestamptz-temporal@1']['input'] | null;
@@ -422,7 +426,7 @@ export namespace Models {
     createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
     id: CodecTypes['pg/int4@1']['output'];
     movieId: CodecTypes['pg/text@1']['output'];
-    type: 'watchlisted' | 'favorited' | 'seen' | 'rewatched';
+    type: 'watchlisted' | 'favorited' | 'seen' | 'rewatched' | 'liked' | 'disliked';
     userProfileId: CodecTypes['pg/text@1']['output'];
     movie: public_Movie;
     userProfile: public_UserProfile;
@@ -443,6 +447,7 @@ export namespace Models {
     favoritedAt: CodecTypes['pg/timestamptz-temporal@1']['output'] | null;
     id: CodecTypes['pg/text@1']['output'];
     movieId: CodecTypes['pg/text@1']['output'];
+    rating: 'liked' | 'disliked' | null;
     seenAt: CodecTypes['pg/timestamptz-temporal@1']['output'] | null;
     userProfileId: CodecTypes['pg/text@1']['output'];
     watchlistedAt: CodecTypes['pg/timestamptz-temporal@1']['output'] | null;
@@ -642,6 +647,11 @@ type ContractBase = Omit<
                   readonly codecId: 'pg/text@1';
                   readonly nullable: false;
                 };
+                readonly rating: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                };
                 readonly seenAt: {
                   readonly nativeType: 'timestamptz';
                   readonly codecId: 'pg/timestamptz-temporal@1';
@@ -675,6 +685,12 @@ type ContractBase = Omit<
                   readonly unique: false;
                 },
                 {
+                  readonly name: 'ProfileMovie_movieId_rating_idx_14d11e74';
+                  readonly prefix: 'ProfileMovie_movieId_rating_idx';
+                  readonly columns: readonly ['movieId', 'rating'];
+                  readonly unique: false;
+                },
+                {
                   readonly name: 'ProfileMovie_movieId_seenAt_idx_4c9988c8';
                   readonly prefix: 'ProfileMovie_movieId_seenAt_idx';
                   readonly columns: readonly ['movieId', 'seenAt'];
@@ -690,6 +706,12 @@ type ContractBase = Omit<
                   readonly name: 'ProfileMovie_userProfileId_favoritedAt_idx_642a79de';
                   readonly prefix: 'ProfileMovie_userProfileId_favoritedAt_idx';
                   readonly columns: readonly ['userProfileId', 'favoritedAt'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'ProfileMovie_userProfileId_rating_idx_aaf69fbc';
+                  readonly prefix: 'ProfileMovie_userProfileId_rating_idx';
+                  readonly columns: readonly ['userProfileId', 'rating'];
                   readonly unique: false;
                 },
                 {
@@ -878,7 +900,18 @@ type ContractBase = Omit<
           readonly valueSet: {
             readonly activityType: {
               readonly kind: 'valueSet';
-              readonly values: readonly ['watchlisted', 'favorited', 'seen', 'rewatched'];
+              readonly values: readonly [
+                'watchlisted',
+                'favorited',
+                'seen',
+                'rewatched',
+                'liked',
+                'disliked',
+              ];
+            };
+            readonly rating: {
+              readonly kind: 'valueSet';
+              readonly values: readonly ['liked', 'disliked'];
             };
           };
         };
@@ -1069,6 +1102,10 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
+              readonly rating: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
               readonly seenAt: {
                 readonly nullable: true;
                 readonly type: {
@@ -1123,6 +1160,7 @@ type ContractBase = Omit<
                 readonly favoritedAt: { readonly column: 'favoritedAt' };
                 readonly id: { readonly column: 'id' };
                 readonly movieId: { readonly column: 'movieId' };
+                readonly rating: { readonly column: 'rating' };
                 readonly seenAt: { readonly column: 'seenAt' };
                 readonly userProfileId: { readonly column: 'userProfileId' };
                 readonly watchlistedAt: { readonly column: 'watchlistedAt' };
@@ -1304,6 +1342,15 @@ type ContractBase = Omit<
               { readonly name: 'favorited'; readonly value: 'favorited' },
               { readonly name: 'seen'; readonly value: 'seen' },
               { readonly name: 'rewatched'; readonly value: 'rewatched' },
+              { readonly name: 'liked'; readonly value: 'liked' },
+              { readonly name: 'disliked'; readonly value: 'disliked' },
+            ];
+          };
+          readonly rating: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'liked'; readonly value: 'liked' },
+              { readonly name: 'disliked'; readonly value: 'disliked' },
             ];
           };
         };

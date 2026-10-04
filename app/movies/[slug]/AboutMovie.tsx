@@ -1,5 +1,5 @@
 import Image from 'next/image';
-import type { MovieById } from "./page";
+import type { MovieById } from "@/lib/types/movie";
 import Trailers from './Trailers';
 import Awards from './Awards';
 import Collection from './Collection';
