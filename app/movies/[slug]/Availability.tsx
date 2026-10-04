@@ -94,42 +94,46 @@ export default function Availability({ movie }: MovieTabsProps) {
     return (
         <div className="space-y-8 mx-[100px] pb-8">
             {/* providers */}
-            <div className="flex flex-col space-y-8">
-                <div className="space-y-1">
-                    <p className="text-sm text-gray-400">Popular streaming services</p>
+            <div className="flex flex-col space-y-2">            
+                <p className="text-sm text-gray-400">Popular streaming services</p>
+                
+                <div className="flex justify-between">
+                    <div>
+                        {biggestFlatrateProviders.map((provider) => {
+                            const isSelected = selected.includes(provider.id);
+                            const count = countriesById[provider.id]?.length ?? 0;
 
-                    {biggestFlatrateProviders.map((provider) => {
-                        const isSelected = selected.includes(provider.id);
-                        const count = countriesById[provider.id]?.length ?? 0;
+                            return (
+                                <button
+                                    key={provider.id}
+                                    type="button"
+                                    aria-pressed={isSelected}
+                                    onClick={() => toggle(provider.id)}
+                                    className={count === 0 ? "opacity-50 mx-1" : "mx-1"}
+                                >
+                                    {provider.imageUrl ? (
+                                        <Image
+                                            src={provider.imageUrl}
+                                            alt={provider.name}
+                                            width={65}
+                                            height={65}
+                                            className={`rounded-lg border-4 ${
+                                                isSelected ? "border-foreground" : "border-transparent"
+                                            }`}
+                                        />
+                                    ) : (
+                                        <div
+                                            className={`size-20 rounded-md bg-neutral-700 border-4 ${
+                                                isSelected ? "border-foreground" : "border-transparent"
+                                            }`}
+                                        />
+                                    )}
+                                </button>
+                            );
+                        })}                        
+                    </div>
 
-                        return (
-                            <button
-                                key={provider.id}
-                                type="button"
-                                aria-pressed={isSelected}
-                                onClick={() => toggle(provider.id)}
-                                className={count === 0 ? "opacity-50 mx-1" : "mx-1"}
-                            >
-                                {provider.imageUrl ? (
-                                    <Image
-                                        src={provider.imageUrl}
-                                        alt={provider.name}
-                                        width={65}
-                                        height={65}
-                                        className={`rounded-lg border-4 ${
-                                            isSelected ? "border-foreground" : "border-transparent"
-                                        }`}
-                                    />
-                                ) : (
-                                    <div
-                                        className={`size-20 rounded-md bg-neutral-700 border-4 ${
-                                            isSelected ? "border-foreground" : "border-transparent"
-                                        }`}
-                                    />
-                                )}
-                            </button>
-                        );
-                    })}
+                    <button className="bg-secondary p-3 rounded-full h-[55px] font-semibold mx-4" onClick={() => setSelected([])}>Deselect all</button>
                 </div>
 
                 <div className="space-y-1">                    
@@ -210,6 +214,8 @@ export default function Availability({ movie }: MovieTabsProps) {
                     );
                 })}
             </div>
+
+            {/* Maybe a buy/rent section? */}
         </div>
     );
 }

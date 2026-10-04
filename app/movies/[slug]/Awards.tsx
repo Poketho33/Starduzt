@@ -14,9 +14,11 @@ type MovieTabsProps = {
 
 export default function Awards({ movieId }: MovieTabsProps) {
     return (
-        <div className={`p-8 flex justify-center ${carattere.className } bg-tertiary`}>
-            <h2 className="font-bold text-[3rem]">Awards</h2>
-            <p>{movieId}</p>
+        <div className="p-8 bg-tertiary">
+            <div className="flex flex-col justify-center items-center">
+                <h2 className={`font-bold text-[3rem] ${carattere.className}`}>Awards</h2>
+                <p>coming soon...</p>
+            </div>
         </div>
     );
 }

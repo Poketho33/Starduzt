@@ -5,6 +5,7 @@ export type ProviderItem = {
     imageUrl?: string | null;
 }
 
+// can be changed if a provider is missing
 export const biggestFlatrateProviders: ProviderItem[] = [
     { id: 8,    name: "Netflix",            imageUrl: "https://image.tmdb.org/t/p/w154/rK1KljqmbvO9HQa1PBFLILWah72.png"},
     { id: 119,  name: "Amazon Prime Video", imageUrl: "https://image.tmdb.org/t/p/w154/gMZdpavHmxFNnLpMHwVxfqeux2g.png"},

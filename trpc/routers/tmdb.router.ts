@@ -41,12 +41,8 @@ export const tmdbRouter = createTRPCRouter({
                         const buffer = Buffer.from(arrayBuffer);
                         const palette = await Vibrant.from(buffer).getPalette();
                         colors = {
-                            vibrant: Color(palette.Vibrant?.hex || 'rgb(222, 184, 88)').desaturate(0.6).string(),
-                            // darkVibrant: palette.DarkVibrant?.hex || null,
-                            // lightVibrant: palette.LightVibrant?.hex || null,
-                            // muted: palette.Muted?.hex || null,
-                            darkMuted: Color(palette.DarkVibrant?.hex || 'rgb(123, 47, 11)').desaturate(0.6).string(),
-                            // lightMuted: palette.LightMuted?.hex || null,
+                            vibrant: Color(palette.Vibrant?.hex || 'rgb(222, 184, 88)').darken(0.2).desaturate(0.6).string(),
+                            darkMuted: Color(palette.DarkMuted?.hex || 'rgb(123, 47, 11)').desaturate(0.4).string(),
                         };
                     } catch {
                         colors = {
