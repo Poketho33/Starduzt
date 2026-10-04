@@ -16,10 +16,7 @@ type HeaderProps = {
 };
 
 export default function MoviePage({ movie } : HeaderProps) {
-    const {
-        data: session,
-        // isPending: sessionIsPending,
-    } = authClient.useSession()
+    const { data: session } = authClient.useSession();
 
     const utils = trpc.useUtils();
 
