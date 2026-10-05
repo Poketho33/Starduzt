@@ -11,11 +11,7 @@ export default async function UserPage({}: {}) {
     const { data } = await auth.getSession();
     if (!data?.user) redirect("/login");
 
-    const profileData = await trpc.user.getUserProfile({ userId: data.user.id });
-    if (!profileData || !profileData.userProfile) {
-
-    }
-    const { userProfile } = profileData;
+    const { userProfile } = await trpc.user.getUserProfile({ userId: data.user.id });
     
     return (
         <div className="pt-[150px] px-[200px]">

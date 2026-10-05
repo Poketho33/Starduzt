@@ -3,6 +3,7 @@ import 'server-only'
 import Image from 'next/image';
 import { cache } from "react";
 import { trpc } from "@/trpc/server";
+import { TRPCError } from "@trpc/server";
 import { notFound } from 'next/navigation';
 
 import PersonalSelection from './PersonalSelection';
@@ -12,8 +13,14 @@ import RecentActivity from './RecentActivity';
 import Activities from './Activities';
 import EditButton from './EditButton';
 
-export const revalidate = 60;
-const getProfile = cache((username: string) => trpc.user.getUserProfile({ username }));
+const getProfile = cache(async (username: string) => {
+    try {
+        return (await  trpc.user.getUserProfile({ username }));
+    } catch (e) {
+        if (e instanceof TRPCError && (e.code === "NOT_FOUND" || e.code === "BAD_REQUEST")) notFound();
+        throw e;
+    }
+});
 
 type paramsType = Promise<{ username: string }>;
 

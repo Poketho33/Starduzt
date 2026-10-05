@@ -1,6 +1,21 @@
 import { db } from "@/prisma";
 import { TRPCError } from "@trpc/server";
 
+
+function requireMovie<T extends { movie: unknown }>(
+    rows: T[]
+): (T & { movie: NonNullable<T["movie"]> })[] {
+    return rows.map((r) => {
+        if (r.movie == null) {
+            throw new TRPCError({
+                code: "INTERNAL_SERVER_ERROR",
+                message: "Expected movie relation to be present",
+            });
+        }
+        return r as T & { movie: NonNullable<T["movie"]> };
+    });
+}
+
 export async function GetUserProfile({
     username,
     userId,
@@ -64,6 +79,7 @@ export async function GetUserProfile({
                     m.select("tmdbId", "title", "imgURL")
                 )
                 .limit(5)
+                
             )
             .include("activities", (al) => 
                 al

@@ -5,6 +5,8 @@ export async function SearchByUrl({
 }: {
     tmdbUrl: string;
 }) {
+    // use cache wont work since the trpc looks at headers for auth
+    // 'use cache'
     try {
         const res = await fetch(tmdbUrl, {
             method: "GET",
@@ -16,7 +18,7 @@ export async function SearchByUrl({
 
         if (!res.ok) {
             throw new TRPCError({
-                code: "INTERNAL_SERVER_ERROR",
+                code: res.status === 404 ? "NOT_FOUND" : "INTERNAL_SERVER_ERROR",
                 message: `TMDb error: ${res.status} ${res.statusText}`,
             });
         }

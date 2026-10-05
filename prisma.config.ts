@@ -5,7 +5,7 @@ import { defineConfig as definePostgresConfig } from "@prisma/orm-postgres/confi
 const config: ReturnType<typeof definePrismaConfig> = definePrismaConfig({
   orm: definePostgresConfig({
     contract: "prisma/contract.prisma",
-    output: "generated/prisma8",
+    output: "prisma/generated/prisma8",
     db: {
       connection: process.env["DATABASE_URL_UNPOOLED"],
     },

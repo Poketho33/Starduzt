@@ -18,6 +18,9 @@ type HeaderProps = {
 export default function MoviePage({ movie } : HeaderProps) {
     const { data: session } = authClient.useSession();
 
+    const [mounted, setMounted] = useState(false);
+    useEffect(() => setMounted(true), []);
+
     const utils = trpc.useUtils();
 
     // TRPC user states
@@ -35,6 +38,8 @@ export default function MoviePage({ movie } : HeaderProps) {
         { tmdbId: movie.id },
         { enabled: !!session && !!movie.id }
     );
+
+    const isLoggedIn = mounted && !!session;
 
     // Button states
     const [favorite, setFavorite] = useState(false);
@@ -115,8 +120,6 @@ export default function MoviePage({ movie } : HeaderProps) {
             updateType: "rewatched",
         });
     }
-
-    const isLoggedIn = !!session;
 
     return (
         <div className="my-5 relative flex gap-x-4">

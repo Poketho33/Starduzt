@@ -1,6 +1,8 @@
 import 'server-only';
 
+import { cache } from "react";
 import { notFound, redirect } from "next/navigation";
+import { TRPCError } from "@trpc/server";
 import { trpc } from "@/trpc/server";
 import Image from 'next/image';
 import { slugifyMovie } from '@/lib/tmdb/slugifyMovie';
@@ -19,6 +21,15 @@ function formatRuntime(minutes?: number) {
     return `${h}h${m.toString().padStart(2, "0")}`;
 }
 
+const getMovie = cache(async (id: number) => {
+    try {
+        return (await trpc.tmdb.searchMovieById({ query: id })) as MovieById;
+    } catch (e) {
+        if (e instanceof TRPCError && (e.code === "NOT_FOUND" || e.code === "BAD_REQUEST")) notFound();
+        throw e;
+    }
+});
+
 export default async function MoviePage({
     params,
 }: {
@@ -27,23 +38,16 @@ export default async function MoviePage({
     const { slug } = await params;
     const parts = slug?.split("-") ?? [];
     const id = Number(parts[parts.length - 1]);
-    if (isNaN(id)) return;
+    if (isNaN(id)) notFound();
 
-    const movie = await trpc.tmdb.searchMovieById({
-        query: id,
-    }) as MovieById;
+    const movie = await getMovie(id);
 
-    if (!movie) notFound();
-
-    const year = movie.release_date
-    ? movie.release_date.split("-")[0]
-    : "unknown";
     const correctSlug = slugifyMovie(movie.title, movie.id);
-
     if (slug !== correctSlug) {
         redirect(`/movies/${correctSlug}`);
     }
-
+    
+    const year = movie.release_date ? movie.release_date.split("-")[0] : "N/A";
     const runtimeFormatted = formatRuntime(movie.runtime);
 
     return (
@@ -63,7 +67,7 @@ export default async function MoviePage({
             )}
 
             <div
-                className="relative h-[650px] p-8 pb-6 text-white flex flex-col justify-end"
+                className="relative h-[650px] p-8 pb-6 text-foreground flex flex-col justify-end"
                 style={{
                     backgroundImage:
                         `linear-gradient(to right, var(--background) 20%, rgba(0,0,0,0) 60%)`,
@@ -79,7 +83,7 @@ export default async function MoviePage({
                 </h1>
                 <div className="flex flex-row gap-2 items-center justify-start">
                     <p className="mr-3">
-                        {year ? year : "N/A"}
+                        {year}
                         {runtimeFormatted ? ` • ${runtimeFormatted}` : ""}
                     </p>
                     {movie.genres && movie.genres.map((genre: Genre) => (

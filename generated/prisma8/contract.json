@@ -1256,7 +1256,7 @@
     "storageHash": "f5c7dc44d0ac876c15fde100cd85b02230cd95daf323fb851907538494f25ae1"
   },
   "execution": {
-    "executionHash": "a6d90bf6843adddbaa77c0e6eaff5d47480189183d099fbb1829768cb3df2ca0",
+    "executionHash": "d83f9144903718bd6141e8bc6114fe71398bcacd7c35fa4f878366f47c8d0bdb",
     "mutations": {
       "defaults": [
         {
@@ -1265,9 +1265,9 @@
             "kind": "generator"
           },
           "ref": {
-            "column": "id",
-            "namespace": "public",
-            "table": "Movie"
+            "entry": "Movie",
+            "field": "id",
+            "namespace": "public"
           }
         },
         {
@@ -1276,9 +1276,9 @@
             "kind": "generator"
           },
           "ref": {
-            "column": "id",
-            "namespace": "public",
-            "table": "ProfileMovie"
+            "entry": "ProfileMovie",
+            "field": "id",
+            "namespace": "public"
           }
         },
         {
@@ -1287,9 +1287,9 @@
             "kind": "generator"
           },
           "ref": {
-            "column": "id",
-            "namespace": "public",
-            "table": "UserMovieSelection"
+            "entry": "UserMovieSelection",
+            "field": "id",
+            "namespace": "public"
           }
         },
         {
@@ -1298,9 +1298,9 @@
             "kind": "generator"
           },
           "ref": {
-            "column": "id",
-            "namespace": "public",
-            "table": "UserProfile"
+            "entry": "UserProfile",
+            "field": "id",
+            "namespace": "public"
           }
         }
       ]
