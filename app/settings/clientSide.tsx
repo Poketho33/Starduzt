@@ -2,7 +2,7 @@
 
 import { trpc } from '@/trpc/client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Image from 'next/image';
 
 type ProfileFormProps = {
@@ -38,6 +38,15 @@ export default function UserPage({ profile }: {profile: ProfileFormProps}) {
         },
     });
 
+    const TRPC_IS_NAME_TAKEN = trpc.user.getNameTaken.useMutation({
+        onSuccess: (data) => {
+            console.log("Updated successfully!", data);
+        },
+        onError: (error) => {
+            console.error("Mutation failed:", error.message);
+        },
+    })
+
     // use states
     const [name, setName] = useState(profile.username);
     const [bio, setBio] = useState(profile.bio ?? "");
@@ -50,7 +59,7 @@ export default function UserPage({ profile }: {profile: ProfileFormProps}) {
         })
     );
 
-    const handleSubmit = (e: React.FormEvent) => {
+    const handleSubmit = (e: React.SubmitEvent) => {
         e.preventDefault();
         TRPC_UPDATE_SETTINGS.mutate({
             username: name,
@@ -60,6 +69,10 @@ export default function UserPage({ profile }: {profile: ProfileFormProps}) {
             personalSelection: personalSelection
         });
     };
+
+    useEffect(() => {
+        TRPC_IS_NAME_TAKEN.mutate({ username: name })
+    }, [name]);
 
     return (
         <>

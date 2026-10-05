@@ -1205,7 +1205,14 @@
                   }
                 }
               ],
-              "indexes": [],
+              "indexes": [
+                {
+                  "expression": "lower(username)",
+                  "name": "user_profile_username_lower_key_4babe768",
+                  "prefix": "user_profile_username_lower_key",
+                  "unique": true
+                }
+              ],
               "primaryKey": {
                 "columns": [
                   "id"
@@ -1253,7 +1260,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "f5c7dc44d0ac876c15fde100cd85b02230cd95daf323fb851907538494f25ae1"
+    "storageHash": "445842eb8050f6719123ed5327a0a36451dac9225bf938dea6187e4846966dc2"
   },
   "execution": {
     "executionHash": "d83f9144903718bd6141e8bc6114fe71398bcacd7c35fa4f878366f47c8d0bdb",

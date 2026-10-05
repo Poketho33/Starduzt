@@ -30,8 +30,9 @@ export default async function UserPage({
     params: paramsType;
 }) {
     const { username } = await params;
+    const name = decodeURIComponent(username);
 
-    const { userProfile, activities } = await getProfile(username);
+    const { userProfile, activities } = await getProfile(name);
     if (!userProfile) notFound();
     
     return (

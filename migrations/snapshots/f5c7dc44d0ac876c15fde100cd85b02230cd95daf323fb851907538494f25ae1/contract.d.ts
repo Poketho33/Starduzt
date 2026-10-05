@@ -36,7 +36,7 @@ import type {
 export type StorageHash =
   StorageHashBase<'f5c7dc44d0ac876c15fde100cd85b02230cd95daf323fb851907538494f25ae1'>;
 export type ExecutionHash =
-  ExecutionHashBase<'a6d90bf6843adddbaa77c0e6eaff5d47480189183d099fbb1829768cb3df2ca0'>;
+  ExecutionHashBase<'d83f9144903718bd6141e8bc6114fe71398bcacd7c35fa4f878366f47c8d0bdb'>;
 export type ProfileHash =
   ProfileHashBase<'3916f444a8a17ad749191acf9e08dad97d1a327b88c2f1d45d12f240296aa8b2'>;
 
@@ -1385,33 +1385,33 @@ type ContractBase = Omit<
         {
           readonly onCreate: { readonly id: 'cuid2'; readonly kind: 'generator' };
           readonly ref: {
-            readonly column: 'id';
+            readonly entry: 'Movie';
+            readonly field: 'id';
             readonly namespace: 'public';
-            readonly table: 'Movie';
           };
         },
         {
           readonly onCreate: { readonly id: 'cuid2'; readonly kind: 'generator' };
           readonly ref: {
-            readonly column: 'id';
+            readonly entry: 'ProfileMovie';
+            readonly field: 'id';
             readonly namespace: 'public';
-            readonly table: 'ProfileMovie';
           };
         },
         {
           readonly onCreate: { readonly id: 'cuid2'; readonly kind: 'generator' };
           readonly ref: {
-            readonly column: 'id';
+            readonly entry: 'UserMovieSelection';
+            readonly field: 'id';
             readonly namespace: 'public';
-            readonly table: 'UserMovieSelection';
           };
         },
         {
           readonly onCreate: { readonly id: 'uuidv4'; readonly kind: 'generator' };
           readonly ref: {
-            readonly column: 'id';
+            readonly entry: 'UserProfile';
+            readonly field: 'id';
             readonly namespace: 'public';
-            readonly table: 'UserProfile';
           };
         },
       ];

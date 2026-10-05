@@ -22,6 +22,19 @@ export async function UpdateSettings({
 
     try {
 
+        const conflict = await db.orm.public.UserProfile
+            .where((p) => p.username.ilike(username))
+            .where((p) => p.userId.neq(userId)) // users may choose to change their own username from userX to UserX
+            .select("username")
+            .first();
+
+        if (conflict) {
+            throw new TRPCError({
+                code: "CONFLICT",
+                message: "Username is already taken",
+            });
+        }
+
         let movie = null;
 
         if(obsession){

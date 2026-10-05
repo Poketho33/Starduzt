@@ -7,6 +7,9 @@ import { UpdateSettings, updatePersonalSelection } from "@/lib/user/settings";
 import { GetUserProfile } from "@/lib/user/profile";
 import { SearchByUrl } from '@/lib/tmdb/search';
 import { GetProfileMovie, RemoveStatusFromProfileMovie, SetStatusInProfileMovie } from "@/lib/user/profileMovie";
+import { GetNameTaken } from "@/lib/user/name";
+
+const RESERVED = new Set(["admin", "api", "settings", "login", "logout", "signup", "register", "profile"]);
 
 export const userRouter = createTRPCRouter({
 
@@ -70,7 +73,10 @@ export const userRouter = createTRPCRouter({
   updateSettings: protectedProcedure
     .input(
       z.object({
-        username: z.string(),
+        username: z.string().min(1).max(30).trim().normalize("NFKC")
+          .regex(new RegExp(/^[\p{L}\p{N}.\-\u2800-\u28FF]{1,30}$/u), 'Username must be 1-30 characters with no spaces or special characters')
+          .refine((s) => !s.startsWith(".") && !s.endsWith("."), "Username can't start or end with a dot")
+          .refine((s) => !RESERVED.has(s.toLowerCase()), "That username is reserved"),
         bio: z.string(),
         mood: z.string(),
         obsession: z.number().min(-1),
@@ -143,12 +149,25 @@ export const userRouter = createTRPCRouter({
       });
     }),
 
+    getNameTaken: protectedProcedure
+      .input(
+        z.object({
+          username: z.string().min(1).max(30).trim().normalize("NFKC")
+            .regex(new RegExp(/^[\p{L}\p{N}.\-\u2800-\u28FF]{1,30}$/u), 'Username must be 1-30 characters with no spaces or special characters')
+            .refine((s) => !s.startsWith(".") && !s.endsWith("."), "Username can't start or end with a dot")
+            .refine((s) => !RESERVED.has(s.toLowerCase()), "That username is reserved"),
+        })
+      )
+      .mutation(async ({ input, ctx }) => {
+        return await GetNameTaken({ username: input.username, userId: ctx.user.id });
+      }),
+
   
 
   getUserProfile: baseProcedure
     .input(
       z.object({
-        username: z.string().min(1).optional(),
+        username: z.string().min(1).max(30).trim().normalize("NFKC").optional(),
         userId: z.string().min(1).optional()
       })
     )

@@ -20,6 +20,7 @@ model UserProfile {
   activities          Activity[]
 
   @@map("UserProfile")
+  @@index(expression: "lower(username)", unique: true, name: "user_profile_username_lower_key")
 }
 
 model Movie {
