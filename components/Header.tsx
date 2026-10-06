@@ -5,6 +5,7 @@ import { authClient } from "@/lib/auth/client";
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import useDebounce from './debounce';
 
 import { slugifyMovie } from '@/lib/tmdb/slugifyMovie';
 
@@ -26,16 +27,9 @@ export default function Header() {
 
   const [search, setSearch] = useState(false);
   const [movieName, setMovieName] = useState("");
-  const [debouncedName, setDebouncedName] = useState("");
+  const [debouncedName, setDebouncedNameNow] = useDebounce(movieName.trim(), 500)
   const [searching, setSearching] = useState(false);
   const [showProfileItems, setShowProfileItems] = useState(false);
-
-  useEffect(() => {
-      const handler = setTimeout(() => {
-          setDebouncedName(movieName.trim());
-      }, 500);
-      return () => clearTimeout(handler);
-  }, [movieName]);
 
   const searchQuery = trpc.tmdb.searchMovieByName.useQuery(
       { query: debouncedName },
@@ -55,8 +49,8 @@ export default function Header() {
   return (
     <header className="w-full py-4 px-8 fixed z-40 pointer-events-none">
       <nav className="flex justify-between items-start">
-        <Link href="/" className="pointer-events-auto text-xl font-bold text-gray-800 hover:text-blue-600 transition-colors">
-          Superblog
+        <Link href="/" className="mt-2 pointer-events-auto text-xl font-bold text-foreground hover:text-secondary transition-colors duration-300 ">
+          Name
         </Link>
         <div className={`bg-secondary rounded-3xl shadow-[5px_5px_10px_rgba(0,0,0,0.15)] pointer-events-auto
           transition-[grid-template-rows] duration-500 ease-in-out 
@@ -83,7 +77,7 @@ export default function Header() {
             </div>
 
             <button
-              onClick={() => { setSearch(prev => !prev); setDebouncedName(""); setMovieName(""); }}
+              onClick={() => { setSearch(prev => !prev); setDebouncedNameNow(""); setMovieName(""); }}
               className="flex items-center"
             >
               <svg
@@ -160,7 +154,7 @@ export default function Header() {
 
                     return (
                       <React.Fragment key={movie.id}>
-                        <Link href={`/movies/${slug}`} onClick={() => { setSearch(false); setDebouncedName(""); setMovieName("") }}>
+                        <Link href={`/movies/${slug}`} onClick={() => { setSearch(false); setDebouncedNameNow(""); setMovieName("") }}>
                           <div className="group flex flex-row px-2 pb-3 rounded-lg items-center gap-4 cursor-pointer">
                             <div className="w-[75px] h-[112px] relative">
                               {movie.poster_path ? (

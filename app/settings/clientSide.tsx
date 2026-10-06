@@ -1,9 +1,10 @@
 'use client'
 
 import { trpc } from '@/trpc/client';
-
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
+import useDebounce from '@/components/debounce';
 import Image from 'next/image';
+import { usernameSchema } from '@/lib/validation/username';
 
 type ProfileFormProps = {
     username: string;
@@ -27,28 +28,53 @@ type ProfileFormProps = {
     }> | null;
 }
 
-export default function UserPage({ profile }: {profile: ProfileFormProps}) { 
+function getErrorMessage(error: { message: string } | null | undefined) {
+    if (!error) return "";
+    try {
+        const issues = JSON.parse(error.message);
+        if (Array.isArray(issues) && issues[0]?.message) return issues[0].message as string;
+    } catch {}
+    return error.message;
+}
+
+export default function SettingsPage({ profile }: {profile: ProfileFormProps}) { 
 
     const TRPC_UPDATE_SETTINGS = trpc.user.updateSettings.useMutation({
         onSuccess: (data) => {
             console.log("Updated successfully!", data);
         },
         onError: (error) => {
-            console.error("Mutation failed:", error.message);
+            console.log("Mutation failed:", error.message);
         },
     });
-
-    const TRPC_IS_NAME_TAKEN = trpc.user.getNameTaken.useMutation({
-        onSuccess: (data) => {
-            console.log("Updated successfully!", data);
-        },
-        onError: (error) => {
-            console.error("Mutation failed:", error.message);
-        },
-    })
-
-    // use states
+    
+    // username
     const [name, setName] = useState(profile.username);
+    const [debouncedName, setDebouncedNameNow] = useDebounce(name, 400);
+
+    const parsed = usernameSchema.safeParse(name);
+    const localError = !parsed.success ? parsed.error.issues[0].message : "";
+
+    const debouncedParsed = usernameSchema.safeParse(debouncedName);
+    const isOwnName =
+        debouncedParsed.success &&
+        debouncedParsed.data.toLowerCase() === profile.username.toLowerCase();
+
+    const TRPC_IS_NAME_TAKEN = trpc.user.getNameTaken.useQuery(
+        { username: debouncedName },
+        { enabled: debouncedParsed.success && !isOwnName, retry: false }
+    );
+
+    const nameError =
+        localError ||
+        getErrorMessage(TRPC_IS_NAME_TAKEN.error) ||
+        (TRPC_IS_NAME_TAKEN.data?.nameIsTaken ? "Name is already taken" : "");
+
+    // true while the debounce or the request is still in flight
+    const nameChecking = name !== debouncedName || TRPC_IS_NAME_TAKEN.isFetching;
+    const canSubmit = parsed.success && !nameError && !nameChecking && !TRPC_UPDATE_SETTINGS.isPending;
+    
+    // use states
     const [bio, setBio] = useState(profile.bio ?? "");
     const [mood, setMood] = useState(profile.mood ?? "");
     const [obsession, setObsession] = useState(profile.obsession?.tmdbId ?? -1);
@@ -61,18 +87,15 @@ export default function UserPage({ profile }: {profile: ProfileFormProps}) {
 
     const handleSubmit = (e: React.SubmitEvent) => {
         e.preventDefault();
+        if (!parsed.success || !canSubmit) return;
         TRPC_UPDATE_SETTINGS.mutate({
-            username: name,
+            username: parsed.data,
             bio: bio,
             mood: mood,
             obsession: obsession,
             personalSelection: personalSelection
         });
     };
-
-    useEffect(() => {
-        TRPC_IS_NAME_TAKEN.mutate({ username: name })
-    }, [name]);
 
     return (
         <>
@@ -93,18 +116,21 @@ export default function UserPage({ profile }: {profile: ProfileFormProps}) {
                             className='rounded-full'
                         />
                         :
-                        <div className="w-[250px] h-[250px] bg-gray-400">
-
-                        </div>
+                        <div className="w-[250px] h-[250px] bg-gray-400"></div>
                     }
 
                     <div className="pt-8">
                         <p className="text-sm mb-1 font-semibold">Username</p>
                         <input 
                             value={name} 
-                            onChange={(e) => setName(e.target.value)} 
+                            onChange={(e) => {
+                                const v = e.target.value;
+                                setName(v);
+                                if (v === "") setDebouncedNameNow("");
+                            }}
                             className='p-2 bg-transparent border-solid border-gray-600 border-2 rounded-md' 
                         />
+                        <p className='text-sm text-red-400 mt-1'>{nameError}</p>
                         
                         {/* bio and mood*/}
                         <div className="flex flex-row mt-4 space-x-8">
@@ -170,14 +196,20 @@ export default function UserPage({ profile }: {profile: ProfileFormProps}) {
                                 ))}
                             </div>
                         </div>
+                        
+                        <div className='flex flex-row items-end gap-4'>
+                            <button 
+                                type="submit" 
+                                disabled={!canSubmit}
+                                className="p-2 mt-12 bg-secondary rounded-md font-bold disabled:opacity-50"
+                            >
+                                {TRPC_UPDATE_SETTINGS.isPending ? "Saving..." : "Save Changes"}
+                            </button>
 
-                        <button 
-                            type="submit" 
-                            disabled={TRPC_UPDATE_SETTINGS.isPending}
-                            className="p-2 mt-12 bg-secondary rounded-md font-bold disabled:opacity-50"
-                        >
-                            {TRPC_UPDATE_SETTINGS.isPending ? "Saving..." : "Save Changes"}
-                        </button>
+                            <p className='text-sm text-red-400'>{getErrorMessage(TRPC_UPDATE_SETTINGS.error)}</p>
+                            <p className='text-sm'>{TRPC_UPDATE_SETTINGS.isSuccess ? "Settings were updated" : ""}</p>
+                        </div>
+
                     </div>
                 </div>
                 
