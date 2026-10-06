@@ -49,7 +49,14 @@ export default function Header() {
   return (
     <header className="w-full py-4 px-8 fixed z-40 pointer-events-none">
       <nav className="flex justify-between items-start">
-        <Link href="/" className="mt-2 pointer-events-auto text-xl font-bold text-foreground hover:text-secondary transition-colors duration-300 ">
+        <Link href="/"
+          className="mt-2 pointer-events-auto text-2xl font-extrabold text-transparent "
+          style={{
+            background: "linear-gradient(162deg,rgba(255, 255, 255, 1) 25%, var(--secondary) 95%)",
+            backgroundClip: "text",
+          }} 
+        >
+         
           Name
         </Link>
         <div className={`bg-secondary rounded-3xl shadow-[5px_5px_10px_rgba(0,0,0,0.15)] pointer-events-auto
