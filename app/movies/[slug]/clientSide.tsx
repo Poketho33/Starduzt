@@ -10,6 +10,7 @@ import SeenButton from "@/components/movieButtons/seen";
 import RatingButton from "@/components/movieButtons/rating";
 
 import type { MovieById } from '@/lib/types/movie';
+import type { Rating } from "@/lib/types/movieButtons";
 
 type HeaderProps = {
     movie: MovieById;
@@ -46,7 +47,7 @@ export default function MoviePage({ movie } : HeaderProps) {
     const [seen, setSeen] = useState(false);
     const [rewatchCounter, setRewatchCounter] = useState(0);
     const [watchlist, setWatchlist] = useState(false);
-    // const [rating, setRating] = useState(null);
+    const [rating, setRating] = useState<Rating>(null);
 
     // change colors globally
     useEffect(() => {
@@ -66,6 +67,7 @@ export default function MoviePage({ movie } : HeaderProps) {
             setWatchlist(data_profile.isWatchlisted);
             setSeen(data_profile.isSeen);
             setRewatchCounter(data_profile.rewatchCount ?? 0);
+            setRating(data_profile.rating ?? null);
         }
     }, [isLoading_profile, data_profile]);
 
@@ -121,12 +123,23 @@ export default function MoviePage({ movie } : HeaderProps) {
         });
     }
 
+    function handleRate(next: Rating) {
+        const prev = rating;
+        setRating(next);
+
+        if (next === null) {
+            TRPC_REMOVE_STATUS_FROM_PROFILE_MOVIE.mutate({ tmdbId: movie.id, updateType: prev! });
+        } else {
+            TRPC_SET_STATUS_IN_PROFILE_MOVIE.mutate({ tmdbId: movie.id, updateType: next });
+        }
+    }
+
     return (
-        <div className="my-5 relative flex gap-x-4">
-            <FavoriteButton isLoggedIn={isLoggedIn} favorite={favorite} onToggle={() => handleFavoriteToggle()} />
-            <WatchlistButton isLoggedIn={isLoggedIn} watchlist={watchlist} onToggle={() => handleWatchlistToggle()} />
-            <SeenButton isLoggedIn={isLoggedIn} seen={seen} rewatchCount={rewatchCounter} onToggle={() => handleSeenToggle()} onLongPress={() => handleSeenLongPress()} />
-            <RatingButton />
+        <div className="my-5 relative flex flex-row items-center gap-x-4">
+            <FavoriteButton isLoggedIn={isLoggedIn} favorite={favorite} onToggle={handleFavoriteToggle} />
+            <WatchlistButton isLoggedIn={isLoggedIn} watchlist={watchlist} onToggle={handleWatchlistToggle} />
+            <SeenButton isLoggedIn={isLoggedIn} seen={seen} rewatchCount={rewatchCounter} onToggle={handleSeenToggle} onLongPress={handleSeenLongPress} />
+            <RatingButton isLoggedIn={isLoggedIn} rating={rating} onRate={handleRate} />
         </div>
     );
 }

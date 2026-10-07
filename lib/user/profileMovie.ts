@@ -106,6 +106,11 @@ export async function SetStatusInProfileMovie({
                                 rating: updateType
                             }
                         })
+
+                    await tx.orm.public.Activity
+                        .where({ userProfileId: profile.id, movieId: movie.id, })
+                        .where((a) => a.type.in(["liked", "disliked"]))
+                        .deleteAll();
                     break;
 
                 default:
@@ -164,13 +169,14 @@ export async function GetProfileMovie({
                 isWatchlisted: false,
                 isSeen: false,
                 rewatchCount: 0,
+                rating: null,
             };
         }
 
         const [profileMovie, rewatches] = await Promise.all([
             db.orm.public.ProfileMovie
                 .where({ userProfileId: profile.id, movieId: movie.id })
-                .select("favoritedAt", "watchlistedAt", "seenAt")
+                .select("favoritedAt", "watchlistedAt", "seenAt", "rating")
                 .first(),
             db.orm.public.Activity
                 .where({
@@ -187,6 +193,7 @@ export async function GetProfileMovie({
             isWatchlisted: !!profileMovie?.watchlistedAt,
             isSeen: !!profileMovie?.seenAt,
             rewatchCount: rewatches.length,
+            rating: profileMovie?.rating,
         };
     } catch (error: unknown) {
         if (error instanceof TRPCError) throw error;
