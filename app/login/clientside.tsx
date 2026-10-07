@@ -33,7 +33,7 @@ export default function ClientSide() {
     <div className="pt-[200px] flex items-center justify-center bg-background px-4">
       <div className="max-w-md w-full space-y-8 text-center">
         <h2 className="text-2xl font-extrabold text-foreground">
-          Sign in to (Name)
+          Sign in to Stardusk
         </h2>
 
         {error && <p className="text-red-500">{error}</p>}

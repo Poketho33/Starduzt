@@ -1,12 +1,21 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
+
+@theme {
+    --font-sans: "Twemoji Country Flags", system-ui, -apple-system, Arial, Helvetica, sans-serif;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-secondary: var(--secondary);
+  --color-tertiary: var(--tertiary);
+}
 
 :root {
   --background: #ffffff;
   --foreground: #171717;
   --secondary: #d75d5d;
-  --tertiary: #D0DCD7;
+  --tertiary: #3a3572;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -16,34 +25,38 @@
   }
 }
 
-body {
-  color: var(--foreground);
-  background: var(--background);
-  font-family: "Twemoji Country Flags", system-ui, -apple-system, Arial, Helvetica, sans-serif;
+@layer base {
+  body {
+    @apply bg-background text-foreground;
+  }
+
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
 }
 
-
-/* WebKit browsers */
-.custom-scrollbar::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
-}
-
-.custom-scrollbar::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-.custom-scrollbar::-webkit-scrollbar-thumb {
-  background-color: rgba(255, 255, 255, 0.3);
-  border-radius: 9999px;
-}
-
-.custom-scrollbar::-webkit-scrollbar-thumb:hover {
-  background-color: rgba(255, 255, 255, 0.5);
-}
-
-/* Firefox */
-.custom-scrollbar {
+@utility custom-scrollbar {
+  /* Firefox */
   scrollbar-width: auto;
-  scrollbar-color: rgba(255,255,255,0.4) transparent;
+  scrollbar-color: rgba(255, 255, 255, 0.4) transparent;
+
+  /* WebKit browsers */
+  &::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background-color: rgba(255, 255, 255, 0.3);
+    border-radius: 9999px;
+
+    &:hover {
+      background-color: rgba(255, 255, 255, 0.5);
+    }
+  }
 }
