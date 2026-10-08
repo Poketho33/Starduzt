@@ -34,8 +34,6 @@ export default async function UserPage({
 
     const { userProfile, activities } = await getProfile(name);
     if (!userProfile) notFound();
-
-    console.log(activities);
     
     return (
         <div className="pt-[150px] pb-[75px] px-[125px] space-x-[100px] flex flex-row">

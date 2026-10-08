@@ -129,8 +129,6 @@ export async function GetUserProfile({
             };
         });
 
-        console.log(mergedActivities);
-
         return { 
             success: true,
             userProfile: profile,
