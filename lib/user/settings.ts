@@ -194,3 +194,52 @@ export async function updatePersonalSelection({
         });
     }
 }
+
+export async function GetSettings({
+    userId,
+}: {
+    userId: string;
+}) {
+    try {
+        const profile = await db.orm.public.UserProfile
+            .where((p) => p.userId.eq(userId))
+            .select("id", "userId", "username", "image", "bio", "mood")
+            .include("obsession", (o) =>
+                o.select("tmdbId", "title", "imgURL")
+            )
+            .include("personalSelection", (ps) => 
+                ps
+                .orderBy((p) => p.order.asc())
+                .select("order")
+                .include("movie", (m) => 
+                    m.select("tmdbId", "title", "imgURL")
+                )
+                .limit(5)
+            )
+            .first();
+
+        if (!profile) {
+            throw new TRPCError({
+                code: "NOT_FOUND",
+                message: "User not found",
+            });
+        }
+
+        return { 
+            success: true,
+            userProfile: profile,
+        };
+    } catch (error: unknown) {
+        if (error instanceof TRPCError) {
+            throw error;
+        }
+
+        throw new TRPCError({
+            code: "INTERNAL_SERVER_ERROR",
+            message:
+                error instanceof Error
+                    ? error.message
+                    : "Unexpected server error",
+        });
+    }
+}

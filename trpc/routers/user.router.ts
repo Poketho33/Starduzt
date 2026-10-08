@@ -4,7 +4,7 @@ import { protectedProcedure, createTRPCRouter, baseProcedure } from '@/trpc/init
 import { zodActivityTypes } from "@/lib/types/activities";
 import { usernameSchema } from "@/lib/validation/username";
 
-import { UpdateSettings, updatePersonalSelection } from "@/lib/user/settings";
+import { GetSettings, UpdateSettings, updatePersonalSelection } from "@/lib/user/settings";
 import { GetUserProfile } from "@/lib/user/profile";
 import { SearchByUrl } from '@/lib/tmdb/search';
 import { GetProfileMovie, RemoveStatusFromProfileMovie, SetStatusInProfileMovie } from "@/lib/user/profileMovie";
@@ -162,14 +162,19 @@ export const userRouter = createTRPCRouter({
   getUserProfile: baseProcedure
     .input(
       z.object({
-        username: usernameSchema.optional(),
-        userId: z.string().min(1).optional()
+        username: usernameSchema,
       })
     )
     .query(async ({ input }) => {
       return await GetUserProfile({
-        username: input.username,
-        userId: input.userId
+        username: input.username
+      });
+    }),
+
+  getSettings: protectedProcedure 
+    .query(async ({ ctx }) => {
+      return await GetSettings({
+        userId: ctx.user.id
       });
     }),
 

@@ -24,26 +24,12 @@ function mergeRecentActivity<T extends { movieId: string | number; type: activit
 
 export async function GetUserProfile({
     username,
-    userId,
 }: {
-    username?: string;
-    userId?: string;
+    username: string;
 }) {
-    if (!userId && !username) {
-        throw new TRPCError({
-            code: "BAD_REQUEST",
-            message: "Either 'userId' or 'username' must be provided.",
-        });
-    }
-
-
     try {
         const profile = await db.orm.public.UserProfile
-            .where((p) => 
-                userId 
-                ? p.userId.eq(userId)
-                : p.username.ilike(username!)
-            )
+            .where((p) => p.username.ilike(username))
             .select("id", "userId", "username", "image", "bio", "mood")
             .include("obsession", (o) =>
                 o.select("tmdbId", "title", "imgURL")
