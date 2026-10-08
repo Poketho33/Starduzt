@@ -5,7 +5,7 @@ import MovieCard from "@/components/MovieCard";
 
 type MovieTabsProps = {
     movies: Array<{
-        favoritedAt: Date | null;
+        favoritedAt: Boolean;
         rating: Rating | null;
         movie: Movie;
     }>;

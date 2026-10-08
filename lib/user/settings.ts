@@ -195,6 +195,14 @@ export async function updatePersonalSelection({
     }
 }
 
+
+// prisma 8 makes includes nullable for some reason, this function should be removed when that is fixed
+function hasMovie<T extends { movie: unknown }>(
+  item: T
+): item is T & { movie: NonNullable<T["movie"]> } {
+  return item.movie != null;
+}
+
 export async function GetSettings({
     userId,
 }: {
@@ -227,7 +235,10 @@ export async function GetSettings({
 
         return { 
             success: true,
-            userProfile: profile,
+            userProfile: {
+                ...profile,
+                personalSelection: profile.personalSelection.filter(hasMovie),
+            },
         };
     } catch (error: unknown) {
         if (error instanceof TRPCError) {

@@ -21,6 +21,12 @@ function mergeRecentActivity<T extends { movieId: string | number; type: activit
     return runs;
 }
 
+// prisma 8 makes includes nullable for some reason, this function should be removed when that is fixed
+function hasMovie<T extends { movie: unknown }>(
+  item: T
+): item is T & { movie: NonNullable<T["movie"]> } {
+  return item.movie != null;
+}
 
 export async function GetUserProfile({
     username,
@@ -117,8 +123,20 @@ export async function GetUserProfile({
 
         return { 
             success: true,
-            userProfile: profile,
-            activities: activities,
+            userProfile: {
+                ...profile,
+                personalSelection: profile.personalSelection.filter(hasMovie),
+                profileMovies: {
+                    ...profile.profileMovies,
+                    favorites: profile.profileMovies.favorites.filter(hasMovie),
+                    watchlist: profile.profileMovies.watchlist.filter(hasMovie),
+                    seen: profile.profileMovies.seen.filter(hasMovie).map((s) => ({
+                        ...s,
+                        favoritedAt: !!s.favoritedAt,
+                    }))
+                },
+            },
+            activities: activities.filter(hasMovie), // filter is written here and not in the function as movies are non-nullable
         };
     } catch (error: unknown) {
         if (error instanceof TRPCError) {

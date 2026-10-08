@@ -41,6 +41,7 @@
     "prisma/generated/prisma8/**/*.d.ts"
   ],
   "exclude": [
-    "node_modules"
+    "node_modules",
+    "migrations"
   ]
 }
