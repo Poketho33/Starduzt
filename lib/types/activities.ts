@@ -6,6 +6,7 @@ export type activityTypes = (typeof zodActivityTypes)[number];
 export type activities = {
     activities: Array<{
         type: activityTypes;
+        types: activityTypes[] | null;
         movie: Movie;
         rewatchNumber: number | null;
     }>;

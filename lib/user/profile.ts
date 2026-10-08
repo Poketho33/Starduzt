@@ -1,6 +1,27 @@
 import { db } from "@/prisma";
 import { TRPCError } from "@trpc/server";
 
+import type { activityTypes } from "../types/activities";
+type WithTypes<T> = T & { types: activityTypes[] };
+function mergeRecentActivity<T extends { movieId: string | number; type: activityTypes }>( activities: T[], max: number ): WithTypes<T>[] {
+    const runs: WithTypes<T>[] = [];
+
+    for (const activity of activities) {
+        const last = runs[runs.length - 1];
+
+        if ( last && last.movieId === activity.movieId && last.type !== "rewatched" && activity.type !== "rewatched") {
+            last.types.unshift(activity.type);
+        } else {
+            if (runs.length === max) break;
+
+            // add activity to types array  
+            runs.push({ ...activity, types: [activity.type] });
+        }
+    }
+    return runs;
+}
+
+
 export async function GetUserProfile({
     username,
     userId,
@@ -46,7 +67,7 @@ export async function GetUserProfile({
                     seen: pm
                         .where((p) => p.seenAt.isNotNull())
                         .orderBy((p) => p.seenAt.desc())
-                        .select("id")
+                        .select("id", "favoritedAt", "rating")
                         .include("movie", (m) => m.select("tmdbId", "title", "imgURL"))
                         .limit(5),
 
@@ -73,7 +94,7 @@ export async function GetUserProfile({
                 .include("movie", (m) => 
                     m.select("tmdbId", "title", "imgURL")
                 )
-                .limit(6)
+                .limit(40)
             )
             .first();
 
@@ -84,10 +105,10 @@ export async function GetUserProfile({
             });
         }
 
+        const mergedActivities = mergeRecentActivity(profile.activities, 6);
+
         const rewatchedMovieIds = [
-            ...new Set(
-                profile.activities.filter((a) => a.type === "rewatched").map((a) => a.movieId)
-            ),
+            ...new Set(mergedActivities.filter((a) => a.type === "rewatched").map((a) => a.movieId)),
         ];
 
         const rewatches = rewatchedMovieIds.length
@@ -98,7 +119,7 @@ export async function GetUserProfile({
                 .all()
             : [];
 
-        const activities = profile.activities.map((a) => {
+        const activities = mergedActivities.map((a) => {
             if (a.type !== "rewatched") return { ...a, rewatchNumber: null };
 
             const forMovie = rewatches.filter((r) => r.movieId === a.movieId);
@@ -107,6 +128,8 @@ export async function GetUserProfile({
                 rewatchNumber: forMovie.filter((r) => r.id <= a.id).length,
             };
         });
+
+        console.log(mergedActivities);
 
         return { 
             success: true,

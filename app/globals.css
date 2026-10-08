@@ -36,6 +36,88 @@
   }
 }
 
+/* Animations */
+@theme {
+  /* Moviebuttons */
+  --animate-favoritePop: favoritePop 900ms ease-out forwards;
+  --animate-favoritePopMovieSVG: favoritePopMovieSVG 900ms ease-out forwards;
+ 
+  --animate-favoritePopStar_1: favoritePopStar_1 900ms ease-out forwards;
+  --animate-favoritePopStar_2: favoritePopStar_2 900ms ease-out forwards;
+  --animate-favoritePopStar_3: favoritePopStar_3 900ms ease-out forwards;
+  --animate-favoritePopStar_4: favoritePopStar_4 900ms ease-out forwards;
+ 
+  --animate-rewatchRotate: rewatchRotate 700ms ease-out forwards;
+ 
+  /* footer star twinkle */
+  --animate-twinkle: twinkle 4s ease-in-out infinite;
+ 
+
+  @keyframes favoritePop {
+    0%   { scale: 1; }
+    15%  { scale: 0; }
+    85%  { scale: 0; }
+    100% { scale: 1; }
+  }
+ 
+  @keyframes favoritePopMovieSVG {
+    0%   { scale: 0; }
+    15%  { scale: 0; }
+    35%  { scale: 1; }
+    80%  { scale: 1; }
+    100% { scale: 0; }
+  }
+ 
+  @keyframes favoritePopStar_1 {
+    0%   { scale: 0; rotate: 0deg; }
+    15%  { scale: 0; rotate: 0deg; }
+    30%  { scale: 1; }
+    55%  { scale: 1; }
+    70%  { scale: 0; rotate: 60deg; }
+    100% { scale: 0; rotate: 60deg; }
+  }
+ 
+  @keyframes favoritePopStar_2 {
+    0%   { scale: 0; rotate: 0deg; }
+    30%  { scale: 0; rotate: 0deg; }
+    45%  { scale: 1; }
+    70%  { scale: 1; }
+    85%  { scale: 0; rotate: -60deg; }
+    100% { scale: 0; rotate: -60deg; }
+  }
+ 
+  @keyframes favoritePopStar_3 {
+    0%   { scale: 0; rotate: 0deg; }
+    30%  { scale: 0; rotate: 0deg; }
+    45%  { scale: 1; }
+    70%  { scale: 1; }
+    85%  { scale: 0; rotate: 60deg; }
+    100% { scale: 0; rotate: 60deg; }
+  }
+ 
+  @keyframes favoritePopStar_4 {
+    0%   { scale: 0; rotate: 0deg; }
+    45%  { scale: 0; rotate: 0deg; }
+    60%  { scale: 1; }
+    85%  { scale: 1; }
+    100% { scale: 0; rotate: -60deg; }
+  }
+ 
+  @keyframes rewatchRotate {
+    0%   { rotate: 45deg; scale: 1.05; }
+    50%  { scale: 1.4; }
+    100% { rotate: 360deg; scale: 1; }
+  }
+ 
+  @keyframes twinkle {
+    0%, 100% { opacity: 1; }
+    50%      { opacity: 0.3; }
+  }
+}
+
+
+
+
 @utility custom-scrollbar {
   /* Firefox */
   scrollbar-width: auto;

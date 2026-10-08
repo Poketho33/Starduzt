@@ -57,7 +57,7 @@ export default function Header() {
           }} 
         >
          
-          Stardusk
+          Starduzt
         </Link>
         <div className={`bg-secondary rounded-3xl shadow-[5px_5px_10px_rgba(0,0,0,0.15)] pointer-events-auto
           transition-[grid-template-rows] duration-500 ease-in-out 

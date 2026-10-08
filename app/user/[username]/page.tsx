@@ -9,7 +9,7 @@ import { notFound } from 'next/navigation';
 import PersonalSelection from './PersonalSelection';
 import Favorite from './Favorite';
 import WatchList from './WatchList';
-import RecentActivity from './RecentActivity';
+import RecentMovies from './RecentMovies';
 import Activities from './Activities';
 import EditButton from './EditButton';
 
@@ -34,9 +34,11 @@ export default async function UserPage({
 
     const { userProfile, activities } = await getProfile(name);
     if (!userProfile) notFound();
+
+    console.log(activities);
     
     return (
-        <div className="pt-[150px] px-[125px] space-x-[100px] flex flex-row">
+        <div className="pt-[150px] pb-[75px] px-[125px] space-x-[100px] flex flex-row">
             {/* Left side items */}
             <div className="max-w-[275px]">
                 {userProfile.image &&
@@ -98,7 +100,7 @@ export default async function UserPage({
                 <PersonalSelection movies={userProfile.personalSelection ?? []} />
                 <Favorite favoriteMovies={userProfile.profileMovies.favorites ?? []} personalSelection={userProfile.personalSelection ?? []} />
                 <WatchList movies={userProfile.profileMovies.watchlist ?? []} />
-                <RecentActivity movies={[]}/>
+                <RecentMovies movies={userProfile.profileMovies.seen ?? []}/>
 
             </div>
 
