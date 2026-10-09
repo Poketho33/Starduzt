@@ -17,24 +17,19 @@ export interface Context {
 
 // Context is called for every request
 export async function createTRPCContext(): Promise<Context> {
+  const { data, error } = await auth.getSession();
 
-  try{
-    const { data, error } = await auth.getSession();
-
-    if (error || !data) {
-      return {
-        user: null,
-        session: null,
-      };
-    }
-
+  if (error || !data) {
     return {
-      user: data.user,
-      session: data.session,
+      user: null,
+      session: null,
     };
-  } catch{
-    return { user: null, session: null };
   }
+
+  return {
+    user: data.user,
+    session: data.session,
+  };
 }
 
 const t = initTRPC.context<Context>().create();
