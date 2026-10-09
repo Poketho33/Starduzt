@@ -20,6 +20,7 @@ export default function MovieCard({ tmdbId, title, poster_path }: MovieTabsProps
                         src={`https://image.tmdb.org/t/p/w300${poster_path}`}
                         alt={`${title} poster`}
                         fill
+                        sizes="180px"
                         className='rounded-md'
                     />
                 </div>
@@ -28,7 +29,6 @@ export default function MovieCard({ tmdbId, title, poster_path }: MovieTabsProps
                     No Image
                 </div>
             )}
-            {/* <p className="max-w-[180px] line-clamp-1 text-sm">{title}</p> */}
         </Link>
     );
 }

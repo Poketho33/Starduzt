@@ -18,16 +18,16 @@ export default function ClientSide() {
     }
   };
 
-    const handleGoogleSignIn = async () => {
-        setIsLoading(1);
-        setError(null);
+  const handleGoogleSignIn = async () => {
+    setIsLoading(1);
+    setError(null);
 
-        const { error } = await authClient.signIn.social({ provider: "google" });
-        if (error) {
-            setError(error.message ?? "Google sign-in failed");
-            setIsLoading(-1);
-        }
-    };
+    const { error } = await authClient.signIn.social({ provider: "google" });
+    if (error) {
+        setError(error.message ?? "Google sign-in failed");
+        setIsLoading(-1);
+    }
+  };
 
   return (
     <div className="pt-[200px] flex items-center justify-center bg-background px-4">

@@ -1,15 +1,12 @@
 import 'server-only'
 
-import { auth } from '@/lib/auth/server';
 import { trpc } from '@/trpc/server';
-import { redirect } from 'next/navigation';
 
 import ClientSide from './clientSide';
 
 
 export default async function UserPage({}: {}) {
-    const { data } = await auth.getSession();
-    if (!data?.user) redirect("/login");
+    // dont check session as proxy does it already and getSettigns checks again
 
     const { userProfile } = await trpc.user.getSettings();
     

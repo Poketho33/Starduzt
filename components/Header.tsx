@@ -2,7 +2,7 @@
 
 import { trpc } from '@/trpc/client';
 import { authClient } from "@/lib/auth/client";
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import useDebounce from './debounce';
@@ -23,7 +23,7 @@ export default function Header() {
   const {
     data: session,
     isPending,
-  } = authClient.useSession()
+  } = authClient.useSession();
 
   const [search, setSearch] = useState(false);
   const [movieName, setMovieName] = useState("");
