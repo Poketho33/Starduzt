@@ -38,8 +38,9 @@ export default function Trending({ movie }: MovieTabsProps) {
                 {selected && (
                     <div className="">
                         <iframe
+                            // 16:9
                             width="1000"
-                            height="550"
+                            height="563"
                             className="rounded-xl"
                             src={`https://www.youtube-nocookie.com/embed/${selected.key}?autoplay=0&playsinline=1`}
                             title={selected.name}

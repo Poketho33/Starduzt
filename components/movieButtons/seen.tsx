@@ -76,17 +76,11 @@ export default function SeenButton({ isLoggedIn, seen, rewatchCount, onToggle, o
     return (
         <div className="relative group">
             {!isLoggedIn && (
-                <div className="
-                    pointer-events-none
-                    absolute -top-10 left-1/2 -translate-x-1/2
-                    rounded bg-black px-2 py-1
-                    text-xs text-white
-                    opacity-0 transition
-                    group-hover:opacity-100
-                    ">
-                    Log in to set this movie as seen
+                <div className="pointer-events-none absolute -top-10 left-1/2 -translate-x-1/2 whitespace-nowrap rounded bg-black px-2 py-1 text-xs text-white opacity-0 transition group-hover:opacity-100">
+                    Log in to set movie as seen
                 </div>
             )}
+
             <button 
                 className="
                     relative w-[45px] h-[45px] group cursor-pointer 

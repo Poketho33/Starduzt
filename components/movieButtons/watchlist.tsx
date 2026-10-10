@@ -38,17 +38,11 @@ export default function WatchlistButton({ isLoggedIn, watchlist, onToggle } : He
     return (
         <div className="relative group">
             {!isLoggedIn && (
-                <div className="
-                    pointer-events-none
-                    absolute -top-10 left-1/2 -translate-x-1/2
-                    rounded bg-black px-2 py-1
-                    text-xs text-white
-                    opacity-0 transition
-                    group-hover:opacity-100
-                    ">
-                    Log in to add this movie to your watchlist
+                <div className="pointer-events-none absolute -top-10 left-1/2 -translate-x-1/2 whitespace-nowrap rounded bg-black px-2 py-1 text-xs text-white opacity-0 transition group-hover:opacity-100">
+                    Log in to watchlist movie
                 </div>
             )}
+
             <svg    xmlns="http://www.w3.org/2000/svg" width="45" height="45" viewBox="0 0 32 32"
                     className={`
                         hover:scale-[1.1] transition-scale duration-300 cursor-pointer  

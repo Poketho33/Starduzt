@@ -63,17 +63,11 @@ export default function FavoriteButton({ isLoggedIn, favorite, onToggle } : Head
     return (
         <div className="relative group">
             {!isLoggedIn && (
-                <div className="
-                    pointer-events-none
-                    absolute -top-10 left-1/2 -translate-x-1/2
-                    rounded bg-black px-2 py-1
-                    text-xs text-white
-                    opacity-0 transition
-                    group-hover:opacity-100
-                    ">
-                    Log in to favorite this movie
+                <div className="pointer-events-none absolute -top-10 left-[70px] -translate-x-1/2 whitespace-nowrap rounded bg-black px-2 py-1 text-xs text-white opacity-0 transition group-hover:opacity-100">
+                    Log in to favorite movie
                 </div>
             )}
+
             <svg xmlns="http://www.w3.org/2000/svg" width="45" height={45 / 55 * 52} viewBox="-2 -2 60 58"
                 className={`
                         hover:scale-[1.1] transition-scale duration-300 cursor-pointer

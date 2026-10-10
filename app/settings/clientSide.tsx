@@ -41,7 +41,7 @@ export default function SettingsPage({ profile }: {profile: ProfileFormProps}) {
 
     const TRPC_UPDATE_SETTINGS = trpc.user.updateSettings.useMutation({
         onSuccess: (data) => {
-            console.log("Updated successfully!", data);
+            // console.log("Updated successfully!", data);
         },
         onError: (error) => {
             console.log("Mutation failed:", error.message);
@@ -170,9 +170,6 @@ export default function SettingsPage({ profile }: {profile: ProfileFormProps}) {
                             />
                         </div>
 
-                        {/* {
-
-                        } */}
 
                         <div className="mt-8">
                             <p className="text-sm mb-1 font-semibold">Your personal selection</p>

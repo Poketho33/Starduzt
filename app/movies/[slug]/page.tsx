@@ -58,7 +58,7 @@ export default async function MoviePage({
                         src={`https://image.tmdb.org/t/p/original${movie.backdrop_path}`}
                         alt={`${movie.title} backdrop`}
                         fill
-                        style={{ objectFit: 'cover' }}
+                        className='object-cover'
                         priority
                         fetchPriority='high'
                     />
@@ -67,17 +67,10 @@ export default async function MoviePage({
             )}
 
             <div
-                className="relative h-[650px] p-8 pb-6 text-foreground flex flex-col justify-end"
-                style={{
-                    backgroundImage:
-                        `linear-gradient(to right, var(--background) 20%, rgba(0,0,0,0) 60%)`,
-                }}
+                className="relative h-[650px] p-8 pb-6 text-foreground flex flex-col justify-end bg-linear-to-r from-background from-20% to-transparent to-60%"
             >
                 <h1
-                    className='font-bold text-6xl max-w-[620px] max-h-[200px] line-clamp-3 mb-4 pb-1 overflow-hidden'
-                    style={{
-                        textWrap: "pretty",
-                    }}
+                    className='font-bold text-6xl max-w-[620px] max-h-[200px] line-clamp-3 mb-4 pb-1 overflow-hidden text-pretty'
                 >
                     {movie.title}
                 </h1>

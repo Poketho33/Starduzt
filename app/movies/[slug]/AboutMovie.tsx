@@ -61,7 +61,7 @@ export default function MovieTabs({ setActiveTab, movie }: MovieTabsProps) {
 
     return (
         <>
-            <div className="relative w-full p-8 min-h-[450px] flex justify-center mt-8">
+            <div className="relative w-full p-8 pb-12 min-h-[450px] flex justify-center mt-8">
                 {movie.poster_path ? (
                     <Image
                         src={`https://image.tmdb.org/t/p/w300${movie.poster_path}`}

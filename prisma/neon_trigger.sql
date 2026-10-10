@@ -2,7 +2,7 @@
 CREATE OR REPLACE FUNCTION public.format_auth_user_before_insert()
 RETURNS TRIGGER AS $$
 BEGIN
-    NEW.name := LOWER('user_' || gen_random_uuid()::text);
+    NEW.name := LOWER(LEFT('user-' || gen_random_uuid()::text, 30));
     RETURN NEW;
 END;
 $$ LANGUAGE plpgsql;

@@ -33,11 +33,7 @@ export default function Footer() {
 
         <div className="relative z-10 flex flex-row space-x-12">
             <div className="max-w-[400px] space-y-6">
-                <h1 className="font-bold text-4xl text-transparent"
-                    style={{
-                        background: "linear-gradient(162deg,rgba(255, 255, 255, 1) 25%, var(--secondary) 85%)",
-                        backgroundClip: "text",
-                    }} 
+                <h1 className="font-bold text-4xl text-transparent bg-linear-162 from-foreground from-25% to-secondary to-85% bg-clip-text"
                 >Starduzt</h1>
                 <p className="text-sm">An open-source online platform for cinema-lovers. Share your favorite movies, find where to watch them and more.</p>
             </div>

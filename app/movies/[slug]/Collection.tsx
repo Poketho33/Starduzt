@@ -38,7 +38,7 @@ export default function Collection({ movie }: MovieTabsProps) {
     console.log(collection.parts.length)
     
     return (
-        <div className="px-8 py-10 flex flex-col items-center gap-y-8 w-full">
+        <div className="px-16 py-10 flex flex-col items-center gap-y-8 w-full">
             <h2 className="font-bold text-4xl">{movie.belongs_to_collection ? `${movie.belongs_to_collection.name}` : ""}</h2>
             <div className="w-full flex items-center justify-start gap-x-6 overflow-x-auto custom-scrollbar pb-3">
                 {collection.parts.map(part => (

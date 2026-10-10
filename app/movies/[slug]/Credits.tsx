@@ -45,6 +45,7 @@ export default function Credits({ movie }: MovieTabsProps) {
                                                 alt={c.name}
                                                 height={150}
                                                 width={120}
+                                                sizes="120"
                                                 className='object-cover'
                                                 priority
                                             />

@@ -11,7 +11,7 @@ export default function ClientSide() {
     setIsLoading(0);
     setError(null);
 
-    const { error } = await authClient.signIn.social({ provider: "github" });
+    const { error } = await authClient.signIn.social({ provider: "github", callbackURL: '/settings', });
     if (error) {
         setError(error.message ?? "Github sign-in failed");
         setIsLoading(-1);
@@ -22,7 +22,7 @@ export default function ClientSide() {
     setIsLoading(1);
     setError(null);
 
-    const { error } = await authClient.signIn.social({ provider: "google" });
+    const { error } = await authClient.signIn.social({ provider: "google", callbackURL: '/settings', });
     if (error) {
         setError(error.message ?? "Google sign-in failed");
         setIsLoading(-1);
