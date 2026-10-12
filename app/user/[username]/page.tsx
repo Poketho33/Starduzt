@@ -36,19 +36,23 @@ export default async function UserPage({
     if (!userProfile) notFound();
     
     return (
-        <div className="pt-[150px] pb-[75px] px-[125px] space-x-[100px] flex flex-row">
+        <div className="pt-[130px] pb-[75px] px-[50px] 2xl:px-[100px] space-x-[50px] 2xl:space-x-[100px] flex xl:flex-row flex-col items-center xl:items-start">
             {/* Left side items */}
-            <div className="max-w-[275px]">
-                {userProfile.image &&
-                    <Image
-                        src={userProfile.image}
-                        width={250}
-                        height={250}
-                        alt="user profile icon"
-                        className='rounded-full'
-                    />
-                }
-                <p className="font-bold text-xl mt-6">{userProfile.username}</p>
+            <div className="xl:max-w-[250px]">
+                <div className='flex flex-row xl:flex-col items-center xl:items-start gap-8 xl:gap-0'>
+                    <div className='relative w-[125px] xl:w-full aspect-square'>
+                        {userProfile.image &&
+                            <Image
+                                src={userProfile.image}
+                                fill
+                                objectFit='cover'
+                                alt="user profile icon"
+                                className='rounded-full'
+                            />
+                        }
+                    </div>
+                    <p className="font-bold text-xl mt-6">{userProfile.username}</p>
+                </div>
                 <div className="text-sm whitespace-pre-wrap">{userProfile.bio}</div>
 
                 <EditButton userId={userProfile.userId} />
@@ -59,7 +63,7 @@ export default async function UserPage({
                     <p className="text-sm">1 following</p>
                 </div>
 
-                <div className="max-w-[250px] font-mono text-sm leading-tight">
+                <div className="max-w-[250px] font-mono text-xs 2xl:text-sm leading-tight">
                     {userProfile.mood}
                 </div>
 
