@@ -30,7 +30,7 @@ export default function Activities({ username, activities }: activityProps) {
                             <div className="h-[calc(100%+13px)] w-[3px] bg-secondary absolute top-2"></div>
                         }
                     </div>
-                    <p className="text-sm text-gray-400 max-w-[235px]">
+                    <p className="text-sm text-gray-400 xl:max-w-[250px]">
                         {`${username} ${list.format(
                             (item.types ?? [item.type]).map((t) => (t === "seen" ? "watched" : t)) // replace seen with watched
                         )} `}

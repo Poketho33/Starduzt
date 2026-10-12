@@ -20,9 +20,8 @@ export default function RecentMovies({ movies }: MovieTabsProps) {
                 {movies.slice(0, 5).map((item, index) => (
                     <div key={index}>
                         <MovieCard 
-                            tmdbId={item.movie.tmdbId}
-                            title={item.movie.title} 
-                            poster_path={item.movie.imgURL ?? ""} 
+                            movie={item.movie}
+                            size="md"
                         />
                         <div className="flex flex-row items-center justify-start mt-2 pl-1">
                             {item.favoritedAt &&

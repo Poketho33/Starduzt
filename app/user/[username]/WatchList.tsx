@@ -1,12 +1,9 @@
 import MovieCard from "@/components/MovieCard";
+import { Movie } from "@/lib/types/movie";
 
 type MovieTabsProps = {
   movies: Array<{
-    movie: {
-      tmdbId: number;
-      title: string;
-      imgURL?: string | null;
-    };
+    movie: Movie;
   }>;
 };
 
@@ -19,9 +16,7 @@ export default function WatchList({ movies }: MovieTabsProps) {
                 {movies.slice(0, 5).map((item, index) => (
                     <MovieCard 
                         key={index}
-                        tmdbId={item.movie.tmdbId}
-                        title={item.movie.title} 
-                        poster_path={item.movie.imgURL ?? ""} 
+                        movie={item.movie} 
                     />
                 ))}
             </div>

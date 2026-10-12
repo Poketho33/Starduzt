@@ -1,17 +1,14 @@
 
 import MovieCard from "@/components/MovieCard";
-
-type MovieItem = {
-    movie: {
-        tmdbId: number;
-        title: string;
-        imgURL?: string | null;
-    };
-};
+import { Movie } from "@/lib/types/movie";
 
 type MovieTabsProps = {
-    favoriteMovies: MovieItem[];
-    personalSelection: MovieItem[];
+    favoriteMovies: {
+        movie: Movie;
+    }[];
+    personalSelection: {
+        movie: Movie;
+    }[];
 };
 
 const MAX_FAVORITES = 5;
@@ -22,7 +19,7 @@ export default function Favorite({ favoriteMovies, personalSelection }: MovieTab
         personalSelection.map((ps) => ps.movie.tmdbId)
     );
 
-    const favorites: MovieItem["movie"][] = [];
+    const favorites: Movie[] = [];
     for (const fm of favoriteMovies) {
         if (personalTmdbIds.has(fm.movie.tmdbId)) continue;
         favorites.push(fm.movie);
@@ -36,9 +33,7 @@ export default function Favorite({ favoriteMovies, personalSelection }: MovieTab
                 {favorites.slice(0, 5).map((item, index) => (
                     <MovieCard 
                         key={index}
-                        tmdbId={item.tmdbId}
-                        title={item.title} 
-                        poster_path={item.imgURL ?? ""} 
+                        movie={item} 
                     />
                 ))}
             </div>
