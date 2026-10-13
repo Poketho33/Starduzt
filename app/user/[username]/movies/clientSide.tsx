@@ -59,7 +59,7 @@ export default function clientSide({ username }: Props) {
     return (
         <div className='flex flex-col space-y-8 items-center xl:items-start pt-4 xl:pt-20'>
             <div className="bg-gray-500 w-full h-[2px] min-w-[750px]"></div>
-            <div className="flex flex-wrap gap-4">
+            <div className="flex flex-wrap gap-6">
                 {movies.map((item) => 
                     <div key={item.movie.tmdbId}>
                         <MovieCard movie={item.movie} size="sm" />
