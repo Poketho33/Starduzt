@@ -5,7 +5,7 @@ import { zodActivityTypes } from "@/lib/types/activities";
 import { usernameSchema } from "@/lib/validation/username";
 
 import { GetSettings, UpdateSettings, updatePersonalSelection } from "@/lib/user/settings";
-import { GetUserProfile } from "@/lib/user/profile";
+import { GetUserProfile, GetUserProfileMovies } from "@/lib/user/profile";
 import { SearchByUrl } from '@/lib/tmdb/search';
 import { GetProfileMovie, RemoveStatusFromProfileMovie, SetStatusInProfileMovie } from "@/lib/user/profileMovie";
 import { GetNameTaken } from "@/lib/user/name";
@@ -147,15 +147,15 @@ export const userRouter = createTRPCRouter({
       });
     }),
 
-    getNameTaken: protectedProcedure
-      .input(
-        z.object({
-          username: usernameSchema,
-        })
-      )
-      .query(async ({ input, ctx }) => {
-        return await GetNameTaken({ username: input.username, userId: ctx.user.id });
-      }),
+  getNameTaken: protectedProcedure
+    .input(
+      z.object({
+        username: usernameSchema,
+      })
+    )
+    .query(async ({ input, ctx }) => {
+      return await GetNameTaken({ username: input.username, userId: ctx.user.id });
+    }),
 
   
 
@@ -167,6 +167,18 @@ export const userRouter = createTRPCRouter({
     )
     .query(async ({ input }) => {
       return await GetUserProfile({
+        username: input.username
+      });
+    }),
+
+  getUserProfileMovies: baseProcedure
+    .input(
+      z.object({
+        username: usernameSchema,
+      })
+    )
+    .query(async ({ input }) => {
+      return await GetUserProfileMovies({
         username: input.username
       });
     }),

@@ -152,3 +152,67 @@ export async function GetUserProfile({
         });
     }
 }
+
+
+
+export async function GetUserProfileMovies({
+    username,
+}: {
+    username: string;
+}) {
+    try {
+        const profile = await db.orm.public.UserProfile
+            .where((p) => p.username.ilike(username))
+            .select("id", "userId")
+            .include("profileMovies", (pm) =>
+                pm.combine({
+                    favorites: pm
+                        .where((p) => p.favoritedAt.isNotNull())
+                        .orderBy((p) => p.favoritedAt.desc())
+                        .select("id", "rating")
+                        .include("movie", (m) => m.select("tmdbId", "title", "imgURL")),
+
+                    seen: pm
+                        .where((p) => p.seenAt.isNotNull())
+                        .orderBy((p) => p.seenAt.desc())
+                        .select("id", "favoritedAt", "rating")
+                        .include("movie", (m) => m.select("tmdbId", "title", "imgURL")),
+                })
+            )
+            .first();
+
+        if (!profile) {
+            throw new TRPCError({
+                code: "NOT_FOUND",
+                message: "User not found",
+            });
+        }
+
+        return { 
+            success: true,
+            userProfileMovies: {
+                ...profile,
+                profileMovies: {
+                    ...profile.profileMovies,
+                    favorites: profile.profileMovies.favorites.filter(hasMovie),
+                    seen: profile.profileMovies.seen.filter(hasMovie).map((s) => ({
+                        ...s,
+                        favoritedAt: !!s.favoritedAt,
+                    }))
+                },
+            },
+        };
+    } catch (error: unknown) {
+        if (error instanceof TRPCError) {
+            throw error;
+        }
+
+        throw new TRPCError({
+            code: "INTERNAL_SERVER_ERROR",
+            message:
+                error instanceof Error
+                    ? error.message
+                    : "Unexpected server error",
+        });
+    }
+}

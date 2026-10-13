@@ -1,24 +1,13 @@
 import 'server-only'
 
-import { cache } from "react";
-import { trpc } from "@/trpc/server";
-import { TRPCError } from "@trpc/server";
 import { notFound } from 'next/navigation';
+import { getProfile } from "./getProfile";
 
 import PersonalSelection from './PersonalSelection';
 import Favorite from './Favorite';
 import WatchList from './WatchList';
 import RecentMovies from './RecentMovies';
 import MovieCard from '@/components/MovieCard';
-
-const getProfile = cache(async (username: string) => {
-    try {
-        return (await  trpc.user.getUserProfile({ username }));
-    } catch (e) {
-        if (e instanceof TRPCError && (e.code === "NOT_FOUND" || e.code === "BAD_REQUEST")) notFound();
-        throw e;
-    }
-});
 
 type paramsType = Promise<{ username: string }>;
 
@@ -52,7 +41,7 @@ export default async function UserPage({
             </div>
 
             <PersonalSelection movies={userProfile.personalSelection ?? []} />
-            <Favorite favoriteMovies={userProfile.profileMovies.favorites ?? []} personalSelection={userProfile.personalSelection ?? []} />
+            <Favorite favoriteMovies={userProfile.profileMovies.favorites ?? []} personalSelection={userProfile.personalSelection ?? []} username={name} favoriteCount={userProfile.profileMovies.favoriteCount} />
             <WatchList movies={userProfile.profileMovies.watchlist ?? []} />
             <RecentMovies movies={userProfile.profileMovies.seen ?? []}/>
         </div>

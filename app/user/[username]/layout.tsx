@@ -1,23 +1,12 @@
 import 'server-only'
 
 import Image from 'next/image';
-import { cache } from "react";
-import { trpc } from "@/trpc/server";
-import { TRPCError } from "@trpc/server";
 import { notFound } from 'next/navigation';
 import type { ReactNode } from 'react';
+import { getProfile } from "./getProfile";
 
 import Activities from './Activities';
 import EditButton from './EditButton';
-
-const getProfile = cache(async (username: string) => {
-    try {
-        return (await  trpc.user.getUserProfile({ username }));
-    } catch (e) {
-        if (e instanceof TRPCError && (e.code === "NOT_FOUND" || e.code === "BAD_REQUEST")) notFound();
-        throw e;
-    }
-});
 
 type paramsType = Promise<{ username: string }>;
 
@@ -35,7 +24,7 @@ export default async function UserLayout({
     if (!userProfile) notFound();
     
     return (
-        <div className="w-full pt-[130px] pb-[75px] px-[50px] md:px-[75px] xl:space-x-20 flex xl:flex-row flex-col items-center xl:items-start xl:justify-center">
+        <div className="w-full pt-[130px] pb-[75px] px-[50px] md:px-[75px] 2xl:space-x-20 xl:space-x-12 flex xl:flex-row flex-col items-center xl:items-start xl:justify-center">
             {/* Left side items */}
             <div className="xl:max-w-[275px] w-full">
                 <div className='flex flex-row xl:flex-col justify-between items-center xl:items-start space-x-10 w-full'>
@@ -64,7 +53,7 @@ export default async function UserLayout({
                         </div>                    
                     </div>
 
-                    <div className="max-w-[250px] font-mono text-sm xl:text-xs 2xl:text-sm leading-tight">
+                    <div className="min-w-[250px] font-mono text-sm leading-tight whitespace-pre-wrap break-words">
                         {userProfile.mood}
                     </div>
                 </div>
