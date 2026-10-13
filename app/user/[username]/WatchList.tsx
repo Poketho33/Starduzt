@@ -1,17 +1,24 @@
 import MovieCard from "@/components/MovieCard";
 import { Movie } from "@/lib/types/movie";
+import Link from "next/link";
 
 type MovieTabsProps = {
-  movies: Array<{
-    movie: Movie;
-  }>;
+    movies: Array<{
+        movie: Movie;
+    }>;
+
+    username: string;
+    watchlistCount: number;
 };
 
-export default function WatchList({ movies }: MovieTabsProps) {
+export default function WatchList({ movies, username, watchlistCount }: MovieTabsProps) {
 
     return (
         <div className="">
-            <p className="font-bold pb-4">Watchlist</p>
+            <div className="flex font-bold pb-4 space-x-10">
+                <p className="">Watchlist ({watchlistCount})</p>
+                <Link href={`/user/${encodeURIComponent(username)}/watchlist`} className="text-gray-400 underline">see all</Link>
+            </div>
             <div className="flex flex-row space-x-4">
                 {movies.slice(0, 5).map((item, index) => (
                     <MovieCard 

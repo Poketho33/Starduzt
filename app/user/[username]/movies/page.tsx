@@ -6,7 +6,7 @@ import ClientSide from './clientSide';
 
 type paramsType = Promise<{ username: string }>;
 
-export default async function UserPage({
+export default async function UserMoviesPage({
     params,
 }: {
     params: paramsType;

@@ -216,3 +216,56 @@ export async function GetUserProfileMovies({
         });
     }
 }
+
+
+export async function GetUserProfileWatchlist({
+    username,
+}: {
+    username: string;
+}) {
+    try {
+        const profile = await db.orm.public.UserProfile
+            .where((p) => p.username.ilike(username))
+            .select("id", "userId")
+            .include("profileMovies", (pm) =>
+                pm.combine({
+                    watchlist: pm
+                        .where((p) => p.watchlistedAt.isNotNull())
+                        .orderBy((p) => p.watchlistedAt.desc())
+                        .select("id")
+                        .include("movie", (m) => m.select("tmdbId", "title", "imgURL")),
+                })
+            )
+            .first();
+
+        if (!profile) {
+            throw new TRPCError({
+                code: "NOT_FOUND",
+                message: "User not found",
+            });
+        }
+
+        return { 
+            success: true,
+            userProfileMovies: {
+                ...profile,
+                profileMovies: {
+                    ...profile.profileMovies,
+                    watchlist: profile.profileMovies.watchlist.filter(hasMovie),
+                },
+            },
+        };
+    } catch (error: unknown) {
+        if (error instanceof TRPCError) {
+            throw error;
+        }
+
+        throw new TRPCError({
+            code: "INTERNAL_SERVER_ERROR",
+            message:
+                error instanceof Error
+                    ? error.message
+                    : "Unexpected server error",
+        });
+    }
+}
