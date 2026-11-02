@@ -1,11 +1,15 @@
 import 'server-only';
 
-
+import { trpc } from '@/trpc/server';
+import { Movie } from '@/lib/types/movie';
+import MovieCard from '@/components/MovieCard';
 
 
 export default async function Home() {
+  const data = await trpc.tmdb.getTrending();
+
   return (
-      <div className="w-full pt-[150px] px-8">
+      <div className="w-full pt-[150px] px-8 space-y-20">
         {/* Welcome and search movie */}
         <div className="flex flex-col items-center gap-3 text-center">
           <h1 className="text-5xl font-bold">Movies are better <span className='text-secondary'>together</span>.</h1>
@@ -26,14 +30,19 @@ export default async function Home() {
           <div className="flex flex-row gap-4">
             <button className="p-2 bg-secondary rounded-xl font-bold">Movies</button>
             <button className="p-2 bg-secondary rounded-xl font-bold">Series</button>
+            <button className="p-2 bg-secondary rounded-xl font-bold">Actors</button>
             <button className="p-2 bg-secondary rounded-xl font-bold">Users</button>
             <button className="p-2 bg-secondary rounded-xl font-bold">Lists</button>
           </div>
         </div>
 
-        <div className="flex flex-col items-center">
-          <h1 className="">Trending</h1>
-
+        <div className="flex flex-col items-center gap-y-4">
+          <h1 className="text-2xl font-bold">Trending</h1>
+          <div className="flex gap-4 max-w-[1200px] overflow-x-auto">
+            {data.results.map((m: Movie) => (
+              <MovieCard movie={m} />
+            ))}
+          </div>
         </div>
 
         <div className="flex flex-col items-center">

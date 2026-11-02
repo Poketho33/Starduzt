@@ -4,6 +4,7 @@ import { Vibrant } from "node-vibrant/node";
 import Color from 'color';
 
 import { SearchByUrl } from '@/lib/tmdb/search';
+import { MovieByIdPartial } from "@/lib/types/movie";
 
 export const tmdbRouter = createTRPCRouter({
     // Search
@@ -25,7 +26,7 @@ export const tmdbRouter = createTRPCRouter({
                 query: z.int()
             }))
             .query(async ({ input }) => {
-                const url = `https://api.themoviedb.org/3/movie/${encodeURIComponent(input.query)}?append_to_response=credits,images,videos`;
+                const url = `https://api.themoviedb.org/3/movie/${encodeURIComponent(input.query)}?include_adult=false&append_to_response=credits,images,videos`;
               
                 const movie = await SearchByUrl({
                     tmdbUrl: url,
@@ -99,5 +100,22 @@ export const tmdbRouter = createTRPCRouter({
             return await SearchByUrl({
                 tmdbUrl: url,
             });
+        }),
+
+    getTrending: baseProcedure
+        .query(async () => {
+            const url = "https://api.themoviedb.org/3/trending/movie/week?include_adult=false&include_video=false&language=en-US&page=1&sort_by=popularity.desc";
+
+            const data = await SearchByUrl({
+                tmdbUrl: url,
+            });
+
+            return {
+                results: data.results.map((m: MovieByIdPartial) => ({
+                    tmdbId: m.id,
+                    imgURL: m.poster_path,
+                    title: m.title,
+                })),
+            };
         }),
 });
