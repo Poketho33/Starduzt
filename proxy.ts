@@ -23,7 +23,7 @@ export default async function proxy(request: NextRequest, ...rest: any[]) {
     script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${isDev ? " 'unsafe-eval'" : ''};
     style-src 'self' 'nonce-${nonce}';
     style-src-attr 'unsafe-inline';
-    img-src 'self' blob: data:;
+    img-src 'self' data: blob: https://image.tmdb.org https://img.youtube.com https://avatars.githubusercontent.com https://lh3.googleusercontent.com;
     font-src 'self';
     frame-src https://www.youtube-nocookie.com;
     object-src 'none';

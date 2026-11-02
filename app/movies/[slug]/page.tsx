@@ -55,12 +55,13 @@ export default async function MoviePage({
             {movie.backdrop_path && (
                 <div className="w-full h-[650px] absolute inset-0">
                     <Image
-                        src={`https://image.tmdb.org/t/p/original${movie.backdrop_path}`}
+                        src={`https://image.tmdb.org/t/p/w1920${movie.backdrop_path}`}
                         alt={`${movie.title} backdrop`}
                         fill
                         className='object-cover'
                         priority
                         fetchPriority='high'
+                        unoptimized
                     />
                     
                 </div>

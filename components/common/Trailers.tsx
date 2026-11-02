@@ -62,6 +62,7 @@ export default function Trending({ movie }: MovieTabsProps) {
                                                     ? "cursor-pointer rounded-xl border-4 border-white"
                                                     : "cursor-pointer rounded-xl"
                                             }
+                                            unoptimized
                                         />
                                     </div>
                                     <p className="mt-1 line-clamp-2 text-sm font-semibold">{video.name}</p>

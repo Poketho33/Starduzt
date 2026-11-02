@@ -69,6 +69,7 @@ export default function MovieTabs({ setActiveTab, movie }: MovieTabsProps) {
                         width={300}
                         height={130}
                         className='absolute bottom-0 left-0'
+                        unoptimized
                     />
                 ) : (
                     <div className="w-[300px] h-full flex items-center justify-center text-gray-400 text-xs select-none absolute top-0 left-0">
