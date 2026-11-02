@@ -122,15 +122,15 @@ export default function MovieTabs({ setActiveTab, movie }: MovieTabsProps) {
                             <div key={c.credit_id} className='flex items-center flex-col'>
                                 <div className="w-[125px] h-[125px] overflow-hidden rounded-full inset-0 flex items-center justify-center">
                                     {c.profile_path ? (
-                                        <Image
-                                            src={`https://image.tmdb.org/t/p/w200${c.profile_path}`}
-                                            alt={c.name}
-                                            height={125}
-                                            width={125}
-                                            style={{ objectFit: "cover" }}
-                                            className='pt-4 mb-2'
-                                            priority
-                                        />
+                                        <div className="relative size-[125px]">
+                                            <Image
+                                                src={`https://image.tmdb.org/t/p/w200${c.profile_path}`}
+                                                alt={c.name}
+                                                fill
+                                                sizes='125px'
+                                                className='object-cover object-[0_20%]'
+                                            />
+                                        </div>
                                     ) : (
                                         <div className="w-full h-full flex items-center justify-center bg-gray-600 text-black text-xs select-none">
                                             No Image

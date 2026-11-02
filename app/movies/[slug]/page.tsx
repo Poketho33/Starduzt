@@ -7,7 +7,7 @@ import { trpc } from "@/trpc/server";
 import Image from 'next/image';
 import { slugifyMovie } from '@/lib/tmdb/slugifyMovie';
 
-import MovieTabs from './MovieTabs';
+import MovieTabs from '@/components/common/MovieTabs';
 import ClientSide from './clientSide';
 
 import type { Genre, MovieById } from '@/lib/types/movie';

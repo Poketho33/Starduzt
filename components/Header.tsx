@@ -50,9 +50,10 @@ export default function Header() {
     <header className="w-full py-4 px-8 fixed z-40 pointer-events-none">
       <nav className="flex justify-between items-start">
         <Link href="/"
-          className="mt-2 pointer-events-auto text-2xl font-extrabold text-transparent bg-linear-162 from-foreground from-25% to-secondary to-95% bg-clip-text"
+          // className="mt-2 pointer-events-auto text-2xl font-extrabold text-transparent bg-linear-162 from-foreground from-25% to-secondary to-95% bg-clip-text"
+          className="mt-2 pointer-events-auto text-2xl font-extrabold "
         >
-          Starduzt
+          <span className='text-secondary'>Star</span>duzt
         </Link>
         <div className={`bg-secondary rounded-3xl shadow-[5px_5px_10px_rgba(0,0,0,0.15)] pointer-events-auto
           transition-[grid-template-rows] duration-500 ease-in-out 
