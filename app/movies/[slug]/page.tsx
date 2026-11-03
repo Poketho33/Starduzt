@@ -71,7 +71,7 @@ export default async function MoviePage({
                 className="relative h-[650px] p-8 pb-6 text-foreground flex flex-col justify-end bg-linear-to-r from-background from-20% to-transparent to-60%"
             >
                 <h1
-                    className='font-bold text-6xl max-w-[620px] max-h-[200px] line-clamp-3 mb-4 pb-1 overflow-hidden text-pretty'
+                    className='font-bold text-6xl max-w-[620px] max-h-[200px] line-clamp-3 mb-4 pb-1 overflow-hidden text-pretty font-notable'
                 >
                     {movie.title}
                 </h1>

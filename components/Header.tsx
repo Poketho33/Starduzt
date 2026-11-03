@@ -51,7 +51,7 @@ export default function Header() {
       <nav className="flex justify-between items-start">
         <Link href="/"
           // className="mt-2 pointer-events-auto text-2xl font-extrabold text-transparent bg-linear-162 from-foreground from-25% to-secondary to-95% bg-clip-text"
-          className="mt-2 pointer-events-auto text-2xl font-extrabold "
+          className="mt-2 pointer-events-auto text-2xl  font-notable"
         >
           <span className='text-secondary'>Star</span>duzt
         </Link>

@@ -41,7 +41,7 @@ export default function MovieTabs({ movie }: MovieTabsProps) {
 
     return (
         <div className="relative w-full min-h-[550px]">
-            <div className="flex justify-center p-8">
+            <div className="flex justify-center p-8 font-notable">
                 <button
                     ref={tabRefs.about}
                     onClick={() => setActiveTab("about")}

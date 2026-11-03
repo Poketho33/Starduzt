@@ -14,7 +14,7 @@ export default function PersonalSelection({ movies }: MovieTabsProps) {
 
   return (
     <div>
-      <p className="font-bold pb-4">Personal selection</p>
+      <p className="font-notable pb-4">Personal selection</p>
       <div className="flex flex-row space-x-4">
         {movies
           .map((item) => (

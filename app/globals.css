@@ -9,6 +9,8 @@
   --color-foreground: var(--foreground);
   --color-secondary: var(--secondary);
   --color-tertiary: var(--tertiary);
+
+  --font-notable: var(--font-notable);
 }
 
 :root {

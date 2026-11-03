@@ -16,7 +16,7 @@ export default function WatchList({ movies, username, watchlistCount }: MovieTab
     return (
         <div className="">
             <div className="flex font-bold pb-4 space-x-10">
-                <p className="">Watchlist ({watchlistCount})</p>
+                <p className="font-notable">Watchlist ({watchlistCount})</p>
                 <Link href={`/user/${encodeURIComponent(username)}/watchlist`} className="text-gray-400 underline">see all</Link>
             </div>
             <div className="flex flex-row space-x-4">

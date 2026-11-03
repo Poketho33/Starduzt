@@ -33,7 +33,7 @@ export default function Favorite({ favoriteMovies, personalSelection, username, 
     return (
         <div className="">
             <div className="flex font-bold pb-4 space-x-10">
-                <p className="">Favorites ({favoriteCount})</p>
+                <p className="font-notable">Favorites ({favoriteCount})</p>
                 <Link href={`/user/${encodeURIComponent(username)}/movies`} className="text-gray-400 underline">see all</Link>
             </div>
             <div className="flex flex-row space-x-4">

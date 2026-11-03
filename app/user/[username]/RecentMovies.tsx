@@ -15,7 +15,7 @@ export default function RecentMovies({ movies }: MovieTabsProps) {
 
     return (
         <div className="">
-            <p className="font-bold pb-4">Recently watched movies</p>
+            <p className="font-notable pb-4">Recently watched movies</p>
             <div className="flex flex-row space-x-4">
                 {movies.slice(0, 5).map((item, index) => (
                     <div key={index}>

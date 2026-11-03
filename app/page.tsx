@@ -12,9 +12,9 @@ export default async function Home() {
       <div className="w-full pt-[150px] px-8 space-y-20">
         {/* Welcome and search movie */}
         <div className="flex flex-col items-center gap-3 text-center">
-          <h1 className="text-5xl font-bold">Movies are better <span className='text-secondary'>together</span>.</h1>
+          <h1 className="text-5xl font-notable">Movies are better <span className='text-secondary'>together</span>.</h1>
           <p className="max-w-3xl text-lg text-gray-400 pt-2">
-            <span className="font-semibold text-white">Starduzt</span> is where fans
+            <span className="font-notable text-white"><span className='text-secondary'>Star</span>duzt</span> is where fans
             track their favorite movies, share lists and news, and turn any movie/serie into
             something special with custom art and code. Open-source and free.
           </p>
@@ -37,7 +37,7 @@ export default async function Home() {
         </div>
 
         <div className="flex flex-col items-center gap-y-4">
-          <h1 className="text-2xl font-bold">Trending</h1>
+          <h1 className="text-2xl font-notable">Trending</h1>
           <div className="flex gap-4 max-w-[1200px] overflow-x-auto">
             {data.results.map((m: Movie) => (
               <MovieCard movie={m} />
