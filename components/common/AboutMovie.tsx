@@ -130,6 +130,7 @@ export default function MovieTabs({ setActiveTab, movie }: MovieTabsProps) {
                                                 fill
                                                 sizes='125px'
                                                 className='object-cover object-[0_20%]'
+                                                unoptimized
                                             />
                                         </div>
                                     ) : (

@@ -81,7 +81,7 @@ export default function Credits({ movie }: MovieTabsProps) {
                                                 height={150}
                                                 width={120}
                                                 className='object-cover'
-                                                priority
+                                                unoptimized
                                             />
                                         ) : (
                                             <div className="w-full h-full flex items-center justify-center text-gray-400 text-xs select-none">
