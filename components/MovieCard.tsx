@@ -41,6 +41,7 @@ export default function MovieCard({ movie, size = "md" }: MovieTabsProps) {
                         fill
                         sizes={`${imageSizes[size]}`}
                         className='rounded-md'
+                        unoptimized
                     />
                 </div>
             ) : (

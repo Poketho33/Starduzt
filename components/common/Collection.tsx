@@ -28,7 +28,7 @@ export default function Collection({ movie }: MovieTabsProps) {
     
     return (
         <div className="px-16 py-10 flex flex-col items-center gap-y-8 w-full">
-            <h2 className="font-notable text-4xl">{collection.name}</h2>
+            <h2 className="font-notable text-2xl">{collection.name}</h2>
             <div className="w-full flex items-center justify-start gap-x-6 overflow-x-auto custom-scrollbar pb-3">
                 {collection.parts.map((part: Part) => (
                     <MovieCard

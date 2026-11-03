@@ -14,19 +14,17 @@ export default async function Home() {
         <div className="flex flex-col items-center gap-3 text-center">
           <h1 className="text-5xl font-notable">Movies are better <span className='text-secondary'>together</span>.</h1>
           <p className="max-w-3xl text-lg text-gray-400 pt-2">
-            <span className="font-notable text-white"><span className='text-secondary'>Star</span>duzt</span> is where fans
-            track their favorite movies, share lists and news, and turn any movie/serie into
-            something special with custom art and code. Open-source and free.
+            Track your favorite movies, share lists and news, and turn any movie/serie into something special with custom art and code. Open-source and free.
           </p>
         </div>
 
-        <div className="flex flex-col items-center">
-          <p className="">Find what you're looking for</p>
-          <div className="flex">
-            <p className="">-all-</p> 
-            <input type="text" className='border-2 border-secondary rounded-md px-1' />
+        <div className="flex flex-col items-center gap-2">
+          <p className="font-notable text-2xl">Find what you're looking for</p>
+          <div className="flex gap-2 w-full max-w-3xl">
+            <p className="p-2 bg-secondary rounded-xl font-bold">All</p> 
+            <input type="text" className='w-full bg-foreground text-background rounded-md px-1' />
           </div>
-          <p className="">Or go directly to</p>
+          <p className="text-gray-400 pt-2">Or go directly to</p>
           <div className="flex flex-row gap-4">
             <button className="p-2 bg-secondary rounded-xl font-bold">Movies</button>
             <button className="p-2 bg-secondary rounded-xl font-bold">Series</button>
@@ -46,15 +44,15 @@ export default async function Home() {
         </div>
 
         <div className="flex flex-col items-center">
-          <h1 className="">Meet the community</h1>
+          <h1 className="text-2xl font-notable">Meet the community</h1>
         </div>
 
         <div className="flex flex-col items-center">
-          <h1 className="">Popular lists</h1>
+          <h1 className="text-2xl font-notable">Popular lists</h1>
         </div>
         
         <div className="flex flex-col items-center">
-          <h1 className="">Latest news</h1>
+          <h1 className="text-2xl font-notable">Latest news</h1>
         </div>
       </div>
   );
