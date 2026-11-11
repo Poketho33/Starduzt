@@ -27,9 +27,9 @@ export default async function Home() {
           <p className="text-gray-400 pt-2">Or go directly to</p>
           <div className="flex flex-row gap-4">
             <button className="p-2 bg-secondary rounded-xl font-bold">Movies</button>
-            <button className="p-2 bg-secondary rounded-xl font-bold">Series</button>
-            <button className="p-2 bg-secondary rounded-xl font-bold">Actors</button>
-            <button className="p-2 bg-secondary rounded-xl font-bold">Users</button>
+            <button className="p-2 bg-secondary rounded-xl font-bold">Shows</button>
+            <button className="p-2 bg-secondary rounded-xl font-bold">People</button>
+            <button className="p-2 bg-secondary rounded-xl font-bold">Community</button>
             <button className="p-2 bg-secondary rounded-xl font-bold">Lists</button>
           </div>
         </div>

@@ -51,9 +51,25 @@ export default function Header() {
       <nav className="flex justify-between items-start">
         <Link href="/"
           // className="mt-2 pointer-events-auto text-2xl font-extrabold text-transparent bg-linear-162 from-foreground from-25% to-secondary to-95% bg-clip-text"
-          className="mt-2 pointer-events-auto text-2xl  font-notable"
+          className="mt-2 pointer-events-auto text-2xl  font-notable flex items-end"
         >
-          <span className='text-secondary'>Star</span>duzt
+          <span className='text-secondary'>Star</span>
+          <svg
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 20 20"
+              className="pointer-events-none h-6 w-6 fill-foreground"
+              aria-hidden="true"
+          >   
+              <defs>
+                  <path
+                      id="star"
+                      d="M0,-8 Q0.1,-0.1 8,0 Q0.1,0.1 0,8 Q-0.1,0.1 -8,0 Q-0.1,-0.1 0,-8Z"
+                  />
+              </defs>
+              <use href="#star" transform='translate(9 9) scale(1.2)'
+                  className="" />
+              </svg>
+          duzt
         </Link>
         <div className={`bg-secondary rounded-3xl shadow-[5px_5px_10px_rgba(0,0,0,0.15)] pointer-events-auto
           transition-[grid-template-rows] duration-500 ease-in-out 
@@ -162,10 +178,10 @@ export default function Header() {
                             <div className="w-[75px] h-[112px] relative">
                               {movie.poster_path ? (
                                 <Image
-                                  src={`https://image.tmdb.org/t/p/w300${movie.poster_path}`}
+                                  src={`https://image.tmdb.org/t/p/w200${movie.poster_path}`}
                                   alt={`${movie.title} poster`}
                                   fill
-                                  priority
+                                  unoptimized
                                   sizes="75px"
                                   className='rounded-md object-cover group-hover:shadow-[7px_7px_0px_-2px_rgba(256,256,256,1)] transition-shadow duration-300'
                                 />

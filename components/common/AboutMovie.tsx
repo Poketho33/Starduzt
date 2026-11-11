@@ -7,7 +7,7 @@ import Collection from './Collection';
 import type { TabKey } from './MovieTabs';
 
 type MovieTabsProps = {
-    setActiveTab: React.Dispatch<React.SetStateAction<TabKey>>;
+    setActiveTab: (tab: TabKey) => void;
     movie: MovieById;
 };
 
@@ -101,11 +101,12 @@ export default function MovieTabs({ setActiveTab, movie }: MovieTabsProps) {
 
                 {logo && (
                     <Image
-                        src={`https://image.tmdb.org/t/p/original${logo.file_path}`}
+                        src={`https://image.tmdb.org/t/p/w400${logo.file_path}`}
                         alt={`${movie.title} logo`}
                         width={350}
                         height={100}
                         className="absolute right-[30px] bottom-[30px]"
+                        unoptimized
                     />
                 )}
             </div>

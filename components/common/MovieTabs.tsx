@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useRef, useEffect } from "react";
+import { usePathname, useSearchParams } from "next/navigation";
 import type { MovieById } from "@/lib/types/movie";
 
 import AboutMovie from "./AboutMovie";
@@ -8,16 +9,31 @@ import Availability from "./Availability";
 import Credits from "./Credits";
 
 // all available tabs
-export type TabKey = "about" | "availability" | "credits" | "more_like_this";
+const TABS = ["about", "availability", "credits", "more_like_this"] as const;
+export type TabKey = (typeof TABS)[number];
+
+const isTabKey = (v: string | null): v is TabKey =>
+    TABS.includes(v as TabKey);
 
 type MovieTabsProps = {
     movie: MovieById;
 };
 
 export default function MovieTabs({ movie }: MovieTabsProps) {
-    const accentColor = movie.colors.vibrant;
+    // tab selection
+    const pathname = usePathname();
+    const searchParams = useSearchParams();
 
-    const [activeTab, setActiveTab] = useState<TabKey>("about");
+    const tabParam = searchParams.get("tab");
+    const activeTab: TabKey = isTabKey(tabParam) ? tabParam : "about";
+
+    const setActiveTab = (tab: TabKey) => {
+        const params = new URLSearchParams(searchParams.toString());
+        params.set("tab", tab);
+        window.history.replaceState(null, "", `${pathname}?${params.toString()}`);
+    };
+
+    // tab animation
     const [hoverTab, setHoverTab] = useState<TabKey | null>(null);
     const [underlineStyle, setUnderlineStyle] = useState<React.CSSProperties>({});
 
@@ -42,54 +58,27 @@ export default function MovieTabs({ movie }: MovieTabsProps) {
     return (
         <div className="relative w-full min-h-[550px]">
             <div className="flex justify-center p-8 font-notable">
-                <button
-                    ref={tabRefs.about}
-                    onClick={() => setActiveTab("about")}
-                    onMouseEnter={() => setHoverTab("about")}
-                    onMouseLeave={() => setHoverTab(null)}
-                    className={`pb-2 px-3 font-medium ${activeTab === "about" ? "text-white" : "text-gray-400"
+                {TABS.map((key) => (
+                    <button
+                        key={key}
+                        ref={tabRefs[key]}
+                        onClick={() => setActiveTab(key)}
+                        onMouseEnter={() => setHoverTab(key)}
+                        onMouseLeave={() => setHoverTab(null)}
+                        className={`pb-2 px-3 font-medium ${
+                            activeTab === key ? "text-white" : "text-gray-400"
                         }`}
-                >
-                    About
-                </button>
-                <button
-                    ref={tabRefs.availability}
-                    onClick={() => setActiveTab("availability")}
-                    onMouseEnter={() => setHoverTab("availability")}
-                    onMouseLeave={() => setHoverTab(null)}
-                    className={`pb-2 px-3 font-medium ${activeTab === "availability" ? "text-white" : "text-gray-400"
-                        }`}
-                >
-                    Availability
-                </button>
-                <button
-                    ref={tabRefs.credits}
-                    onClick={() => setActiveTab("credits")}
-                    onMouseEnter={() => setHoverTab("credits")}
-                    onMouseLeave={() => setHoverTab(null)}
-                    className={`pb-2 px-3 font-medium ${activeTab === "credits" ? "text-white" : "text-gray-400"
-                        }`}
-                >
-                    Credits
-                </button>
-                <button
-                    ref={tabRefs.more_like_this}
-                    onClick={() => setActiveTab("more_like_this")}
-                    onMouseEnter={() => setHoverTab("more_like_this")}
-                    onMouseLeave={() => setHoverTab(null)}
-                    className={`pb-2 px-3 font-medium ${activeTab === "more_like_this" ? "text-white" : "text-gray-400"
-                        }`}
-                >
-                    More like this
-                </button>
+                    >
+                        {key.replace(/_/g, " ")}
+                    </button>
+                ))}
             </div>
 
             <span
-                className="absolute h-[2px] bg-white transition-all duration-300 -mt-8"
+                className="absolute h-[2px] transition-all duration-300 -mt-8 bg-secondary"
                 style={{
                     width: underlineStyle.width,
                     left: underlineStyle.left,
-                    backgroundColor: accentColor,
                 }}
             />
 
