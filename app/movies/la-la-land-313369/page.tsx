@@ -7,9 +7,10 @@ import { trpc } from "@/trpc/server";
 import Image from 'next/image';
 
 import MovieTabs from '@/components/common/MovieTabs';
-import ClientSide from './clientSide';
+// import ClientSide from './clientSide';
 
 import type { Genre, MovieById } from '@/lib/types/movie';
+import UserMovieButtons from '@/components/common/UserMovieButtons';
 
 function formatRuntime(minutes?: number) {
     if (!minutes || minutes <= 0) return null;
@@ -20,7 +21,7 @@ function formatRuntime(minutes?: number) {
 
 const getMovie = cache(async (id: number) => {
     try {
-        return (await trpc.tmdb.searchMovieById({ query: id })) as MovieById;
+        return (await trpc.tmdb.getMovieDetails({ query: id })) as MovieById;
     } catch (e) {
         if (e instanceof TRPCError && (e.code === "NOT_FOUND" || e.code === "BAD_REQUEST")) notFound();
         throw e;
@@ -29,18 +30,30 @@ const getMovie = cache(async (id: number) => {
 
 export default async function MoviePage() {
     const id = 313369; // TMDBId
-    const movie = await getMovie(id);
+    const movieDetails = await getMovie(id);
     
-    const year = movie.release_date ? movie.release_date.split("-")[0] : "N/A";
-    const runtimeFormatted = formatRuntime(movie.runtime);
+    const year = movieDetails.release_date ? movieDetails.release_date.split("-")[0] : "N/A";
+    const runtimeFormatted = formatRuntime(movieDetails.runtime);
+
+    // promises
+    const movieCreditsPromise = trpc.tmdb.getCredits({ query: id });
+    const movieLogoPromise = trpc.tmdb.getLogo({ query: id });
+    const movieVideosPromise = trpc.tmdb.getVideos({ query: id });
+    
+    let movieCollectionPromise = null;
+    if (movieDetails.belongs_to_collection != null) {
+        movieCollectionPromise = trpc.tmdb.getCollection({ 
+            query: movieDetails.belongs_to_collection.id 
+        });
+    }
 
     return (
         <div className="relative">
-            {movie.backdrop_path && (
+            {movieDetails.backdrop_path && (
                 <div className="w-full h-[650px] absolute inset-0">
                     <Image
-                        src={`https://image.tmdb.org/t/p/original${movie.backdrop_path}`}
-                        alt={`${movie.title} backdrop`}
+                        src={`https://image.tmdb.org/t/p/original${movieDetails.backdrop_path}`}
+                        alt={`${movieDetails.title} backdrop`}
                         fill
                         className='object-cover'
                         priority
@@ -56,14 +69,14 @@ export default async function MoviePage() {
                 <h1
                     className='font-notable text-6xl max-w-[620px] max-h-[200px] line-clamp-3 mb-4 pb-1 overflow-hidden text-pretty'
                 >
-                    {movie.title}
+                    {movieDetails.title}
                 </h1>
                 <div className="flex flex-row gap-2 items-center justify-start">
                     <p className="mr-3">
                         {year}
                         {runtimeFormatted ? ` • ${runtimeFormatted}` : ""}
                     </p>
-                    {movie.genres && movie.genres.map((genre: Genre) => (
+                    {movieDetails.genres && movieDetails.genres.map((genre: Genre) => (
                         <p
                             key={genre.id}
                             className="bg-secondary inline-block text-gray-100 p-[6px] rounded-lg text-[0.9rem] font-medium bg-opacity-0"
@@ -72,13 +85,16 @@ export default async function MoviePage() {
                         </p>
                     ))}
                 </div>
-                <p className='max-w-[500px] font-semibold text-gray-400 mt-4'>{movie.tagline}</p>
+                <p className='max-w-[500px] font-semibold text-gray-400 mt-4'>{movieDetails.tagline}</p>
                 
-                <ClientSide movie={movie}/>
+                <UserMovieButtons movieId={movieDetails.id} />
                 <p className="text-xs text-gray-400">*custom page example*</p>
             </div>
 
-            <MovieTabs movie={movie} />
+            <MovieTabs movieDetails={movieDetails} 
+                movieCreditsPromise={movieCreditsPromise} movieLogoPromise={movieLogoPromise} 
+                movieVideosPromise={movieVideosPromise} movieCollectionPromise={movieCollectionPromise}
+            />
         </div>
     );
 }

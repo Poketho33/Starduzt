@@ -1,12 +1,11 @@
 import { z } from "zod";
 import { baseProcedure, createTRPCRouter } from '../init';
-import { Vibrant } from "node-vibrant/node";
-import Color from 'color';
 
 import { SearchByUrl } from '@/lib/tmdb/search';
 import { getMovieDetails, getMovieCredits, getMovieLogo, getMovieVideos, getMovieCollection, getMovieAvailability } from '@/lib/tmdb/getMovie';
-import { MovieByIdPartial, MovieLogo } from "@/lib/types/movie";
 import { getMovieColors } from "@/lib/tmdb/getColors";
+import { getTrending } from "@/lib/tmdb/getFeatured";
+import { TRPCError } from "@trpc/server";
 
 export const tmdbRouter = createTRPCRouter({
     // Search
@@ -102,7 +101,12 @@ export const tmdbRouter = createTRPCRouter({
             query: z.int().positive()
         }))
         .query(async ({ input }) => {
-            return getMovieLogo({ tmdbId: input.query });
+            try {
+                return await getMovieLogo({ tmdbId: input.query });
+            } catch (error) {
+                console.error("getLogo failed", input.query, error);
+                return null;
+            }
         }),
 
     getVideos: baseProcedure
@@ -122,20 +126,7 @@ export const tmdbRouter = createTRPCRouter({
             return getMovieAvailability({ tmdbId: input.query })
         }),
 
-    getTrending: baseProcedure
-        .query(async () => {
-            const url = "https://api.themoviedb.org/3/trending/movie/week?include_adult=false&include_video=false&language=en-US&page=1&sort_by=popularity.desc";
-
-            const data = await SearchByUrl({
-                tmdbUrl: url,
-            });
-
-            return {
-                results: data.results.map((m: MovieByIdPartial) => ({
-                    tmdbId: m.id,
-                    imgURL: m.poster_path,
-                    title: m.title,
-                })),
-            };
-        }),
+    getTrending: baseProcedure.query(async () => {
+        return getTrending();
+    }),
 });

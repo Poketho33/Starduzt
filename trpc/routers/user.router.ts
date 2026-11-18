@@ -9,6 +9,7 @@ import { GetUserProfile, GetUserProfileMovies, GetUserProfileWatchlist } from "@
 import { SearchByUrl } from '@/lib/tmdb/search';
 import { GetProfileMovie, RemoveStatusFromProfileMovie, SetStatusInProfileMovie } from "@/lib/user/profileMovie";
 import { GetNameTaken } from "@/lib/user/name";
+import { TRPCError } from "@trpc/server";
 
 const RESERVED = new Set(["admin", "api", "settings", "login", "logout", "signup", "register", "profile"]);
 
@@ -166,9 +167,21 @@ export const userRouter = createTRPCRouter({
       })
     )
     .query(async ({ input }) => {
-      return await GetUserProfile({
-        username: input.username
-      });
+      try {
+        return await GetUserProfile({ username: input.username });        
+      } catch (error: unknown) {
+          if (error instanceof TRPCError) {
+              throw error;
+          }
+
+          throw new TRPCError({
+              code: "INTERNAL_SERVER_ERROR",
+              message:
+                  error instanceof Error
+                      ? error.message
+                      : "Unexpected server error",
+          });
+      }
     }),
 
   getUserProfileMovies: baseProcedure

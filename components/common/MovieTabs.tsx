@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useRef, useEffect } from "react";
+import React, { useState, useRef, useEffect, Suspense } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import type { Collection, Credits, MovieByIdPartial, MovieLogoPartial, TMDBVideo } from "@/lib/types/movie";
 
@@ -97,7 +97,13 @@ export default function MovieTabs({ movieDetails, movieCreditsPromise, movieLogo
                 <Availability movie={movieDetails} />
             }
             {activeTab === "credits" &&
-                <CreditsSection movieCreditsPromise={movieCreditsPromise} />
+                <Suspense fallback={
+                    <>
+                        <p className="">Loading credits...</p>
+                    </>
+                }>
+                    <CreditsSection movieCreditsPromise={movieCreditsPromise} />
+                </Suspense>
             }
 
             {activeTab === "more_like_this" &&

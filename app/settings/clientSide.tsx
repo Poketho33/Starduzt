@@ -114,6 +114,7 @@ export default function SettingsPage({ profile }: {profile: ProfileFormProps}) {
                             height={250}
                             alt="user profile icon"
                             className='rounded-full'
+                            unoptimized
                         />
                         :
                         <div className="w-[250px] h-[250px] bg-gray-400"></div>

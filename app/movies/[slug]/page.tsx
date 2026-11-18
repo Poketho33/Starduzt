@@ -9,7 +9,7 @@ import { slugifyMovie } from '@/lib/tmdb/slugifyMovie';
 import MovieTabs from '@/components/common/MovieTabs';
 import Hero from '@/components/common/Hero';
 
-import type { MovieById, MovieByIdPartial } from '@/lib/types/movie';
+import type { MovieByIdPartial } from '@/lib/types/movie';
 
 type paramsType = Promise<{ slug: string }>;
 

@@ -14,19 +14,25 @@ type LogoProps = {
 export function Logo({ movieLogoPromise, movieTitle }: LogoProps) {
     const logo = use(movieLogoPromise);
 
+    if(!logo) return null;
+
     return (
-        <>
-            {logo && (
-                <Image
-                    src={`https://image.tmdb.org/t/p/w400${logo.file_path}`}
-                    alt={`${movieTitle} logo`}
-                    width={350}
-                    height={100}
-                    className="absolute right-[30px] bottom-[30px]"
-                    unoptimized
-                />
-            )}
-        </>
+        <div
+            className="relative mr-10 mb-6 max-w-full"
+            style={{
+                width: `min(${350}px, ${350 * logo.aspect_ratio}px)`,
+                aspectRatio: logo.aspect_ratio,
+            }}
+        >
+            <Image
+                src={`https://image.tmdb.org/t/p/w400${logo.file_path}`}
+                alt={`${movieTitle} logo`}
+                fill
+                sizes="350px"
+                className="object-contain"
+                unoptimized
+            />
+        </div>
     )
 }
 
@@ -181,6 +187,14 @@ export function Videos({ movieVideosPromise }: VideosProps) {
 export function CoreCast({ movieCreditsPromise } : CreditsProps ) {
     const credits = use(movieCreditsPromise);
     const cast = credits.cast ?? [];
+
+    if(cast.length === 0) {
+        return (
+            <div className="h-[100px] flex items-center justify-center">
+                <p className="-mt-6">Seems like this movie doesn't feature a cast...</p>
+            </div>
+        )
+    }
 
     return (
         <div className="flex flex-row gap-x-10 pb-10">

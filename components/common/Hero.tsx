@@ -36,7 +36,7 @@ export default function Collection({ movie }: Props) {
     return (
         <>
             {movie.backdrop_path && (
-                <div className="w-full h-[650px] absolute inset-0">
+                <div className="w-full h-[550px] xl:h-[650px] absolute inset-0">
                     <Image
                         src={`https://image.tmdb.org/t/p/w1920${movie.backdrop_path}`}
                         alt={`${movie.title} backdrop`}
@@ -51,10 +51,10 @@ export default function Collection({ movie }: Props) {
             )}
 
             <div
-                className="relative h-[650px] p-8 pb-6 text-foreground flex flex-col justify-end bg-linear-to-r from-background from-20% to-transparent to-60%"
+                className="relative h-[550px] xl:h-[650px] p-8 pb-6 text-foreground flex flex-col justify-end bg-linear-to-r from-background from-20% to-transparent to-60%"
             >
                 <h1
-                    className='font-bold text-6xl max-w-[800px] max-h-[200px] line-clamp-3 mb-4 pb-1 overflow-hidden text-pretty font-notable'
+                    className='font-bold text-4xl xl:text-6xl max-w-[600px] xl:max-w-[800px] max-h-[200px] line-clamp-3 mb-4 pb-1 overflow-hidden text-pretty font-notable'
                 >
                     {movie.title}
                 </h1>

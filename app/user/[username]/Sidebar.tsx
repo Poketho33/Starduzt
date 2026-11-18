@@ -8,11 +8,14 @@ import Activities from './Activities';
 import EditButton from './EditButton';
 
 type paramsType = {
-    username: string
+    usernamePromise: Promise<{ username: string }>;
 };
 
-export default async function Sidebar({ username }: paramsType) {
-    const { userProfile, activities } = await getProfile(username);
+export default async function Sidebar({ usernamePromise }: paramsType) {
+    const { username } = await usernamePromise;
+    const name = decodeURIComponent(username);
+
+    const { userProfile, activities } = await getProfile(name);
     if (!userProfile) notFound();
     
     return (
@@ -28,6 +31,7 @@ export default async function Sidebar({ username }: paramsType) {
                                     alt="user profile icon"
                                     className='rounded-full object-cover'
                                     unoptimized
+                                    priority
                                 />
                             }
                         </div>

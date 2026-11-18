@@ -61,13 +61,13 @@ export default function Credits({ movieCreditsPromise }: MovieTabsProps) {
                         {credits.crew
                             .map(c => (
                                 <div key={c.credit_id}>
-                                    <div className="w-[120px] h-[150px] overflow-hidden rounded-md inset-0 flex items-center justify-center pt-3 mb-2">
+                                    <div className="relative w-[120px] h-[150px] overflow-hidden rounded-md inset-0 flex items-center justify-center pt-3 mb-2">
                                         {c.profile_path ? (
                                             <Image
                                                 src={`https://image.tmdb.org/t/p/w200${c.profile_path}`}
                                                 alt={c.name}
-                                                height={150}
-                                                width={120}
+                                                fill
+                                                sizes='120px'
                                                 className='object-cover'
                                                 unoptimized
                                             />

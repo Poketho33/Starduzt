@@ -23,23 +23,24 @@ export default function AboutMovie({ setActiveTab, movieDetails, movieLogoPromis
 
     return (
         <>
-            <div className="relative w-full p-8 pb-12 min-h-[450px] flex justify-center mt-8">
+            <div className="w-full min-h-[450px] flex flex-row justify-between items-end mt-8">
                 {movieDetails.poster_path ? (
-                    <Image
-                        src={`https://image.tmdb.org/t/p/w300${movieDetails.poster_path}`}
-                        alt={`${movieDetails.title} poster`}
-                        width={300}
-                        height={130}
-                        className='absolute bottom-0 left-0'
-                        unoptimized
-                    />
+                    <div className="relative w-[300px] aspect-2/3">
+                        <Image
+                            src={`https://image.tmdb.org/t/p/w300${movieDetails.poster_path}`}
+                            alt={`${movieDetails.title} poster`}
+                            fill
+                            className='object-contain'
+                            unoptimized
+                        />
+                    </div>
                 ) : (
                     <div className="w-[300px] h-full flex items-center justify-center text-gray-400 text-xs select-none absolute top-0 left-0">
                         No Image
                     </div>
                 )}
 
-                <div className="max-w-[600px] px-5 space-y-12">
+                <div className="max-w-[600px] space-y-12 place-self-start mt-20">
                     {movieDetails.overview ? (
                         <p className=''>{movieDetails.overview}</p>
                     ) : (
