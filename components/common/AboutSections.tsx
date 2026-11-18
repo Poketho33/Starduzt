@@ -1,0 +1,247 @@
+'use client'
+
+import Image from 'next/image';
+import type { Collection, Credits, MovieLogoPartial, TMDBVideo } from "@/lib/types/movie";
+import { use, useEffect, useState } from 'react';
+import MovieCard from '../MovieCard';
+
+
+type LogoProps = {
+    movieLogoPromise: Promise<MovieLogoPartial | null>;
+    movieTitle: string;
+};
+
+export function Logo({ movieLogoPromise, movieTitle }: LogoProps) {
+    const logo = use(movieLogoPromise);
+
+    return (
+        <>
+            {logo && (
+                <Image
+                    src={`https://image.tmdb.org/t/p/w400${logo.file_path}`}
+                    alt={`${movieTitle} logo`}
+                    width={350}
+                    height={100}
+                    className="absolute right-[30px] bottom-[30px]"
+                    unoptimized
+                />
+            )}
+        </>
+    )
+}
+
+
+
+type CreditsProps = {
+    movieCreditsPromise: Promise<Credits>;
+}
+
+export function CoreCrew({ movieCreditsPromise } : CreditsProps ) {
+    const credits = use(movieCreditsPromise);
+
+    const crew = credits.crew ?? [];
+
+    const director = crew.find(p => p.job === "Director");
+
+    const writers = crew
+        .filter(p =>
+            ["Writer", "Screenplay", "Story"].includes(p.job)
+        )
+        .slice(0, 2);
+
+    const producer = crew.find(p => p.job === "Producer");
+
+    // Collect people
+    const people = [
+        director && { name: director.name, role: "Director" },
+        ...writers.map(w => ({ name: w.name, role: "Writer" })),
+        producer && { name: producer.name, role: "Producer" },
+    ].filter(Boolean) as { name: string; role: string }[];
+
+    // Group by name
+    const groupedPeople = Object.values(
+        people.reduce<Record<string, { name: string; roles: string[] }>>(
+            (acc, person) => {
+                if (!acc[person.name]) {
+                    acc[person.name] = { name: person.name, roles: [person.role] };
+                } else if (!acc[person.name].roles.includes(person.role)) {
+                    acc[person.name].roles.push(person.role);
+                }
+                return acc;
+            },
+            {}
+        )
+    );
+
+    const keyPeople = groupedPeople.slice(0, 6).map(p => ({
+        name: p.name,
+        role: p.roles.join(", "),
+      }));
+
+    return (
+        <div className="space-y-6">
+            <div className="gap-4 flex flex-wrap">
+                {keyPeople.map((person, index) => (
+                    <div key={index} className="inline-block px-4">
+                        <p className="inline-block pr-2">{person.name}</p>
+                        <div className="h-[2px] bg-secondary w-full"></div>
+                        <p className="text-sm opacity-50 pr-2">{person.role}</p>
+                    </div>
+                ))}
+            </div>
+        </div>
+    )
+}
+
+
+
+type VideosProps = {
+    movieVideosPromise: Promise<TMDBVideo[]>;
+}
+
+export function Videos({ movieVideosPromise }: VideosProps) {
+    const videos = use(movieVideosPromise);
+
+    const trailer =
+        videos.find(
+            (vid: TMDBVideo) =>
+                vid.type === "Trailer" &&
+                vid.official === true
+        ) ??
+        videos.find(
+            (vid: TMDBVideo) =>
+                vid.type === "Trailer"
+        );
+
+    const [selected, setSelected] = useState<TMDBVideo | null>(null);
+
+    useEffect(() => {
+        if (trailer) {
+            setSelected(trailer);
+        }
+    }, [trailer]);
+
+    if(videos.length === 0) return (
+        <div className='h-[200px] w-full flex items-center justify-center'>
+            <p className="text-center">No videos could be found</p>
+        </div>
+    )
+
+    return (
+        <div className="p-12 lg:px-16">
+            {!trailer && <p>No trailer found.</p>}
+
+            {selected && (
+                <div className="grid grid-cols-[1fr_150px] md:grid-cols-[1fr_150px] lg:grid-cols-[1fr_225px] xl:grid-cols-[1fr_300px] gap-x-8 lg:gap-x-16">
+                    <div className="aspect-video w-full min-w-0">
+                        <iframe
+                            className="h-full w-full rounded-xl"
+                            src={`https://www.youtube-nocookie.com/embed/${selected.key}?autoplay=0&playsinline=1`}
+                            title={selected.name}
+                            allowFullScreen
+                        />
+                    </div>
+
+                    <div className="relative">
+                        <div className="absolute inset-0 flex flex-col gap-2 lg:gap-4 overflow-y-auto">
+                            {videos.map((video: TMDBVideo) => (
+                                <div key={video.key} className="shrink-0">
+                                    <div className="w-[150px] md:w-[150px] lg:w-[225px] xl:w-[300px] aspect-video relative">
+                                        <Image
+                                            fill
+                                            sizes="300px"
+                                            title={video.name}
+                                            onClick={() => setSelected(video)}
+                                            src={`https://img.youtube.com/vi/${video.key}/mqdefault.jpg`}
+                                            alt={video.name}
+                                            className={
+                                                video === selected
+                                                    ? "cursor-pointer rounded-xl border-4 border-white"
+                                                    : "cursor-pointer rounded-xl"
+                                            }
+                                            unoptimized
+                                        />
+                                    </div>
+                                    <p className="mt-1 line-clamp-2 text-sm font-semibold">{video.name}</p>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+
+                    <h2 className="mt-1 line-clamp-1 text-xl font-bold">{selected.name}</h2>
+                </div>
+            )}
+        </div>
+    );
+}
+
+
+
+
+export function CoreCast({ movieCreditsPromise } : CreditsProps ) {
+    const credits = use(movieCreditsPromise);
+    const cast = credits.cast ?? [];
+
+    return (
+        <div className="flex flex-row gap-x-10 pb-10">
+            {cast
+                .slice(0, 5)
+                .map(c => (
+                    <div key={c.credit_id} className='flex items-center flex-col'>
+                        <div className="w-[125px] h-[125px] overflow-hidden rounded-full inset-0 flex items-center justify-center">
+                            {c.profile_path ? (
+                                <div className="relative size-[125px]">
+                                    <Image
+                                        src={`https://image.tmdb.org/t/p/w200${c.profile_path}`}
+                                        alt={c.name}
+                                        fill
+                                        sizes='125px'
+                                        className='object-cover object-[0_20%]'
+                                        unoptimized
+                                    />
+                                </div>
+                            ) : (
+                                <div className="w-full h-full flex items-center justify-center bg-gray-600 text-black text-xs select-none">
+                                    No Image
+                                </div>
+                            )}
+                        </div>
+                        <div className="">
+                            <p className="font-semibold">{c.name}</p>
+                            <p className="text-[0.9rem] text-gray-400">{c.character}</p>
+                        </div>
+                    </div>
+                ))}
+        </div>
+    )
+}
+
+
+
+type CollectionProps = {
+    movieCollectionPromise: Promise<Collection>;
+}
+
+export function Collection({ movieCollectionPromise } : CollectionProps ){
+    const collection = use(movieCollectionPromise);
+
+    if (!collection?.parts) return null;
+    
+    return (
+        <div className="px-16 py-10 flex flex-col items-center gap-y-8 w-full">
+            <h2 className="font-notable text-2xl">{collection.name}</h2>
+            <div className="w-full flex items-center justify-start gap-x-6 overflow-x-auto custom-scrollbar pb-3">
+                {collection.parts.map((part) => (
+                    <MovieCard
+                        key={part.id}
+                        movie={{
+                            tmdbId: part.id,
+                            title: part.title,
+                            imgURL: part.poster_path,
+                        }}
+                    />
+                ))}
+            </div>
+        </div>
+    );
+}

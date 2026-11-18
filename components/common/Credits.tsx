@@ -1,30 +1,18 @@
 'use client'
 
 import Image from 'next/image';
-import type { MovieById } from "@/lib/types/movie";
-
-type Credits = {
-    cast: Array<{
-        credit_id: string;
-        name: string;
-        character: string;
-        profile_path?: string;
-    }>;
-    crew: Array<{
-        credit_id: string;
-        name: string;
-        job: string;
-        profile_path?: string;
-    }>;
-};
+import type { Credits, MovieById } from "@/lib/types/movie";
+import { use } from 'react';
 
 type MovieTabsProps = {
-    movie: MovieById;
+    movieCreditsPromise: Promise<Credits>;
 };
 
-export default function Credits({ movie }: MovieTabsProps) {
-    const crewNum = movie.credits?.crew.length || 0;
-    const castNum = movie.credits?.cast.length || 0;
+export default function Credits({ movieCreditsPromise }: MovieTabsProps) {
+    const credits = use(movieCreditsPromise);
+
+    const crewNum = credits?.crew.length || 0;
+    const castNum = credits?.cast.length || 0;
 
     return (
         <div className='flex flex-row gap-x-12 px-12 py-6 w-full'>
@@ -33,9 +21,9 @@ export default function Credits({ movie }: MovieTabsProps) {
                     Cast ({castNum})
                 </h2>
 
-                {movie.credits && (
+                {credits && (
                     <div className="grid lg:grid-cols-4 gap-2 gap-y-4">
-                        {movie.credits.cast
+                        {credits.cast
                             .map(c => (
                                 <div key={c.credit_id}>
                                     <div className="w-[120px] h-[150px] overflow-hidden rounded-md inset-0 flex items-center justify-center pt-3 mb-2">
@@ -68,9 +56,9 @@ export default function Credits({ movie }: MovieTabsProps) {
                 <h2 className="text-xl font-semibold mb-4">
                     Crew ({crewNum})
                 </h2>
-                {movie.credits && (
+                {credits && (
                     <div className="grid lg:grid-cols-4 gap-2 gap-y-4">
-                        {movie.credits.crew
+                        {credits.crew
                             .map(c => (
                                 <div key={c.credit_id}>
                                     <div className="w-[120px] h-[150px] overflow-hidden rounded-md inset-0 flex items-center justify-center pt-3 mb-2">

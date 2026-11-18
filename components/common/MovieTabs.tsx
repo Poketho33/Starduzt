@@ -2,7 +2,7 @@
 
 import React, { useState, useRef, useEffect } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
-import type { Credits, MovieByIdPartial, MovieLogoPartial, TMDBVideo } from "@/lib/types/movie";
+import type { Collection, Credits, MovieByIdPartial, MovieLogoPartial, TMDBVideo } from "@/lib/types/movie";
 
 import AboutMovie from "./AboutMovie";
 import Availability from "./Availability";
@@ -19,10 +19,11 @@ type MovieTabsProps = {
     movieDetails: MovieByIdPartial;
     movieCreditsPromise: Promise<Credits>;
     movieLogoPromise: Promise<MovieLogoPartial | null>;
-    movieVideosPromise: Promise<TMDBVideo>;
+    movieVideosPromise: Promise<TMDBVideo[]>;
+    movieCollectionPromise: Promise<Collection> | null;
 };
 
-export default function MovieTabs({ movieDetails, movieCreditsPromise, movieLogoPromise, movieVideosPromise }: MovieTabsProps) {
+export default function MovieTabs({ movieDetails, movieCreditsPromise, movieLogoPromise, movieVideosPromise, movieCollectionPromise }: MovieTabsProps) {
     // tab selection
     const pathname = usePathname();
     const searchParams = useSearchParams();
@@ -86,15 +87,18 @@ export default function MovieTabs({ movieDetails, movieCreditsPromise, movieLogo
             />
 
             {activeTab === "about" &&
-                <AboutMovie setActiveTab={setActiveTab} movieDetails={movieDetails} movieLogoPromise={movieLogoPromise} />
+                <AboutMovie setActiveTab={setActiveTab} movieDetails={movieDetails} 
+                    movieLogoPromise={movieLogoPromise} movieCreditsPromise={movieCreditsPromise} 
+                    movieVideosPromise={movieVideosPromise} movieCollectionPromise={movieCollectionPromise}
+                />
             }
 
-            {/* {activeTab === "availability" &&
-                <Availability movie={movie}/>
+            {activeTab === "availability" &&
+                <Availability movie={movieDetails} />
             }
             {activeTab === "credits" &&
-                <CreditsSection movie={movie} />
-            } */}
+                <CreditsSection movieCreditsPromise={movieCreditsPromise} />
+            }
 
             {activeTab === "more_like_this" &&
                 <p>More like more_like_this content here...</p>

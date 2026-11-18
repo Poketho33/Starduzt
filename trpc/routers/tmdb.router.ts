@@ -4,7 +4,7 @@ import { Vibrant } from "node-vibrant/node";
 import Color from 'color';
 
 import { SearchByUrl } from '@/lib/tmdb/search';
-import { getMovieDetails, getMovieCredits, getMovieLogo, getMovieVideos } from '@/lib/tmdb/getMovie';
+import { getMovieDetails, getMovieCredits, getMovieLogo, getMovieVideos, getMovieCollection, getMovieAvailability } from '@/lib/tmdb/getMovie';
 import { MovieByIdPartial, MovieLogo } from "@/lib/types/movie";
 import { getMovieColors } from "@/lib/tmdb/getColors";
 
@@ -80,16 +80,12 @@ export const tmdbRouter = createTRPCRouter({
             };
         }),
 
-    getMovieCollection: baseProcedure
+    getCollection: baseProcedure
         .input(z.object({
-            collectionId: z.number().int().positive(),
+            query: z.int().positive()
         }))
         .query(async ({ input }) => {
-            const url = `https://api.themoviedb.org/3/collection/${input.collectionId}`;
-
-            return await SearchByUrl({
-                tmdbUrl: url,
-            });
+            return getMovieCollection({ collectionId: input.query })
         }),
 
     // Crew
@@ -120,14 +116,10 @@ export const tmdbRouter = createTRPCRouter({
     // Availability
     getAvailability: baseProcedure
         .input(z.object({
-            query: z.int(),
+            query: z.int().positive(),
         }))
         .query(async ({ input }) => {
-            const url = `https://api.themoviedb.org/3/movie/${input.query}/watch/providers`;
-
-            return await SearchByUrl({
-                tmdbUrl: url,
-            });
+            return getMovieAvailability({ tmdbId: input.query })
         }),
 
     getTrending: baseProcedure

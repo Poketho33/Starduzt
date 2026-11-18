@@ -13,6 +13,12 @@ export type Genre = {
 export type Collection = {
     id: number;
     name: string;
+    parts: {
+        id: number;
+        title: string;
+        release_date: string;
+        poster_path: string;
+    }[];
 };
 
 export type TMDBVideo = {

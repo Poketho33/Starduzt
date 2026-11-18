@@ -1,6 +1,6 @@
 'use client'
 
-import type { MovieById } from "@/lib/types/movie";
+import type { MovieByIdPartial } from "@/lib/types/movie";
 import { trpc } from '@/trpc/client';
 import { useMemo, useState } from "react";
 import Image from "next/image";
@@ -16,7 +16,7 @@ polyfillCountryFlagEmojis();
 ISOcountries.registerLocale(en);
 
 type MovieTabsProps = {
-    movie: MovieById;
+    movie: MovieByIdPartial;
 };
 
 function isoToFlagEmoji(iso: string) {

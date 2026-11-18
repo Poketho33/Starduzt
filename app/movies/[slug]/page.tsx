@@ -38,12 +38,22 @@ export default async function MoviePage({ params, }: { params: paramsType; }) {
     const movieCreditsPromise = trpc.tmdb.getCredits({ query: id });
     const movieLogoPromise = trpc.tmdb.getLogo({ query: id });
     const movieVideosPromise = trpc.tmdb.getVideos({ query: id });
+    
+    let movieCollectionPromise = null;
+    if (movieDetails.belongs_to_collection != null) {
+        movieCollectionPromise = trpc.tmdb.getCollection({ 
+            query: movieDetails.belongs_to_collection.id 
+        });
+    }
 
 
     return (
         <div className="relative">
             <Hero movie={movieDetails} />
-            <MovieTabs movieDetails={movieDetails} movieCreditsPromise={movieCreditsPromise} movieLogoPromise={movieLogoPromise} movieVideosPromise={movieVideosPromise} />
+            <MovieTabs movieDetails={movieDetails} 
+                movieCreditsPromise={movieCreditsPromise} movieLogoPromise={movieLogoPromise} 
+                movieVideosPromise={movieVideosPromise} movieCollectionPromise={movieCollectionPromise}
+            />
         </div>
     );
 }

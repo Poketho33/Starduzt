@@ -2,12 +2,10 @@
 
 import { Suspense } from 'react';
 import Image from 'next/image';
-import type { MovieByIdPartial, MovieLogoPartial } from "@/lib/types/movie";
+import type { Collection as CollectionType, Credits, MovieByIdPartial, MovieLogoPartial, TMDBVideo } from "@/lib/types/movie";
 
-import Trailers from './Trailers';
 import Awards from './Awards';
-import Collection from './Collection';
-import Logo from './Logo';
+import { Logo, CoreCrew, Videos, CoreCast, Collection } from './AboutSections';
 
 import type { TabKey } from './MovieTabs';
 
@@ -15,55 +13,13 @@ type MovieTabsProps = {
     setActiveTab: (tab: TabKey) => void;
     movieDetails: MovieByIdPartial;
     movieLogoPromise: Promise<MovieLogoPartial | null>;
+    movieCreditsPromise: Promise<Credits>;
+    movieVideosPromise: Promise<TMDBVideo[]>;
+    movieCollectionPromise: Promise<CollectionType> | null;
 };
 
 
-export default function AboutMovie({ setActiveTab, movieDetails, movieLogoPromise }: MovieTabsProps) {
-    // // check for english logo if available
-    // const logo =
-    //     movie.images?.logos?.find(l => l.iso_639_1 === 'en') ??
-    //     movie.images?.logos?.[0] ??
-    //     null;
-
-    // const crew = movie.credits?.crew ?? [];
-    // const cast = movie.credits?.cast ?? [];
-
-    // const director = crew.find(p => p.job === "Director");
-
-    // const writers = crew
-    //     .filter(p =>
-    //         ["Writer", "Screenplay", "Story"].includes(p.job)
-    //     )
-    //     .slice(0, 2);
-
-    // const producer = crew.find(p => p.job === "Producer");
-
-    // // Collect people
-    // const people = [
-    //     director && { name: director.name, role: "Director" },
-    //     ...writers.map(w => ({ name: w.name, role: "Writer" })),
-    //     producer && { name: producer.name, role: "Producer" },
-    // ].filter(Boolean) as { name: string; role: string }[];
-
-    // // Group by name
-    // const groupedPeople = Object.values(
-    //     people.reduce<Record<string, { name: string; roles: string[] }>>(
-    //         (acc, person) => {
-    //             if (!acc[person.name]) {
-    //                 acc[person.name] = { name: person.name, roles: [person.role] };
-    //             } else if (!acc[person.name].roles.includes(person.role)) {
-    //                 acc[person.name].roles.push(person.role);
-    //             }
-    //             return acc;
-    //         },
-    //         {}
-    //     )
-    // );
-
-    // const keyPeople = groupedPeople.slice(0, 6).map(p => ({
-    //     name: p.name,
-    //     role: p.roles.join(", "),
-    //   }));
+export default function AboutMovie({ setActiveTab, movieDetails, movieLogoPromise, movieCreditsPromise, movieVideosPromise, movieCollectionPromise }: MovieTabsProps) {
 
     return (
         <>
@@ -90,19 +46,11 @@ export default function AboutMovie({ setActiveTab, movieDetails, movieLogoPromis
                         <p className=''>No description for this movie</p>
                     )}
 
-                    {/* {movie.credits && (
-                        <div className="space-y-6">
-                            <div className="gap-4 flex flex-wrap">
-                                {keyPeople.map((person, index) => (
-                                    <div key={index} className="inline-block px-4">
-                                        <p className="inline-block pr-2">{person.name}</p>
-                                        <div className="h-[2px] bg-secondary w-full"></div>
-                                        <p className="text-sm opacity-50 pr-2">{person.role}</p>
-                                    </div>
-                                ))}
-                            </div>
-                        </div>
-                    )} */}
+                    <Suspense fallback={
+                        <></>
+                    }>
+                        <CoreCrew movieCreditsPromise={movieCreditsPromise} />
+                    </Suspense>
                 </div>
 
                 <Suspense fallback={
@@ -111,48 +59,41 @@ export default function AboutMovie({ setActiveTab, movieDetails, movieLogoPromis
                     <Logo movieLogoPromise={movieLogoPromise} movieTitle={movieDetails.title} />
                 </Suspense>
             </div>
-            {/* <div className="min-h-[200px]" style={{ backgroundColor: movie.colors.vibrant }}>
-                <Trailers movie={movie} />
-            </div> */}
+
+            <div className="min-h-[200px] bg-secondary">
+                <Suspense fallback={
+                    <div className='h-[200px] w-full flex items-center justify-center'>
+                        <p className="text-center">Loading videos...</p>
+                    </div>
+                }>
+                    <Videos movieVideosPromise={movieVideosPromise} />
+                </Suspense>
+            </div>
 
             {/* Main Cast */}
-            {/* <div className="py-8 flex flex-col items-center gap-y-4 relative">
-                <h2 className="text-2xl font-notable">Main Cast</h2>
-                <div className="flex flex-row gap-x-10 pb-10">
-                    {movie.credits?.cast
-                        .slice(0, 5)
-                        .map(c => (
-                            <div key={c.credit_id} className='flex items-center flex-col'>
-                                <div className="w-[125px] h-[125px] overflow-hidden rounded-full inset-0 flex items-center justify-center">
-                                    {c.profile_path ? (
-                                        <div className="relative size-[125px]">
-                                            <Image
-                                                src={`https://image.tmdb.org/t/p/w200${c.profile_path}`}
-                                                alt={c.name}
-                                                fill
-                                                sizes='125px'
-                                                className='object-cover object-[0_20%]'
-                                                unoptimized
-                                            />
-                                        </div>
-                                    ) : (
-                                        <div className="w-full h-full flex items-center justify-center bg-gray-600 text-black text-xs select-none">
-                                            No Image
-                                        </div>
-                                    )}
-                                </div>
-                                <div className="">
-                                    <p className="font-semibold">{c.name}</p>
-                                    <p className="text-[0.9rem] text-gray-400">{c.character}</p>
-                                </div>
-                            </div>
-                        ))}
-                </div>
+            <div className="py-8 flex flex-col items-center gap-y-4 relative">
+                <h2 className="text-2xl font-notable">Core Cast</h2>
+                <Suspense fallback={
+                    <div>
+                        <p className="">Loading core cast...</p>
+                    </div>
+                }>
+                    <CoreCast movieCreditsPromise={movieCreditsPromise} />
+                </Suspense>
                 <p onClick={() => setActiveTab("credits")} className="absolute bottom-4 right-[100px] border-b-2 cursor-pointer">Full Cast & Crew</p>
-            </div> */}
+            </div>
 
-            {/* <Awards movieId={movie.id} />
-            <Collection movie={movie} /> */}
+            <Awards movieId={movieDetails.id} />
+            
+            {movieCollectionPromise &&
+                <Suspense fallback={
+                    <>
+                        <p className="">Loading collection</p>
+                    </>
+                }>
+                    <Collection movieCollectionPromise={movieCollectionPromise} />
+                </Suspense>
+            }
         </>
     )
 }
