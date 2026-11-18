@@ -11,8 +11,10 @@ type paramsType = {
     searchParams: Promise<{ 
         order?: string,
         select?: string, 
+        page?: string,
     }>;
 };
+const isPageParam = (v: string) => /^[1-9]\d*$/.test(v);
 
 export default async function UserMoviesPage({
     params,
@@ -20,11 +22,12 @@ export default async function UserMoviesPage({
 }: paramsType ) {
     const { username } = await params;
     const name = decodeURIComponent(username);
-    const { order, select } = await searchParams;
+    const { order, select, page } = await searchParams;
 
     if (
         (order !== undefined && !isOrderType(order)) ||
-        (select !== undefined && !isSelectType(select))
+        (select !== undefined && !isSelectType(select)) ||
+        (page !== undefined && !isPageParam(page))
     ) {
         redirect(`/user/${username}/movies`);
     }
@@ -34,7 +37,10 @@ export default async function UserMoviesPage({
     return (
         <HydrateClient>
             <div className='flex flex-col space-y-8 items-center xl:items-start pt-4 xl:pt-0'>
-                <ClientSide username={name} />
+                <ClientSide username={name} 
+                    // initialOrder={order} initialSelect={select} initialPage={page} 
+                    initialOrder={"asc"} initialSelect={["select"]} initialPage={1} 
+                />
             </div>
         </HydrateClient>
     )

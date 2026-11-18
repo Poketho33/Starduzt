@@ -6,10 +6,13 @@ import type { Movie } from "@/lib/types/movie";
 import type { Rating } from "@/lib/types/movieButtons";
 
 import MovieCard from '@/components/MovieCard';
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 
 type Props = {
     username: string;
+    initialOrder: string;
+    initialSelect: string[];
+    initialPage: number;
 }
 
 type CombinedMovie = {
@@ -20,7 +23,11 @@ type CombinedMovie = {
 };
 
 
-export default function clientSide({ username }: Props) {
+export default function clientSide({ username, initialOrder, initialSelect, initialPage }: Props) {
+
+    const [order, setOrder] = useState(initialOrder);
+    const [select, setSelect] = useState(initialSelect);
+    const [page, setPage] = useState(initialPage);
 
     const { data, error } = trpc.user.getUserProfileMovies.useQuery({ username });
 

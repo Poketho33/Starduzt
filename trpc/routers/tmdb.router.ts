@@ -4,7 +4,9 @@ import { Vibrant } from "node-vibrant/node";
 import Color from 'color';
 
 import { SearchByUrl } from '@/lib/tmdb/search';
-import { MovieByIdPartial } from "@/lib/types/movie";
+import { getMovieDetails, getMovieCredits, getMovieLogo, getMovieVideos } from '@/lib/tmdb/getMovie';
+import { MovieByIdPartial, MovieLogo } from "@/lib/types/movie";
+import { getMovieColors } from "@/lib/tmdb/getColors";
 
 export const tmdbRouter = createTRPCRouter({
     // Search
@@ -21,52 +23,66 @@ export const tmdbRouter = createTRPCRouter({
         }),
 
     // About
-    searchMovieById: baseProcedure
-            .input(z.object({
-                query: z.int()
-            }))
-            .query(async ({ input }) => {
-                const url = `https://api.themoviedb.org/3/movie/${encodeURIComponent(input.query)}?include_adult=false&append_to_response=credits,images,videos`;
+    // searchMovieById: baseProcedure
+    //         .input(z.object({
+    //             query: z.int().positive()
+    //         }))
+    //         .query(async ({ input }) => {
+    //             // const url = `https://api.themoviedb.org/3/movie/${encodeURIComponent(input.query)}?include_adult=false&append_to_response=credits,images,videos`;
               
-                const movie = await SearchByUrl({
-                    tmdbUrl: url,
-                });
+    //             const movieDetails = await getMovieDetails({ tmdbId: input.query })
+    //             const movieCreditsPromise = await getMovieCredits({ tmdbId: input.query });
 
-                let colors;
+    //             let colors;
 
-                if (movie.backdrop_path) {
-                    try {
-                        const imageUrl = `https://image.tmdb.org/t/p/original${movie.backdrop_path}`;
-                        const imgRes = await fetch(imageUrl);
-                        const arrayBuffer = await imgRes.arrayBuffer();
-                        const buffer = Buffer.from(arrayBuffer);
-                        const palette = await Vibrant.from(buffer).getPalette();
-                        colors = {
-                            vibrant: Color(palette.Vibrant?.hex || 'rgb(222, 184, 88)').darken(0.2).desaturate(0.6).string(),
-                            darkMuted: Color(palette.DarkMuted?.hex || 'rgb(123, 47, 11)').desaturate(0.4).string(),
-                        };
-                    } catch {
-                        colors = {
-                            vibrant: 'rgb(221, 192, 120)',
-                            darkMuted: 'rgb(77, 54, 43)',
-                        };
-                    }
-                }else{
-                    colors = {
-                        vibrant: 'rgb(221, 192, 120)',
-                        darkMuted: 'rgb(77, 54, 43)'
-                    };
-                }
-                return {
-                    ...movie,
-                    colors,
-                    videos: movie.videos?.results ?? []
-                };
-            }),
+    //             if (movieDetails.backdrop_path) {
+    //                 try {
+    //                     const imageUrl = `https://image.tmdb.org/t/p/original${movie.backdrop_path}`;
+    //                     const imgRes = await fetch(imageUrl);
+    //                     const arrayBuffer = await imgRes.arrayBuffer();
+    //                     const buffer = Buffer.from(arrayBuffer);
+    //                     const palette = await Vibrant.from(buffer).getPalette();
+    //                     colors = {
+    //                         vibrant: Color(palette.Vibrant?.hex || 'rgb(222, 184, 88)').darken(0.2).desaturate(0.6).string(),
+    //                         darkMuted: Color(palette.DarkMuted?.hex || 'rgb(123, 47, 11)').desaturate(0.4).string(),
+    //                     };
+    //                 } catch {
+    //                     colors = {
+    //                         vibrant: 'rgb(221, 192, 120)',
+    //                         darkMuted: 'rgb(77, 54, 43)',
+    //                     };
+    //                 }
+    //             }else{
+    //                 colors = {
+    //                     vibrant: 'rgb(221, 192, 120)',
+    //                     darkMuted: 'rgb(77, 54, 43)'
+    //                 };
+    //             }
+    //             return {
+    //                 ...movieDetails,
+    //                 ...movieCreditsPromise,
+    //                 colors,
+    //                 videos: movie.videos?.results ?? []
+    //             };
+    //         }),
+            
+    getMovieDetails: baseProcedure 
+        .input(z.object({
+            query: z.int().positive()
+        }))
+        .query(async ({ input }) => {
+            const movieDetails = await getMovieDetails({ tmdbId: input.query })
+            const colors = await getMovieColors(movieDetails.backdrop_path);
+
+            return {
+                ...movieDetails,
+                colors,
+            };
+        }),
 
     getMovieCollection: baseProcedure
         .input(z.object({
-            collectionId: z.number().int(),
+            collectionId: z.number().int().positive(),
         }))
         .query(async ({ input }) => {
             const url = `https://api.themoviedb.org/3/collection/${input.collectionId}`;
@@ -77,16 +93,28 @@ export const tmdbRouter = createTRPCRouter({
         }),
 
     // Crew
-    searchCrew: baseProcedure
+    getCredits: baseProcedure
         .input(z.object({
-            query: z.int()
+            query: z.int().positive()
         }))
         .query(async ({ input }) => {
-            const url = `https://api.themoviedb.org/3/movie/${encodeURIComponent(input.query)}/credits`;
+            return getMovieCredits({ tmdbId: input.query })
+        }),
 
-            return await SearchByUrl({
-                tmdbUrl: url,
-            });
+    getLogo: baseProcedure
+        .input(z.object({
+            query: z.int().positive()
+        }))
+        .query(async ({ input }) => {
+            return getMovieLogo({ tmdbId: input.query });
+        }),
+
+    getVideos: baseProcedure
+        .input(z.object({
+            query: z.int().positive()
+        }))
+        .query(async ({ input }) => {
+            return getMovieVideos({ tmdbId: input.query })
         }),
 
     // Availability

@@ -139,6 +139,7 @@ export default function Header() {
                           height={45}
                           alt="user profile icon"
                           className='rounded-full'
+                          unoptimized
                         />
                       }
                     </button>

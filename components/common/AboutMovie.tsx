@@ -1,71 +1,77 @@
+'use client'
+
+import { Suspense } from 'react';
 import Image from 'next/image';
-import type { MovieById } from "@/lib/types/movie";
+import type { MovieByIdPartial, MovieLogoPartial } from "@/lib/types/movie";
+
 import Trailers from './Trailers';
 import Awards from './Awards';
 import Collection from './Collection';
+import Logo from './Logo';
 
 import type { TabKey } from './MovieTabs';
 
 type MovieTabsProps = {
     setActiveTab: (tab: TabKey) => void;
-    movie: MovieById;
+    movieDetails: MovieByIdPartial;
+    movieLogoPromise: Promise<MovieLogoPartial | null>;
 };
 
 
-export default function MovieTabs({ setActiveTab, movie }: MovieTabsProps) {
-    // check for english logo if available
-    const logo =
-        movie.images?.logos?.find(l => l.iso_639_1 === 'en') ??
-        movie.images?.logos?.[0] ??
-        null;
+export default function AboutMovie({ setActiveTab, movieDetails, movieLogoPromise }: MovieTabsProps) {
+    // // check for english logo if available
+    // const logo =
+    //     movie.images?.logos?.find(l => l.iso_639_1 === 'en') ??
+    //     movie.images?.logos?.[0] ??
+    //     null;
 
-    const crew = movie.credits?.crew ?? [];
-    const cast = movie.credits?.cast ?? [];
+    // const crew = movie.credits?.crew ?? [];
+    // const cast = movie.credits?.cast ?? [];
 
-    const director = crew.find(p => p.job === "Director");
+    // const director = crew.find(p => p.job === "Director");
 
-    const writers = crew
-        .filter(p =>
-            ["Writer", "Screenplay", "Story"].includes(p.job)
-        )
-        .slice(0, 2);
+    // const writers = crew
+    //     .filter(p =>
+    //         ["Writer", "Screenplay", "Story"].includes(p.job)
+    //     )
+    //     .slice(0, 2);
 
-    const producer = crew.find(p => p.job === "Producer");
+    // const producer = crew.find(p => p.job === "Producer");
 
-    // Collect people
-    const people = [
-        director && { name: director.name, role: "Director" },
-        ...writers.map(w => ({ name: w.name, role: "Writer" })),
-        producer && { name: producer.name, role: "Producer" },
-    ].filter(Boolean) as { name: string; role: string }[];
+    // // Collect people
+    // const people = [
+    //     director && { name: director.name, role: "Director" },
+    //     ...writers.map(w => ({ name: w.name, role: "Writer" })),
+    //     producer && { name: producer.name, role: "Producer" },
+    // ].filter(Boolean) as { name: string; role: string }[];
 
-    // Group by name
-    const groupedPeople = Object.values(
-        people.reduce<Record<string, { name: string; roles: string[] }>>(
-            (acc, person) => {
-                if (!acc[person.name]) {
-                    acc[person.name] = { name: person.name, roles: [person.role] };
-                } else if (!acc[person.name].roles.includes(person.role)) {
-                    acc[person.name].roles.push(person.role);
-                }
-                return acc;
-            },
-            {}
-        )
-    );
+    // // Group by name
+    // const groupedPeople = Object.values(
+    //     people.reduce<Record<string, { name: string; roles: string[] }>>(
+    //         (acc, person) => {
+    //             if (!acc[person.name]) {
+    //                 acc[person.name] = { name: person.name, roles: [person.role] };
+    //             } else if (!acc[person.name].roles.includes(person.role)) {
+    //                 acc[person.name].roles.push(person.role);
+    //             }
+    //             return acc;
+    //         },
+    //         {}
+    //     )
+    // );
 
-    const keyPeople = groupedPeople.slice(0, 6).map(p => ({
-        name: p.name,
-        role: p.roles.join(", "),
-      }));
+    // const keyPeople = groupedPeople.slice(0, 6).map(p => ({
+    //     name: p.name,
+    //     role: p.roles.join(", "),
+    //   }));
 
     return (
         <>
             <div className="relative w-full p-8 pb-12 min-h-[450px] flex justify-center mt-8">
-                {movie.poster_path ? (
+                {movieDetails.poster_path ? (
                     <Image
-                        src={`https://image.tmdb.org/t/p/w300${movie.poster_path}`}
-                        alt={`${movie.title} poster`}
+                        src={`https://image.tmdb.org/t/p/w300${movieDetails.poster_path}`}
+                        alt={`${movieDetails.title} poster`}
                         width={300}
                         height={130}
                         className='absolute bottom-0 left-0'
@@ -78,13 +84,13 @@ export default function MovieTabs({ setActiveTab, movie }: MovieTabsProps) {
                 )}
 
                 <div className="max-w-[600px] px-5 space-y-12">
-                    {movie.overview ? (
-                        <p className=''>{movie.overview}</p>
+                    {movieDetails.overview ? (
+                        <p className=''>{movieDetails.overview}</p>
                     ) : (
                         <p className=''>No description for this movie</p>
                     )}
 
-                    {movie.credits && (
+                    {/* {movie.credits && (
                         <div className="space-y-6">
                             <div className="gap-4 flex flex-wrap">
                                 {keyPeople.map((person, index) => (
@@ -96,26 +102,21 @@ export default function MovieTabs({ setActiveTab, movie }: MovieTabsProps) {
                                 ))}
                             </div>
                         </div>
-                    )}
+                    )} */}
                 </div>
 
-                {logo && (
-                    <Image
-                        src={`https://image.tmdb.org/t/p/w400${logo.file_path}`}
-                        alt={`${movie.title} logo`}
-                        width={350}
-                        height={100}
-                        className="absolute right-[30px] bottom-[30px]"
-                        unoptimized
-                    />
-                )}
+                <Suspense fallback={
+                    <></>
+                }>
+                    <Logo movieLogoPromise={movieLogoPromise} movieTitle={movieDetails.title} />
+                </Suspense>
             </div>
-            <div className="min-h-[200px]" style={{ backgroundColor: movie.colors.vibrant }}>
+            {/* <div className="min-h-[200px]" style={{ backgroundColor: movie.colors.vibrant }}>
                 <Trailers movie={movie} />
-            </div>
+            </div> */}
 
             {/* Main Cast */}
-            <div className="py-8 flex flex-col items-center gap-y-4 relative">
+            {/* <div className="py-8 flex flex-col items-center gap-y-4 relative">
                 <h2 className="text-2xl font-notable">Main Cast</h2>
                 <div className="flex flex-row gap-x-10 pb-10">
                     {movie.credits?.cast
@@ -148,10 +149,10 @@ export default function MovieTabs({ setActiveTab, movie }: MovieTabsProps) {
                         ))}
                 </div>
                 <p onClick={() => setActiveTab("credits")} className="absolute bottom-4 right-[100px] border-b-2 cursor-pointer">Full Cast & Crew</p>
-            </div>
+            </div> */}
 
-            <Awards movieId={movie.id} />
-            <Collection movie={movie} />
+            {/* <Awards movieId={movie.id} />
+            <Collection movie={movie} /> */}
         </>
     )
 }

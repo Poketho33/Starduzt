@@ -44,12 +44,16 @@ export type Credits = {
     }>;
 };
 
-export type MovieLogo = {
+export type MovieLogoPartial = {
     file_path: string;
+    aspect_ratio: number;
+}; 
+
+export type MovieLogo = MovieLogoPartial & {
     width: number;
     height: number;
-    aspect_ratio: number;
     iso_639_1: string | null;
+    vote_average: number;
 };
 
 export type MovieByIdPartial = {

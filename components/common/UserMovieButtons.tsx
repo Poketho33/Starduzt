@@ -9,14 +9,13 @@ import WatchlistButton from "@/components/movieButtons/watchlist";
 import SeenButton from "@/components/movieButtons/seen";
 import RatingButton from "@/components/movieButtons/rating";
 
-import type { MovieById } from '@/lib/types/movie';
 import type { Rating } from "@/lib/types/movieButtons";
 
 type HeaderProps = {
-    movie: MovieById;
+    movieId: number;
 };
 
-export default function UserMovieButtons({ movie } : HeaderProps) {
+export default function UserMovieButtons({ movieId } : HeaderProps) {
     const { data: session } = authClient.useSession();
 
     const [mounted, setMounted] = useState(false);
@@ -26,18 +25,18 @@ export default function UserMovieButtons({ movie } : HeaderProps) {
 
     // TRPC user states
     const TRPC_SET_STATUS_IN_PROFILE_MOVIE = trpc.user.setStatusInProfileMovie.useMutation({
-        onSuccess: () => utils.user.getProfileMovie.invalidate({ tmdbId: movie.id }),
-        onSettled: () => utils.user.getProfileMovie.invalidate({ tmdbId: movie.id }),
-        onError: () => utils.user.getProfileMovie.invalidate({ tmdbId: movie.id }),
+        onSuccess: () => utils.user.getProfileMovie.invalidate({ tmdbId: movieId }),
+        onSettled: () => utils.user.getProfileMovie.invalidate({ tmdbId: movieId }),
+        onError: () => utils.user.getProfileMovie.invalidate({ tmdbId: movieId }),
     });
     const TRPC_REMOVE_STATUS_FROM_PROFILE_MOVIE = trpc.user.removeStatusFromProfileMovie.useMutation({
-        onSuccess: () => utils.user.getProfileMovie.invalidate({ tmdbId: movie.id }),
-        onSettled: () => utils.user.getProfileMovie.invalidate({ tmdbId: movie.id }),
-        onError: () => utils.user.getProfileMovie.invalidate({ tmdbId: movie.id }),
+        onSuccess: () => utils.user.getProfileMovie.invalidate({ tmdbId: movieId }),
+        onSettled: () => utils.user.getProfileMovie.invalidate({ tmdbId: movieId }),
+        onError: () => utils.user.getProfileMovie.invalidate({ tmdbId: movieId }),
     });
     const { data: data_profile, isLoading: isLoading_profile } = trpc.user.getProfileMovie.useQuery(
-        { tmdbId: movie.id },
-        { enabled: !!session && !!movie.id }
+        { tmdbId: movieId },
+        { enabled: !!session && !!movieId }
     );
 
     const isLoggedIn = mounted && !!session;
@@ -48,18 +47,6 @@ export default function UserMovieButtons({ movie } : HeaderProps) {
     const [rewatchCounter, setRewatchCounter] = useState(0);
     const [watchlist, setWatchlist] = useState(false);
     const [rating, setRating] = useState<Rating>(null);
-
-    // change colors globally
-    useEffect(() => {
-        document.documentElement.style.setProperty(
-            "--secondary",
-            movie.colors.vibrant
-        );
-        document.documentElement.style.setProperty(
-            "--tertiary",
-            movie.colors.darkMuted
-        );
-    }, [movie.colors]);
 
     useEffect(() => {
         if (!isLoading_profile && data_profile) {
@@ -76,18 +63,18 @@ export default function UserMovieButtons({ movie } : HeaderProps) {
     function handleFavoriteToggle() {
         setFavorite((prev) => !prev);
         if (!favorite) {
-            TRPC_SET_STATUS_IN_PROFILE_MOVIE.mutate({ tmdbId: movie.id, updateType: "favorited" });
+            TRPC_SET_STATUS_IN_PROFILE_MOVIE.mutate({ tmdbId: movieId, updateType: "favorited" });
         } else {
-            TRPC_REMOVE_STATUS_FROM_PROFILE_MOVIE.mutate({ tmdbId: movie.id, updateType: "favorited" });
+            TRPC_REMOVE_STATUS_FROM_PROFILE_MOVIE.mutate({ tmdbId: movieId, updateType: "favorited" });
         }
     }
 
     function handleWatchlistToggle() {
         setWatchlist((prev) => !prev);
         if (!watchlist) {
-            TRPC_SET_STATUS_IN_PROFILE_MOVIE.mutate({ tmdbId: movie.id, updateType: "watchlisted" });
+            TRPC_SET_STATUS_IN_PROFILE_MOVIE.mutate({ tmdbId: movieId, updateType: "watchlisted" });
         } else {
-            TRPC_REMOVE_STATUS_FROM_PROFILE_MOVIE.mutate({ tmdbId: movie.id, updateType: "watchlisted" });
+            TRPC_REMOVE_STATUS_FROM_PROFILE_MOVIE.mutate({ tmdbId: movieId, updateType: "watchlisted" });
         }
     }
 
@@ -95,7 +82,7 @@ export default function UserMovieButtons({ movie } : HeaderProps) {
         if(rewatchCounter > 0){
             setRewatchCounter((c) => c - 1);
             TRPC_REMOVE_STATUS_FROM_PROFILE_MOVIE.mutate({
-                tmdbId: movie.id,
+                tmdbId: movieId,
                 updateType: "rewatched",
             });
             return;
@@ -104,12 +91,12 @@ export default function UserMovieButtons({ movie } : HeaderProps) {
         setSeen((prev) => !prev);
         if (!seen) {
             TRPC_SET_STATUS_IN_PROFILE_MOVIE.mutate({
-                tmdbId: movie.id,
+                tmdbId: movieId,
                 updateType: "seen",
             });
         } else {
             TRPC_REMOVE_STATUS_FROM_PROFILE_MOVIE.mutate({
-                tmdbId: movie.id,
+                tmdbId: movieId,
                 updateType: "seen",
             });
         }
@@ -118,7 +105,7 @@ export default function UserMovieButtons({ movie } : HeaderProps) {
     function handleSeenLongPress() {
         setRewatchCounter((c) => c + 1);
         TRPC_SET_STATUS_IN_PROFILE_MOVIE.mutate({
-            tmdbId: movie.id,
+            tmdbId: movieId,
             updateType: "rewatched",
         });
     }
@@ -128,9 +115,9 @@ export default function UserMovieButtons({ movie } : HeaderProps) {
         setRating(next);
 
         if (next === null) {
-            TRPC_REMOVE_STATUS_FROM_PROFILE_MOVIE.mutate({ tmdbId: movie.id, updateType: prev! });
+            TRPC_REMOVE_STATUS_FROM_PROFILE_MOVIE.mutate({ tmdbId: movieId, updateType: prev! });
         } else {
-            TRPC_SET_STATUS_IN_PROFILE_MOVIE.mutate({ tmdbId: movie.id, updateType: next });
+            TRPC_SET_STATUS_IN_PROFILE_MOVIE.mutate({ tmdbId: movieId, updateType: next });
         }
     }
 

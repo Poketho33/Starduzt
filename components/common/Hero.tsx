@@ -1,9 +1,10 @@
 'use client'
 
-import type { MovieById, Genre } from "@/lib/types/movie";
+import type { Genre, MovieByIdPartial } from "@/lib/types/movie";
 import Image from "next/image";
 
 import UserMovieButtons from "./UserMovieButtons";
+import { useEffect } from "react";
 
 export function formatRuntime(minutes?: number) {
     if (!minutes || minutes <= 0) return null;
@@ -12,13 +13,25 @@ export function formatRuntime(minutes?: number) {
     return `${h}h${m.toString().padStart(2, "0")}`;
 }
 
-type MovieTabsProps = {
-    movie: MovieById;
+type Props = {
+    movie: MovieByIdPartial;
 };
 
-export default function Collection({ movie }: MovieTabsProps) {
+export default function Collection({ movie }: Props) {
     const year = movie.release_date ? movie.release_date.split("-")[0] : "N/A";
     const runtimeFormatted = formatRuntime(movie.runtime);
+
+    // change colors globally
+    useEffect(() => {
+        document.documentElement.style.setProperty(
+            "--secondary",
+            movie.colors.vibrant
+        );
+        document.documentElement.style.setProperty(
+            "--tertiary",
+            movie.colors.darkMuted
+        );
+    }, [movie.colors]);
     
     return (
         <>
@@ -41,7 +54,7 @@ export default function Collection({ movie }: MovieTabsProps) {
                 className="relative h-[650px] p-8 pb-6 text-foreground flex flex-col justify-end bg-linear-to-r from-background from-20% to-transparent to-60%"
             >
                 <h1
-                    className='font-bold text-6xl max-w-[620px] max-h-[200px] line-clamp-3 mb-4 pb-1 overflow-hidden text-pretty font-notable'
+                    className='font-bold text-6xl max-w-[800px] max-h-[200px] line-clamp-3 mb-4 pb-1 overflow-hidden text-pretty font-notable'
                 >
                     {movie.title}
                 </h1>
@@ -61,7 +74,7 @@ export default function Collection({ movie }: MovieTabsProps) {
                 </div>
                 <p className='max-w-[500px] font-semibold text-gray-400 mt-4'>{movie.tagline}</p>
                 
-                <UserMovieButtons movie={movie}/>
+                <UserMovieButtons movieId={movie.id}/>
             </div>
         </>
     );

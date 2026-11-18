@@ -2,11 +2,11 @@
 
 import React, { useState, useRef, useEffect } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
-import type { MovieById } from "@/lib/types/movie";
+import type { Credits, MovieByIdPartial, MovieLogoPartial, TMDBVideo } from "@/lib/types/movie";
 
 import AboutMovie from "./AboutMovie";
 import Availability from "./Availability";
-import Credits from "./Credits";
+import CreditsSection from "./Credits";
 
 // all available tabs
 const TABS = ["about", "availability", "credits", "more_like_this"] as const;
@@ -16,10 +16,13 @@ const isTabKey = (v: string | null): v is TabKey =>
     TABS.includes(v as TabKey);
 
 type MovieTabsProps = {
-    movie: MovieById;
+    movieDetails: MovieByIdPartial;
+    movieCreditsPromise: Promise<Credits>;
+    movieLogoPromise: Promise<MovieLogoPartial | null>;
+    movieVideosPromise: Promise<TMDBVideo>;
 };
 
-export default function MovieTabs({ movie }: MovieTabsProps) {
+export default function MovieTabs({ movieDetails, movieCreditsPromise, movieLogoPromise, movieVideosPromise }: MovieTabsProps) {
     // tab selection
     const pathname = usePathname();
     const searchParams = useSearchParams();
@@ -83,15 +86,15 @@ export default function MovieTabs({ movie }: MovieTabsProps) {
             />
 
             {activeTab === "about" &&
-                <AboutMovie setActiveTab={setActiveTab} movie={movie}/>
+                <AboutMovie setActiveTab={setActiveTab} movieDetails={movieDetails} movieLogoPromise={movieLogoPromise} />
             }
 
-            {activeTab === "availability" &&
+            {/* {activeTab === "availability" &&
                 <Availability movie={movie}/>
             }
             {activeTab === "credits" &&
-                <Credits movie={movie} />
-            }
+                <CreditsSection movie={movie} />
+            } */}
 
             {activeTab === "more_like_this" &&
                 <p>More like more_like_this content here...</p>

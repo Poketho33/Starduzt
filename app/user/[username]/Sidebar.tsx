@@ -27,6 +27,7 @@ export default async function Sidebar({ username }: paramsType) {
                                     fill
                                     alt="user profile icon"
                                     className='rounded-full object-cover'
+                                    unoptimized
                                 />
                             }
                         </div>

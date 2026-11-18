@@ -1,11 +1,6 @@
 import { TRPCError } from "@trpc/server";
 
-export async function SearchByUrl({
-    tmdbUrl
-}: {
-    tmdbUrl: string;
-}) {
-    // use cache wont work since the trpc looks at headers for auth
+export async function SearchByUrl({ tmdbUrl } : {tmdbUrl: string}) {
     // 'use cache'
     try {
         const res = await fetch(tmdbUrl, {
