@@ -15,7 +15,7 @@ export default async function UserLayout({ params, children }: {
     const usernamePromise = params;
     
     return (
-        <div className="w-full pt-[130px] pb-[75px] px-[50px] md:px-[75px] 2xl:space-x-20 xl:space-x-12 flex xl:flex-row flex-col items-center xl:items-start xl:justify-center">
+        <div className="w-full pt-[130px] pb-[75px] px-12 md:px-20 gap-12 2xl:gap-26 xl:gap-12 flex xl:flex-row flex-col items-center xl:items-start xl:justify-center">
             {/* Left side items */}
             <Suspense fallback={<SidebarSkeleton />}>
                 <Sidebar usernamePromise={usernamePromise} />

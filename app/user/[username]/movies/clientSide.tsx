@@ -7,11 +7,12 @@ import type { Rating } from "@/lib/types/movieButtons";
 
 import MovieCard from '@/components/MovieCard';
 import { useMemo, useState } from "react";
+import { movieSortingOrderTypes, movieSortingSelectTypes } from "@/lib/types/movieSorting";
 
 type Props = {
     username: string;
-    initialOrder: string;
-    initialSelect: string[];
+    initialOrder: movieSortingOrderTypes;
+    initialSelect: movieSortingSelectTypes[];
     initialPage: number;
 }
 
@@ -29,7 +30,7 @@ export default function clientSide({ username, initialOrder, initialSelect, init
     const [select, setSelect] = useState(initialSelect);
     const [page, setPage] = useState(initialPage);
 
-    const { data, error } = trpc.user.getUserProfileMovies.useQuery({ username });
+    const { data, error } = trpc.user.getUserProfileMovies.useQuery({ username, page, select, order });
 
     const movies = useMemo(() => {
         const lists = data?.userProfileMovies.profileMovies;
@@ -66,7 +67,7 @@ export default function clientSide({ username, initialOrder, initialSelect, init
     return (
         <div className='flex flex-col space-y-8 items-center xl:items-start pt-4 xl:pt-20'>
             <div className="bg-gray-500 w-full h-[2px] min-w-[750px]"></div>
-            <div className="flex flex-wrap gap-6">
+            <div className="flex flex-wrap gap-4">
                 {movies.map((item) => 
                     <div key={item.movie.tmdbId}>
                         <MovieCard movie={item.movie} size="sm" />

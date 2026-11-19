@@ -9,6 +9,23 @@ export function isOrderType(value: string): value is movieSortingOrderTypes {
   return (zodMovieSortingOrderTypes as readonly string[]).includes(value);
 }
 
-export function isSelectType(value: string): value is movieSortingSelectTypes {
+export function isSelectItemType(value: string): value is movieSortingSelectTypes {
   return (zodMovieSortingSelectTypes as readonly string[]).includes(value);
+}
+
+export function parseSelectValues(param: string | string[]): string[] {
+  const rawList = Array.isArray(param) ? param : [param];
+  return rawList.flatMap((entry) => entry.split(",")).filter(Boolean);
+}
+
+export function isUniqueSelectTypes( values: readonly string[] ): values is movieSortingSelectTypes[] {
+  const seen = new Set<string>();
+
+  for (const item of values) {
+    if (!isSelectItemType(item)) return false;
+    if (seen.has(item)) return false;
+    seen.add(item);
+  }
+
+  return true;
 }

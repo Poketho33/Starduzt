@@ -10,8 +10,7 @@ import { SearchByUrl } from '@/lib/tmdb/search';
 import { GetProfileMovie, RemoveStatusFromProfileMovie, SetStatusInProfileMovie } from "@/lib/user/profileMovie";
 import { GetNameTaken } from "@/lib/user/name";
 import { TRPCError } from "@trpc/server";
-
-const RESERVED = new Set(["admin", "api", "settings", "login", "logout", "signup", "register", "profile"]);
+import { zodMovieSortingOrderTypes, zodMovieSortingSelectTypes } from "@/lib/types/movieSorting";
 
 export const userRouter = createTRPCRouter({
 
@@ -188,6 +187,9 @@ export const userRouter = createTRPCRouter({
     .input(
       z.object({
         username: usernameSchema,
+        page: z.int().positive(),
+        select: z.array(z.enum(zodMovieSortingSelectTypes)),
+        order: z.enum(zodMovieSortingOrderTypes),
       })
     )
     .query(async ({ input }) => {

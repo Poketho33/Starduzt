@@ -16,7 +16,7 @@ type HeaderProps = {
 };
 
 export default function UserMovieButtons({ movieId } : HeaderProps) {
-    const { data: session } = authClient.useSession();
+    const { data: session, isPending: isSessionPending } = authClient.useSession();
 
     const [mounted, setMounted] = useState(false);
     useEffect(() => setMounted(true), []);
@@ -26,12 +26,10 @@ export default function UserMovieButtons({ movieId } : HeaderProps) {
     // TRPC user states
     const TRPC_SET_STATUS_IN_PROFILE_MOVIE = trpc.user.setStatusInProfileMovie.useMutation({
         onSuccess: () => utils.user.getProfileMovie.invalidate({ tmdbId: movieId }),
-        onSettled: () => utils.user.getProfileMovie.invalidate({ tmdbId: movieId }),
         onError: () => utils.user.getProfileMovie.invalidate({ tmdbId: movieId }),
     });
     const TRPC_REMOVE_STATUS_FROM_PROFILE_MOVIE = trpc.user.removeStatusFromProfileMovie.useMutation({
         onSuccess: () => utils.user.getProfileMovie.invalidate({ tmdbId: movieId }),
-        onSettled: () => utils.user.getProfileMovie.invalidate({ tmdbId: movieId }),
         onError: () => utils.user.getProfileMovie.invalidate({ tmdbId: movieId }),
     });
     const { data: data_profile, isLoading: isLoading_profile } = trpc.user.getProfileMovie.useQuery(
@@ -61,8 +59,9 @@ export default function UserMovieButtons({ movieId } : HeaderProps) {
 
     // Button Toggles
     function handleFavoriteToggle() {
-        setFavorite((prev) => !prev);
-        if (!favorite) {
+        const nextFavorite = !favorite;
+        setFavorite(nextFavorite);
+        if (nextFavorite) {
             TRPC_SET_STATUS_IN_PROFILE_MOVIE.mutate({ tmdbId: movieId, updateType: "favorited" });
         } else {
             TRPC_REMOVE_STATUS_FROM_PROFILE_MOVIE.mutate({ tmdbId: movieId, updateType: "favorited" });
@@ -70,8 +69,9 @@ export default function UserMovieButtons({ movieId } : HeaderProps) {
     }
 
     function handleWatchlistToggle() {
-        setWatchlist((prev) => !prev);
-        if (!watchlist) {
+        const nextWatchlist = !watchlist;
+        setWatchlist(nextWatchlist);
+        if (nextWatchlist) {
             TRPC_SET_STATUS_IN_PROFILE_MOVIE.mutate({ tmdbId: movieId, updateType: "watchlisted" });
         } else {
             TRPC_REMOVE_STATUS_FROM_PROFILE_MOVIE.mutate({ tmdbId: movieId, updateType: "watchlisted" });
@@ -79,8 +79,9 @@ export default function UserMovieButtons({ movieId } : HeaderProps) {
     }
 
     function handleSeenToggle() {
-        if(rewatchCounter > 0){
-            setRewatchCounter((c) => c - 1);
+        const nextRewatchCounter = rewatchCounter - 1;
+        if(nextRewatchCounter >= 0){
+            setRewatchCounter(nextRewatchCounter);
             TRPC_REMOVE_STATUS_FROM_PROFILE_MOVIE.mutate({
                 tmdbId: movieId,
                 updateType: "rewatched",
@@ -88,8 +89,9 @@ export default function UserMovieButtons({ movieId } : HeaderProps) {
             return;
         }
 
-        setSeen((prev) => !prev);
-        if (!seen) {
+        const nextSeen = !seen;
+        setSeen(nextSeen);
+        if (nextSeen) {
             TRPC_SET_STATUS_IN_PROFILE_MOVIE.mutate({
                 tmdbId: movieId,
                 updateType: "seen",
@@ -119,6 +121,25 @@ export default function UserMovieButtons({ movieId } : HeaderProps) {
         } else {
             TRPC_SET_STATUS_IN_PROFILE_MOVIE.mutate({ tmdbId: movieId, updateType: next });
         }
+    }
+
+    const isWaitingForInitialData =
+        !mounted ||
+        isSessionPending ||
+        (!!session && isLoading_profile && !data_profile);
+    
+    if (isWaitingForInitialData) {
+        return (
+            <div
+                aria-hidden="true"
+                className="my-5 relative flex gap-x-4"
+            >
+                <div className="w-[45px] h-[45px] bg-gray-700 rounded-md animate-pulse" />
+                <div className="w-[45px] h-[45px] bg-gray-700 rounded-md animate-pulse" />
+                <div className="w-[45px] h-[45px] bg-gray-700 rounded-md animate-pulse" />
+                <div className="w-[45px] h-[45px] bg-gray-700 rounded-md animate-pulse" />
+            </div>
+        );
     }
 
     return (

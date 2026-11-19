@@ -2,7 +2,7 @@ import 'server-only'
 
 import { redirect } from 'next/navigation';
 import { HydrateClient, trpc } from '@/trpc/server';
-import { isOrderType, isSelectType } from '@/lib/types/movieSorting';
+import { isOrderType, isUniqueSelectTypes, movieSortingOrderTypes, movieSortingSelectTypes, parseSelectValues } from '@/lib/types/movieSorting';
 
 import ClientSide from './clientSide';
 
@@ -14,7 +14,13 @@ type paramsType = {
         page?: string,
     }>;
 };
+
 const isPageParam = (v: string) => /^[1-9]\d*$/.test(v);
+
+function parsePageParam(v: string): number | null {
+  const num = Number(v);
+  return Number.isSafeInteger(num) ? num : null;
+}
 
 export default async function UserMoviesPage({
     params,
@@ -24,22 +30,35 @@ export default async function UserMoviesPage({
     const name = decodeURIComponent(username);
     const { order, select, page } = await searchParams;
 
-    if (
-        (order !== undefined && !isOrderType(order)) ||
-        (select !== undefined && !isSelectType(select)) ||
-        (page !== undefined && !isPageParam(page))
-    ) {
-        redirect(`/user/${username}/movies`);
+    // default to 1
+    let validPage = 0;
+    if(page === undefined || !isPageParam(page)) { validPage = 1 }
+    else { 
+        const parsedPage = parsePageParam(page);
+        validPage = parsedPage ? parsedPage : 1;
+    };
+
+    // default to seenAt_desc
+    let validOrder: movieSortingOrderTypes = "seenAt_desc";
+    if(order !== undefined && isOrderType(order)) { validOrder = order };
+
+    // default to seen
+    let validSelect: movieSortingSelectTypes[] = ["seen"];
+    if(select !== undefined){
+        const parsedSelect = parseSelectValues(select);
+        if(parsedSelect.length !== 0 && isUniqueSelectTypes(parsedSelect)) { validSelect = parsedSelect };
     }
 
-    await trpc.user.getUserProfileMovies.prefetch({ username: name });
+
+    // const validSelect: movieSortingSelectTypes[] = select !== undefined ? parsedSelect : [];
+
+    await trpc.user.getUserProfileMovies.prefetch({ username: name, page: validPage, select: validSelect, order: validOrder });
     
     return (
         <HydrateClient>
             <div className='flex flex-col space-y-8 items-center xl:items-start pt-4 xl:pt-0'>
                 <ClientSide username={name} 
-                    // initialOrder={order} initialSelect={select} initialPage={page} 
-                    initialOrder={"asc"} initialSelect={["select"]} initialPage={1} 
+                    initialOrder={validOrder} initialSelect={validSelect} initialPage={validPage} 
                 />
             </div>
         </HydrateClient>
