@@ -193,9 +193,26 @@ export const userRouter = createTRPCRouter({
       })
     )
     .query(async ({ input }) => {
-      return await GetUserProfileMovies({
-        username: input.username
-      });
+      try {
+        return await GetUserProfileMovies({
+          username: input.username,
+          page: input.page,
+          select: input.select,
+          order: input.order,
+        }); 
+      } catch (error) {
+        if (error instanceof TRPCError) {
+            throw error;
+        }
+
+        throw new TRPCError({
+            code: "INTERNAL_SERVER_ERROR",
+            message:
+                error instanceof Error
+                    ? error.message
+                    : "Unexpected server error",
+        });
+      }
     }),
 
   getUserProfileWatchlist: baseProcedure

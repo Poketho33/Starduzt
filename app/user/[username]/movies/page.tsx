@@ -1,6 +1,5 @@
 import 'server-only'
 
-import { redirect } from 'next/navigation';
 import { HydrateClient, trpc } from '@/trpc/server';
 import { isOrderType, isUniqueSelectTypes, movieSortingOrderTypes, movieSortingSelectTypes, parseSelectValues } from '@/lib/types/movieSorting';
 
@@ -49,8 +48,6 @@ export default async function UserMoviesPage({
         if(parsedSelect.length !== 0 && isUniqueSelectTypes(parsedSelect)) { validSelect = parsedSelect };
     }
 
-
-    // const validSelect: movieSortingSelectTypes[] = select !== undefined ? parsedSelect : [];
 
     await trpc.user.getUserProfileMovies.prefetch({ username: name, page: validPage, select: validSelect, order: validOrder });
     

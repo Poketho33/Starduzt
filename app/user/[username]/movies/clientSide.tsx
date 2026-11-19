@@ -16,14 +16,6 @@ type Props = {
     initialPage: number;
 }
 
-type CombinedMovie = {
-    movie: Movie;
-    rating: Rating;
-    seen: boolean;
-    favorite: boolean;
-};
-
-
 export default function clientSide({ username, initialOrder, initialSelect, initialPage }: Props) {
 
     const [order, setOrder] = useState(initialOrder);
@@ -31,44 +23,14 @@ export default function clientSide({ username, initialOrder, initialSelect, init
     const [page, setPage] = useState(initialPage);
 
     const { data, error } = trpc.user.getUserProfileMovies.useQuery({ username, page, select, order });
-
-    const movies = useMemo(() => {
-        const lists = data?.userProfileMovies.profileMovies;
-        if (!lists) return [];
-
-        const map = new Map<number, CombinedMovie>();
-
-        for(const m of lists.seen){
-            map.set(m.movie.tmdbId, {
-                movie: m.movie,
-                rating: m.rating,
-                seen: true,
-                favorite: m.favoritedAt
-            })
-        }
-
-        for(const m of lists.favorites){
-            const existing = map.get(m.movie.tmdbId);
-            if(existing) continue;
-
-            map.set(m.movie.tmdbId, {
-                movie: m.movie,
-                rating: m.rating,
-                seen: false,
-                favorite: true
-            })
-        }
-
-        return [...map.values()];
-    }, [data]);
     
-    if (!data) return null;
+    if (!data?.movies) return null;
 
     return (
         <div className='flex flex-col space-y-8 items-center xl:items-start pt-4 xl:pt-20'>
             <div className="bg-gray-500 w-full h-[2px] min-w-[750px]"></div>
             <div className="flex flex-wrap gap-4">
-                {movies.map((item) => 
+                {data.movies.map((item) => 
                     <div key={item.movie.tmdbId}>
                         <MovieCard movie={item.movie} size="sm" />
 

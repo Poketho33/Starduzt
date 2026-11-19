@@ -3,6 +3,7 @@ import { TRPCError } from "@trpc/server";
 import { cacheLife, cacheTag } from "next/cache";
 
 import type { activityTypes } from "../types/activities";
+import { movieSortingOrderTypes, movieSortingSelectTypes } from "../types/movieSorting";
 
 type WithTypes<T> = T & { types: activityTypes[] };
 function mergeRecentActivity<T extends { movieId: string | number; type: activityTypes }>( activities: T[], max: number ): WithTypes<T>[] {
@@ -144,66 +145,47 @@ export async function GetUserProfile({ username, } : { username: string; }) {
 
 
 
-export async function GetUserProfileMovies({
-    username,
-}: {
-    username: string;
-}) {
-    try {
-        const profile = await db.orm.public.UserProfile
-            .where((p) => p.username.ilike(username))
-            .select("id", "userId")
-            .include("profileMovies", (pm) =>
-                pm.combine({
-                    favorites: pm
-                        .where((p) => p.favoritedAt.isNotNull())
-                        .orderBy((p) => p.favoritedAt.desc())
-                        .select("id", "rating")
-                        .include("movie", (m) => m.select("tmdbId", "title", "imgURL")),
+type GetUserProfileMoviesProps = {
+    username: string; 
+    page: number; 
+    select: movieSortingSelectTypes[];
+    order: movieSortingOrderTypes;
+}
 
-                    seen: pm
-                        .where((p) => p.seenAt.isNotNull())
-                        .orderBy((p) => p.seenAt.desc())
-                        .select("id", "favoritedAt", "rating")
-                        .include("movie", (m) => m.select("tmdbId", "title", "imgURL")),
-                })
-            )
-            .first();
 
-        if (!profile) {
-            throw new TRPCError({
-                code: "NOT_FOUND",
-                message: "User not found",
-            });
-        }
+const PAGE_SIZE = 36;
 
-        return { 
-            success: true,
-            userProfileMovies: {
-                ...profile,
-                profileMovies: {
-                    ...profile.profileMovies,
-                    favorites: profile.profileMovies.favorites.filter(hasMovie),
-                    seen: profile.profileMovies.seen.filter(hasMovie).map((s) => ({
-                        ...s,
-                        favoritedAt: !!s.favoritedAt,
-                    }))
-                },
-            },
-        };
-    } catch (error: unknown) {
-        if (error instanceof TRPCError) {
-            throw error;
-        }
+export async function GetUserProfileMovies({ username, page, select, order }: GetUserProfileMoviesProps) {
+    const profile = await db.orm.public.UserProfile
+        .where((p) => p.username.ilike(username))
+        .select("id")
+        .first();
 
+    if (!profile) {
         throw new TRPCError({
-            code: "INTERNAL_SERVER_ERROR",
-            message:
-                error instanceof Error
-                    ? error.message
-                    : "Unexpected server error",
+            code: "NOT_FOUND",
+            message: "User not found",
         });
     }
+
+    const movies = await db.orm.public.ProfileMovie
+        .where((um) => um.userProfileId.eq(profile.id))
+        .select("favoritedAt", "seenAt", "watchlistedAt", "rating")
+        .include("movie", (m) => 
+            m.select("tmdbId", "title", "imgURL")
+        )
+        .limit(PAGE_SIZE)
+        .offset((page - 1) * PAGE_SIZE)
+        .all();
+
+    return { 
+        success: true,
+        movies: movies.filter(hasMovie).map(({ seenAt, favoritedAt, watchlistedAt, ...m }) => ({
+            ...m,
+            seen: !!seenAt,
+            favorite: !!favoritedAt
+        }))
+    };
 }
 
 
