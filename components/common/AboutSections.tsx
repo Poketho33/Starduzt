@@ -20,7 +20,7 @@ export function Logo({ movieLogoPromise, movieTitle }: LogoProps) {
         <div
             className="relative mr-10 mb-6 max-w-full"
             style={{
-                width: `min(${350}px, ${350 * logo.aspect_ratio}px)`,
+                width: `min(${21.875}rem, ${21.875 * logo.aspect_ratio}rem)`,
                 aspectRatio: logo.aspect_ratio,
             }}
         >
@@ -128,19 +128,20 @@ export function Videos({ movieVideosPromise }: VideosProps) {
     }, [trailer]);
 
     if(videos.length === 0) return (
-        <div className='h-[200px] w-full flex items-center justify-center'>
+        <div className='h-50 w-full flex items-center justify-center'>
             <p className="text-center">No videos could be found</p>
         </div>
     )
 
     return (
-        <div className="p-12 lg:px-16">
+        <div className="p-12">
             {!trailer && <p>No trailer found.</p>}
 
             {selected && (
-                <div className="grid grid-cols-[1fr_150px] md:grid-cols-[1fr_150px] lg:grid-cols-[1fr_225px] xl:grid-cols-[1fr_300px] gap-x-8 lg:gap-x-16">
+                <div className="grid grid-cols-[1fr_10rem] md:grid-cols-[1fr_10rem] lg:grid-cols-[1fr_14remx] xl:grid-cols-[1fr_18rem] gap-x-8 lg:gap-x-16">
                     <div className="aspect-video w-full min-w-0">
                         <iframe
+                            key={selected.key}
                             className="h-full w-full rounded-xl"
                             src={`https://www.youtube-nocookie.com/embed/${selected.key}?autoplay=0&playsinline=1`}
                             title={selected.name}
@@ -152,10 +153,10 @@ export function Videos({ movieVideosPromise }: VideosProps) {
                         <div className="absolute inset-0 flex flex-col gap-2 lg:gap-4 overflow-y-auto">
                             {videos.map((video: TMDBVideo) => (
                                 <div key={video.key} className="shrink-0">
-                                    <div className="w-[150px] md:w-[150px] lg:w-[225px] xl:w-[300px] aspect-video relative">
+                                    <div className="w-full aspect-video relative">
                                         <Image
                                             fill
-                                            sizes="300px"
+                                            sizes="18rem"
                                             title={video.name}
                                             onClick={() => setSelected(video)}
                                             src={`https://img.youtube.com/vi/${video.key}/mqdefault.jpg`}
@@ -202,7 +203,7 @@ export function CoreCast({ movieCreditsPromise } : CreditsProps ) {
                 .slice(0, 5)
                 .map(c => (
                     <div key={c.credit_id} className='flex items-center flex-col'>
-                        <div className="w-[125px] h-[125px] overflow-hidden rounded-full inset-0 flex items-center justify-center">
+                        <div className="size-20 lg:size-30 overflow-hidden rounded-full inset-0 flex items-center justify-center">
                             {c.profile_path ? (
                                 <div className="relative size-[125px]">
                                     <Image

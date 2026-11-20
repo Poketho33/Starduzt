@@ -188,7 +188,8 @@ export const userRouter = createTRPCRouter({
       z.object({
         username: usernameSchema,
         page: z.int().positive(),
-        select: z.array(z.enum(zodMovieSortingSelectTypes)),
+        select: z.array(z.enum(zodMovieSortingSelectTypes)).min(1, "Pick at least one")  
+          .transform((arr) => [...new Set(arr)]), // drop duplicates
         order: z.enum(zodMovieSortingOrderTypes),
       })
     )

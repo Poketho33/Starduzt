@@ -5,6 +5,7 @@ import { trpc } from "@/trpc/client";
 import type { Movie } from "@/lib/types/movie";
 import type { Rating } from "@/lib/types/movieButtons";
 
+import { usePathname, useSearchParams } from "next/navigation";
 import MovieCard from '@/components/MovieCard';
 import { useMemo, useState } from "react";
 import { movieSortingOrderTypes, movieSortingSelectTypes } from "@/lib/types/movieSorting";
@@ -17,6 +18,19 @@ type Props = {
 }
 
 export default function clientSide({ username, initialOrder, initialSelect, initialPage }: Props) {
+    // tab selection
+    const pathname = usePathname();
+    const searchParams = useSearchParams();    
+    
+    const pageParam = searchParams.get("page");
+    const orderParam = searchParams.get("order");
+    const selectParam = searchParams.get("select");
+    
+    const setActivePage = (page: number) => {
+        const params = new URLSearchParams(searchParams.toString());
+        params.set("page", page.toString());
+        window.history.replaceState(null, "", `${pathname}?${params.toString()}`);
+    };
 
     const [order, setOrder] = useState(initialOrder);
     const [select, setSelect] = useState(initialSelect);
@@ -28,15 +42,18 @@ export default function clientSide({ username, initialOrder, initialSelect, init
 
     return (
         <div className='flex flex-col space-y-8 items-center xl:items-start pt-4 xl:pt-20'>
+            <div className="">
+                <button className="" onClick={() => setActivePage(2)}>page = 2</button>
+            </div>
             <div className="bg-gray-500 w-full h-[2px] min-w-[750px]"></div>
-            <div className="flex flex-wrap gap-4">
+            <div className="grid grid-cols-6 gap-4">
                 {data.movies.map((item) => 
                     <div key={item.movie.tmdbId}>
-                        <MovieCard movie={item.movie} size="sm" />
+                        <MovieCard movie={item.movie} size="md" />
 
                         <div className="flex flex-row items-center justify-start mt-2 pl-1">
                             {item.favorite &&
-                                <svg xmlns="http://www.w3.org/2000/svg" width="15" height={15 / 55 * 52} viewBox="-2 -2 60 58"
+                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height={20 / 55 * 52} viewBox="-2 -2 60 58"
                                     className="fill-gray-400"
                                 >
                                     <path
@@ -45,7 +62,7 @@ export default function clientSide({ username, initialOrder, initialSelect, init
                                 </svg>
                             }
                             {item.rating === "liked" &&
-                                <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24"
+                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"
                                     className="fill-gray-400"
                                 >
                                     <path
@@ -54,7 +71,7 @@ export default function clientSide({ username, initialOrder, initialSelect, init
                                 </svg>
                             }
                             {item.rating === "disliked" &&
-                                <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24"
+                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"
                                     className="fill-gray-400"
                                 >
                                     <path

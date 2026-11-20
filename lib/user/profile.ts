@@ -168,9 +168,31 @@ export async function GetUserProfileMovies({ username, page, select, order }: Ge
         });
     }
 
-    const movies = await db.orm.public.ProfileMovie
-        .where((um) => um.userProfileId.eq(profile.id))
-        .select("favoritedAt", "seenAt", "watchlistedAt", "rating")
+    let query = db.orm.public.ProfileMovie
+        .where((pm) => pm.userProfileId.eq(profile.id));
+
+    select.map((s) => {
+        switch(s){
+            case "seen":
+                query = query.where((pm) =>  pm.seenAt.isNotNull());
+                break;
+            case "favorited":
+                query = query.where((pm) =>  pm.favoritedAt.isNotNull());
+                break;
+        }
+    });
+
+    switch(order){
+        case "favoritedAt_desc":
+            query = query.orderBy((pm) => pm.favoritedAt.desc())
+            break;
+        case "seenAt_desc":
+            query = query.orderBy((pm) => pm.seenAt.desc())
+            break;
+    }
+
+    const movies = await query
+        .select("favoritedAt", "seenAt", "rating")
         .include("movie", (m) => 
             m.select("tmdbId", "title", "imgURL")
         )
@@ -180,7 +202,7 @@ export async function GetUserProfileMovies({ username, page, select, order }: Ge
 
     return { 
         success: true,
-        movies: movies.filter(hasMovie).map(({ seenAt, favoritedAt, watchlistedAt, ...m }) => ({
+        movies: movies.filter(hasMovie).map(({ seenAt, favoritedAt, ...m }) => ({
             ...m,
             seen: !!seenAt,
             favorite: !!favoritedAt

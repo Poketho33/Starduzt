@@ -34,9 +34,9 @@ export default function Collection({ movie }: Props) {
     }, [movie.colors]);
     
     return (
-        <>
+        <div className="relative h-[60vh]">
             {movie.backdrop_path && (
-                <div className="w-full h-[550px] xl:h-[650px] absolute inset-0">
+                <div className="w-full h-full absolute inset-0">
                     <Image
                         src={`https://image.tmdb.org/t/p/w1920${movie.backdrop_path}`}
                         alt={`${movie.title} backdrop`}
@@ -51,13 +51,10 @@ export default function Collection({ movie }: Props) {
             )}
 
             <div
-                className="relative h-[550px] xl:h-[650px] p-8 pb-6 text-foreground flex flex-col justify-end bg-linear-to-r from-background from-20% to-transparent to-60%"
+                className="relative w-full h-full p-8 pb-6 text-foreground flex flex-col justify-end bg-linear-to-r from-background from-20% to-transparent to-60%"
             >
-                <h1
-                    className='font-bold text-4xl xl:text-6xl max-w-[600px] xl:max-w-[800px] max-h-[200px] line-clamp-3 mb-4 pb-1 overflow-hidden text-pretty font-notable'
-                >
-                    {movie.title}
-                </h1>
+                <h1 className='font-bold text-4xl xl:text-6xl max-w-[50%] line-clamp-3 mb-4 pb-1 overflow-hidden text-pretty font-notable'>{movie.title}</h1>
+                
                 <div className="flex flex-row gap-2 items-center justify-start">
                     <p className="mr-3">
                         {year}
@@ -72,10 +69,10 @@ export default function Collection({ movie }: Props) {
                         </p>
                     ))}
                 </div>
-                <p className='max-w-[500px] font-semibold text-gray-400 mt-4'>{movie.tagline}</p>
+                <p className='max-w-[30%] font-semibold text-gray-400 mt-4'>{movie.tagline}</p>
                 
                 <UserMovieButtons movieId={movie.id}/>
             </div>
-        </>
+        </div>
     );
 }

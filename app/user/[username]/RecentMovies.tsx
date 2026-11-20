@@ -2,8 +2,10 @@ import type { Rating } from "@/lib/types/movieButtons";
 import type { Movie } from "@/lib/types/movie";
 
 import MovieCard from "@/components/MovieCard";
+import Link from "next/link";
 
 type MovieTabsProps = {
+    username: string;
     movies: Array<{
         favoritedAt: Boolean;
         rating: Rating | null;
@@ -11,11 +13,16 @@ type MovieTabsProps = {
     }>;
 };
 
-export default function RecentMovies({ movies }: MovieTabsProps) {
+export default function RecentMovies({ username, movies }: MovieTabsProps) {
 
     return (
         <div className="">
-            <p className="font-notable pb-4">Recently watched movies</p>
+            <div className="flex font-bold pb-4 space-x-10">
+                <p className="font-notable pb-4">Recently watched movies</p>
+                <Link href={`/user/${encodeURIComponent(username)}/movies?select=seen&order=seenAt_desc`} className="text-gray-400 underline">
+                    see all
+                </Link>
+            </div>
             <div className="flex flex-row space-x-4">
                 {movies.slice(0, 5).map((item, index) => (
                     <div key={index}>

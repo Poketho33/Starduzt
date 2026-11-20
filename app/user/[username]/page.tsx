@@ -11,11 +11,7 @@ import MovieCard from '@/components/MovieCard';
 
 type paramsType = Promise<{ username: string }>;
 
-export default async function UserPage({
-    params,
-}: {
-    params: paramsType;
-}) {
+export default async function UserPage({ params, }: { params: paramsType; }) {
     const { username } = await params;
     const name = decodeURIComponent(username);
 
@@ -43,7 +39,7 @@ export default async function UserPage({
             <PersonalSelection movies={userProfile.personalSelection ?? []} />
             <Favorite favoriteMovies={userProfile.profileMovies.favorites ?? []} personalSelection={userProfile.personalSelection ?? []} username={name} favoriteCount={userProfile.profileMovies.favoriteCount} />
             <WatchList movies={userProfile.profileMovies.watchlist ?? []} username={name} watchlistCount={userProfile.profileMovies.watchlistCount} />
-            <RecentMovies movies={userProfile.profileMovies.seen ?? []}/>
+            <RecentMovies movies={userProfile.profileMovies.seen ?? []} username={name} />
         </div>
     )
 }

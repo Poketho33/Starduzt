@@ -1,5 +1,5 @@
 
-export const zodMovieSortingOrderTypes = ["seenAt_desc"] as const;
+export const zodMovieSortingOrderTypes = ["seenAt_desc", "favoritedAt_desc"] as const;
 export type movieSortingOrderTypes = (typeof zodMovieSortingOrderTypes)[number];
 
 export const zodMovieSortingSelectTypes = ["seen", "favorited"] as const;

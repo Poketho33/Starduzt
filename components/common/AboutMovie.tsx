@@ -23,9 +23,9 @@ export default function AboutMovie({ setActiveTab, movieDetails, movieLogoPromis
 
     return (
         <>
-            <div className="w-full min-h-[450px] flex flex-row justify-between items-end mt-8">
+            <div className="w-full flex flex-row justify-between items-end mt-8">
                 {movieDetails.poster_path ? (
-                    <div className="relative w-[300px] aspect-2/3">
+                    <div className="relative w-75 aspect-2/3">
                         <Image
                             src={`https://image.tmdb.org/t/p/w300${movieDetails.poster_path}`}
                             alt={`${movieDetails.title} poster`}
@@ -35,12 +35,12 @@ export default function AboutMovie({ setActiveTab, movieDetails, movieLogoPromis
                         />
                     </div>
                 ) : (
-                    <div className="w-[300px] h-full flex items-center justify-center text-gray-400 text-xs select-none absolute top-0 left-0">
+                    <div className="w-75 aspect-2/3 flex items-center justify-center text-gray-400 text-xs select-none absolute top-0 left-0">
                         No Image
                     </div>
                 )}
 
-                <div className="max-w-[600px] space-y-12 place-self-start mt-20">
+                <div className="max-w-150 space-y-12 place-self-start mt-20">
                     {movieDetails.overview ? (
                         <p className=''>{movieDetails.overview}</p>
                     ) : (
@@ -55,15 +55,15 @@ export default function AboutMovie({ setActiveTab, movieDetails, movieLogoPromis
                 </div>
 
                 <Suspense fallback={
-                    <></>
+                    <div className='w-87.5'></div>
                 }>
                     <Logo movieLogoPromise={movieLogoPromise} movieTitle={movieDetails.title} />
                 </Suspense>
             </div>
 
-            <div className="min-h-[200px] bg-secondary">
+            <div className="min-h-50 bg-secondary">
                 <Suspense fallback={
-                    <div className='h-[200px] w-full flex items-center justify-center'>
+                    <div className='h-50 w-full flex items-center justify-center'>
                         <p className="text-center">Loading videos...</p>
                     </div>
                 }>
