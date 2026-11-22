@@ -2,8 +2,14 @@ import 'server-only';
 
 import { trpc } from '@/trpc/server';
 import { Movie } from '@/lib/types/movie';
+import type { Metadata } from 'next';
+
 import MovieCard from '@/components/MovieCard';
 
+export const metadata: Metadata = {
+  title: "Home | Starduzt",
+  description: "Find out which movies are trending currently, how the Starduzt community feels about these movies and more.",
+}
 
 export default async function Home() {
   const data = await trpc.tmdb.getTrending();

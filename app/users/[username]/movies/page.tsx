@@ -2,10 +2,11 @@ import 'server-only'
 
 import { HydrateClient, trpc } from '@/trpc/server';
 import { getValidPage, getValidOrder, getValidSelectValues } from '@/lib/types/movieSorting';
+import type { Metadata } from 'next';
 
 import ClientSide from './clientSide';
 
-type paramsType = {
+type Props = {
     params: Promise<{ username: string }>;
     searchParams: Promise<{ 
         order?: string,
@@ -14,7 +15,12 @@ type paramsType = {
     }>;
 };
 
-export default async function UserMoviesPage({ params, searchParams, }: paramsType ) {
+export const metadata: Metadata = {
+    title: "Movies",
+    description: "Filter this users movies for favorites, likes and more.",
+}
+
+export default async function UserMoviesPage({ params, searchParams, }: Props ) {
     const { username } = await params;
     const name = decodeURIComponent(username);
     const { order, select, page } = await searchParams;

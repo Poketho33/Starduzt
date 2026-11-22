@@ -9,9 +9,11 @@ import WatchList from './WatchList';
 import RecentMovies from './RecentMovies';
 import MovieCard from '@/components/MovieCard';
 
-type paramsType = Promise<{ username: string }>;
+type Props = {
+    params: Promise<{ username: string }>;
+}
 
-export default async function UserPage({ params, }: { params: paramsType; }) {
+export default async function UserPage({ params, }: Props) {
     const { username } = await params;
     const name = decodeURIComponent(username);
 

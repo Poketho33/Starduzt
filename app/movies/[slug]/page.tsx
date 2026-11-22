@@ -10,8 +10,34 @@ import MovieTabs from '@/components/common/MovieTabs';
 import Hero from '@/components/common/Hero';
 
 import type { MovieByIdPartial } from '@/lib/types/movie';
+import type { Metadata } from 'next';
 
-type paramsType = Promise<{ slug: string }>;
+type Props = {
+    params: Promise<{ slug: string }>;
+}
+
+export async function generateMetadata({ params }: Props, ): Promise<Metadata> {
+  const { slug } = await params;
+  const id = Number(slug.split("-").at(-1));
+  if (isNaN(id)) return {};
+
+  const movie = await getMovie(id);
+  const url = `/movies/${slugifyMovie(movie.title, movie.id)}`;
+
+  return {
+    title: movie.title,
+    description: movie.overview?.slice(0, 155) || undefined,
+    alternates: { canonical: url },
+    openGraph: {
+      title: movie.title,
+      description: movie.overview?.slice(0, 155) || undefined,
+      url,
+      images: movie.backdrop_path
+        ? [`https://image.tmdb.org/t/p/w780${movie.backdrop_path}`]
+        : undefined,
+    },
+  };
+}
 
 const getMovie = cache(async (id: number) => {
     try {
@@ -22,10 +48,9 @@ const getMovie = cache(async (id: number) => {
     }
 });
 
-export default async function MoviePage({ params, }: { params: paramsType; }) {
+export default async function MoviePage({ params, }: Props) {
     const { slug } = await params;
-    const parts = slug?.split("-") ?? [];
-    const id = Number(parts[parts.length - 1]);
+    const id = Number(slug.split("-").at(-1));
     if (isNaN(id)) notFound();
 
     const movieDetails = await getMovie(id);

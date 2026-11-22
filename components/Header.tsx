@@ -66,9 +66,9 @@ export default function Header() {
                       d="M0,-8 Q0.1,-0.1 8,0 Q0.1,0.1 0,8 Q-0.1,0.1 -8,0 Q-0.1,-0.1 0,-8Z"
                   />
               </defs>
-              <use href="#star" transform='translate(9 9) scale(1.2)'
+              <use href="#star" transform='translate(10 10) scale(1.2)'
                   className="" />
-              </svg>
+          </svg>
           duzt
         </Link>
         <div className={`bg-secondary rounded-3xl shadow-[5px_5px_10px_rgba(0,0,0,0.15)] pointer-events-auto

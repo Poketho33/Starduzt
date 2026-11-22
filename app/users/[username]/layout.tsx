@@ -2,16 +2,44 @@ import 'server-only'
 
 import { Suspense } from 'react';
 import type { ReactNode } from 'react';
+import type { Metadata } from 'next';
+import { TRPCError } from '@trpc/server';
+import { getProfile } from './getProfile';
 
 import Sidebar from './Sidebar';
 import SidebarSkeleton from './SidebarSkeleton';
 
-type paramsType = Promise<{ username: string }>;
+type Props = {
+    params: Promise<{ username: string }>;
+}
 
-export default async function UserLayout({ params, children }: {
-    params: paramsType;
-    children: ReactNode;
-}) {
+export async function generateMetadata({ params }: Props, ): Promise<Metadata> {
+  const { username } = await params;
+  const name = decodeURIComponent(username);
+
+    let profile;
+    try {
+        ({ userProfile: profile } = await getProfile(name));
+    } catch (e) {
+        if (e instanceof TRPCError && e.code === "NOT_FOUND") {
+            return { title: "User not found", robots: { index: false } };
+        }
+        throw e;
+    }
+
+  const profileName = profile.username;
+
+  return {
+    title: {
+        default: `${profileName}`,
+        template: `%s | ${profileName} | Starduzt`,
+    },
+    description: profile.bio?.slice(0, 155) || `Find out which movies ${profileName} loves, likes or wishes to watch in the future.`,
+    alternates: { canonical: `/users/${encodeURIComponent(profileName)}` },
+  }
+}
+
+export default async function UserLayout({ params, children }: Props & { children: ReactNode }) {
     const usernamePromise = params;
     
     return (
@@ -22,9 +50,7 @@ export default async function UserLayout({ params, children }: {
             </Suspense>
 
             {/* Right side items */}
-            <>
-                {children}
-            </>
+            {children}
         </div>
     )
 }

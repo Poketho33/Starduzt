@@ -1,9 +1,14 @@
 import 'server-only'
 
 import { trpc } from '@/trpc/server';
+import type { Metadata } from 'next';
 
 import ClientSide from './clientSide';
 
+export const metadata: Metadata = {
+    title: "Settings",
+    robots: { index: false },
+}
 
 export default async function UserPage({}: {}) {
     // dont check session as proxy does it already and getSettigns checks again
