@@ -220,7 +220,7 @@ export default function Header() {
           {/* Profile items container */}
           {session?.user?.name && showProfileItems && (
             <div className="place-self-end p-4 flex flex-col items-start pointer-events-auto text-sm space-y-1 mx-2 self-end rounded-4xl">
-                <Link href={`/user/${encodeURIComponent(session.user.name)}`} className='flex flex-row justify-items-center items-center space-x-2' onClick={() => setShowProfileItems(false)}>
+                <Link href={`/users/${encodeURIComponent(session.user.name)}`} className='flex flex-row justify-items-center items-center space-x-2' onClick={() => setShowProfileItems(false)}>
                   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"
                     className="w-[17px] h-[17px] stroke-foreground stroke-[1.2] fill-none"
                   >
