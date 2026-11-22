@@ -179,86 +179,65 @@ export async function GetUserProfileMovies({ username, page, select, order }: Ge
             case "favorited":
                 query = query.where((pm) =>  pm.favoritedAt.isNotNull());
                 break;
+            case "watchlisted":
+                query = query.where((pm) =>  pm.watchlistedAt.isNotNull());
+                break;
+            case "liked":
+                query = query.where((pm) =>  pm.rating.eq("liked"));
+                break;
+            case "disliked":
+                query = query.where((pm) =>  pm.rating.eq("disliked"));
+                break;
         }
     });
 
     switch(order){
         case "favoritedAt_desc":
-            query = query.orderBy((pm) => pm.favoritedAt.desc())
+            query = query.orderBy((pm) => pm.favoritedAt.desc({ nulls: "last" }))
+            break;
+        case "favoritedAt_asc":
+            query = query.orderBy((pm) => pm.favoritedAt.asc({ nulls: "last" }))
             break;
         case "seenAt_desc":
-            query = query.orderBy((pm) => pm.seenAt.desc())
+            query = query.orderBy((pm) => pm.seenAt.desc({ nulls: "last" }))
+            break;
+        case "seenAt_asc":
+            query = query.orderBy((pm) => pm.seenAt.asc({ nulls: "last" }))
+            break;
+        case "watchlistedAt_desc":
+            query = query.orderBy((pm) => pm.watchlistedAt.desc({ nulls: "last" }))
+            break;
+        case "watchlistedAt_asc":
+            query = query.orderBy((pm) => pm.watchlistedAt.asc({ nulls: "last" }))
+            break;
+
+        case "title_desc":
+            query = query.orderBy((pm) => pm.movie.title.desc({ nulls: "last" }))
+            break;
+        case "title_asc":
+            query = query.orderBy((pm) => pm.movie.title.asc({ nulls: "last" }))
             break;
     }
 
-    const movies = await query
-        .select("favoritedAt", "seenAt", "rating")
-        .include("movie", (m) => 
-            m.select("tmdbId", "title", "imgURL")
-        )
-        .limit(PAGE_SIZE)
-        .offset((page - 1) * PAGE_SIZE)
-        .all();
+    const [total, movies] = await Promise.all([
+        query.aggregate((a) => ({ total: a.count() })),
+        query
+            .select("favoritedAt", "seenAt", "rating")
+            .include("movie", (m) => 
+                m.select("tmdbId", "title", "imgURL")
+            )
+            .limit(PAGE_SIZE)
+            .offset((page - 1) * PAGE_SIZE)
+            .all()
+    ]); 
 
     return { 
         success: true,
+        pageCount: Math.max(1, Math.ceil(total.total / PAGE_SIZE)),
         movies: movies.filter(hasMovie).map(({ seenAt, favoritedAt, ...m }) => ({
             ...m,
             seen: !!seenAt,
             favorite: !!favoritedAt
         }))
     };
-}
-
-
-export async function GetUserProfileWatchlist({
-    username,
-}: {
-    username: string;
-}) {
-    try {
-        const profile = await db.orm.public.UserProfile
-            .where((p) => p.username.ilike(username))
-            .select("id", "userId")
-            .include("profileMovies", (pm) =>
-                pm.combine({
-                    watchlist: pm
-                        .where((p) => p.watchlistedAt.isNotNull())
-                        .orderBy((p) => p.watchlistedAt.desc())
-                        .select("id")
-                        .include("movie", (m) => m.select("tmdbId", "title", "imgURL")),
-                })
-            )
-            .first();
-
-        if (!profile) {
-            throw new TRPCError({
-                code: "NOT_FOUND",
-                message: "User not found",
-            });
-        }
-
-        return { 
-            success: true,
-            userProfileMovies: {
-                ...profile,
-                profileMovies: {
-                    ...profile.profileMovies,
-                    watchlist: profile.profileMovies.watchlist.filter(hasMovie),
-                },
-            },
-        };
-    } catch (error: unknown) {
-        if (error instanceof TRPCError) {
-            throw error;
-        }
-
-        throw new TRPCError({
-            code: "INTERNAL_SERVER_ERROR",
-            message:
-                error instanceof Error
-                    ? error.message
-                    : "Unexpected server error",
-        });
-    }
 }

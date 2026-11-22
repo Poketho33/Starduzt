@@ -34,7 +34,7 @@ export default function Collection({ movie }: Props) {
     }, [movie.colors]);
     
     return (
-        <div className="relative h-[60vh]">
+        <div className="relative h-[65vh]">
             {movie.backdrop_path && (
                 <div className="w-full h-full absolute inset-0">
                     <Image
@@ -53,7 +53,7 @@ export default function Collection({ movie }: Props) {
             <div
                 className="relative w-full h-full p-8 pb-6 text-foreground flex flex-col justify-end bg-linear-to-r from-background from-20% to-transparent to-60%"
             >
-                <h1 className='font-bold text-4xl xl:text-6xl max-w-[50%] line-clamp-3 mb-4 pb-1 overflow-hidden text-pretty font-notable'>{movie.title}</h1>
+                <h1 className='font-bold text-4xl xl:text-5xl max-w-[50%] line-clamp-3 mb-4 pb-1 overflow-hidden text-pretty font-notable'>{movie.title}</h1>
                 
                 <div className="flex flex-row gap-2 items-center justify-start">
                     <p className="mr-3">

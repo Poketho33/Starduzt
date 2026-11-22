@@ -5,7 +5,7 @@ import { zodActivityTypes } from "@/lib/types/activities";
 import { usernameSchema } from "@/lib/validation/username";
 
 import { GetSettings, UpdateSettings, updatePersonalSelection } from "@/lib/user/settings";
-import { GetUserProfile, GetUserProfileMovies, GetUserProfileWatchlist } from "@/lib/user/profile";
+import { GetUserProfile, GetUserProfileMovies } from "@/lib/user/profile";
 import { SearchByUrl } from '@/lib/tmdb/search';
 import { GetProfileMovie, RemoveStatusFromProfileMovie, SetStatusInProfileMovie } from "@/lib/user/profileMovie";
 import { GetNameTaken } from "@/lib/user/name";
@@ -214,18 +214,6 @@ export const userRouter = createTRPCRouter({
                     : "Unexpected server error",
         });
       }
-    }),
-
-  getUserProfileWatchlist: baseProcedure
-    .input(
-      z.object({
-        username: usernameSchema,
-      })
-    )
-    .query(async ({ input }) => {
-      return await GetUserProfileWatchlist({
-        username: input.username
-      });
     }),
 
   getSettings: protectedProcedure 

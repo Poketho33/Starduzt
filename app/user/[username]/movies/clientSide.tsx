@@ -1,51 +1,113 @@
 'use client'
 
+import { keepPreviousData } from "@tanstack/react-query";
+import { notFound, usePathname, useSearchParams } from "next/navigation";
 import { trpc } from "@/trpc/client";
-
-import type { Movie } from "@/lib/types/movie";
-import type { Rating } from "@/lib/types/movieButtons";
-
-import { usePathname, useSearchParams } from "next/navigation";
-import MovieCard from '@/components/MovieCard';
-import { useMemo, useState } from "react";
-import { movieSortingOrderTypes, movieSortingSelectTypes } from "@/lib/types/movieSorting";
+import { getValidPage, getValidOrder, getValidSelectValues } from "@/lib/types/movieSorting";
+    
+import MovieCard from "@/components/MovieCard";
+import { AddToSelectionButton, ChangeOrderButton } from "@/components/MovieListButtons";
 
 type Props = {
     username: string;
-    initialOrder: movieSortingOrderTypes;
-    initialSelect: movieSortingSelectTypes[];
-    initialPage: number;
 }
 
-export default function clientSide({ username, initialOrder, initialSelect, initialPage }: Props) {
-    // tab selection
+// gets 1 ... page -1, page, page +1 ...  lastPage
+function getPageItems(page: number, pageCount: number): (number | "…")[] {
+  const pages = [...new Set([1, page - 1, page, page + 1, pageCount])]
+    .filter((p) => p >= 1 && p <= pageCount)
+    .sort((a, b) => a - b);
+
+  const items: (number | "…")[] = [];
+  pages.forEach((p, i) => {
+    const prev = pages[i - 1];
+    if (prev !== undefined) {
+      if (p - prev === 2) items.push(prev + 1); // gap of one page: show it, not "…"
+      else if (p - prev > 2) items.push("…");
+    }
+    items.push(p);
+  });
+  return items;
+}
+
+export default function MovieList({ username }: Props) {
     const pathname = usePathname();
-    const searchParams = useSearchParams();    
-    
-    const pageParam = searchParams.get("page");
-    const orderParam = searchParams.get("order");
-    const selectParam = searchParams.get("select");
-    
-    const setActivePage = (page: number) => {
+    const searchParams = useSearchParams();
+
+    // valid values have default on parse issues
+    const page = getValidPage(searchParams.get("page"));
+    const order = getValidOrder(searchParams.get("order"));
+    const select = getValidSelectValues(searchParams.getAll("select"));
+
+    const update = (changes: { page?: number; order?: string; select?: string[] }) => {
         const params = new URLSearchParams(searchParams.toString());
-        params.set("page", page.toString());
-        window.history.replaceState(null, "", `${pathname}?${params.toString()}`);
+        if (changes.order) params.set("order", changes.order);
+        if (changes.select) {
+            params.delete("select");
+            changes.select.forEach((s) => params.append("select", s));
+        }
+        params.set("page", String(changes.page ?? 1));
+        window.history.pushState(null, "", `${pathname}?${params.toString()}`);
     };
 
-    const [order, setOrder] = useState(initialOrder);
-    const [select, setSelect] = useState(initialSelect);
-    const [page, setPage] = useState(initialPage);
+    const { data, isPending } = trpc.user.getUserProfileMovies.useQuery(
+        { username, page, select, order },
+        { placeholderData: keepPreviousData }
+    );
 
-    const { data, error } = trpc.user.getUserProfileMovies.useQuery({ username, page, select, order });
-    
-    if (!data?.movies) return null;
+    if(isPending){
+        return (
+            <div className="">
+                <div className="h-8 w-8 animate-spin rounded-full border-2 border-neutral-600 border-t-transparent" />
+            </div>
+        )
+    }
+
+    if(!data?.movies) notFound();
 
     return (
-        <div className='flex flex-col space-y-8 items-center xl:items-start pt-4 xl:pt-20'>
-            <div className="">
-                <button className="" onClick={() => setActivePage(2)}>page = 2</button>
+        <div className='flex flex-col space-y-4 items-center xl:items-start pt-4 xl:pt-20'>
+            <div className="flex justify-between w-full">
+                {/* Chosen selection */}
+                <div className="flex items-center gap-2">
+                    <AddToSelectionButton alreadySelected={select} updateOnClick={update} />
+                    {select.map((s) => 
+                        <div key={s} className="h-8 px-2 bg-secondary rounded-lg flex items-center gap-2">
+                            <p className="font-bold">{s}</p>
+                        </div>
+                    )}
+                </div>
+                
+                {/* Page numbering */}
+                <div className="flex gap-2">
+                    {getPageItems(page, data.pageCount).map((item, i) =>
+                        item === "…" ? (
+                            <span key={`gap-${i}`} className="grid size-8 place-items-center text-gray-400">
+                                …
+                            </span>
+                        ) : (
+                            <button
+                                key={item}
+                                aria-label={`Select page ${item}`}
+                                onClick={() => update({ page: item })}
+                                aria-current={item === page ? "page" : undefined}
+                                className={`size-8 rounded-md font-bold ${item === page ? "bg-secondary" : "bg-gray-700 hover:bg-tertiary transition-colors duration-150"}`}
+                            >
+                                {item}
+                            </button>
+                        )
+                    )}
+                </div>
+
+                {/* Order by */}
+                <div className="flex gap-2 items-center">
+                    <p className="">sort by:</p>
+                    <ChangeOrderButton initialOrder={order} updateOnClick={update} />
+                </div>
             </div>
+
             <div className="bg-gray-500 w-full h-[2px] min-w-[750px]"></div>
+
             <div className="grid grid-cols-6 gap-4">
                 {data.movies.map((item) => 
                     <div key={item.movie.tmdbId}>
@@ -81,6 +143,26 @@ export default function clientSide({ username, initialOrder, initialSelect, init
                             }
                         </div>
                     </div>
+                )}
+            </div>
+
+            {/* Page numbering */}
+            <div className="flex gap-2 w-full items-center justify-center pt-10">
+                {getPageItems(page, data.pageCount).map((item, i) =>
+                    item === "…" ? (
+                    <span key={`gap-${i}`} className="grid size-8 place-items-center text-gray-400">
+                        …
+                    </span>
+                    ) : (
+                    <button
+                        key={item}
+                        onClick={() => update({ page: item })}
+                        aria-current={item === page ? "page" : undefined}
+                        className={`size-8 rounded-md font-bold ${item === page ? "bg-secondary" : "bg-gray-700"}`}
+                    >
+                        {item}
+                    </button>
+                    )
                 )}
             </div>
         </div>

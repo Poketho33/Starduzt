@@ -120,6 +120,7 @@ export default function Availability({ movie }: MovieTabsProps) {
                                             className={`rounded-lg border-4 ${
                                                 isSelected ? "border-foreground" : "border-transparent"
                                             }`}
+                                            unoptimized
                                         />
                                     ) : (
                                         <div
@@ -159,6 +160,7 @@ export default function Availability({ movie }: MovieTabsProps) {
                                         className={`rounded-lg border-4 ${
                                             isSelected ? "border-foreground" : "border-transparent"
                                         }`}
+                                        unoptimized
                                     />
                                 ) : (
                                     <div
@@ -197,6 +199,7 @@ export default function Availability({ movie }: MovieTabsProps) {
                                         height={50}
                                         alt={`${provider.name} logo`}
                                         className="rounded-md"
+                                        unoptimized
                                     />
                                 )}
                                 <h2 className="text-xl font-bold">

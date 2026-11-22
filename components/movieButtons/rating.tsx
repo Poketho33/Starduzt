@@ -105,7 +105,7 @@ export default function RatingButton({ isLoggedIn, rating, onRate }: FunctionPro
 
       {/* Popover */}
       <div className={`
-          absolute left-1/2 bottom-full z-20 mt-2 -translate-x-1/2 flex gap-1 rounded-full bg-background border-2 border-foreground p-1 origin-bottom transition duration-150
+          absolute left-1/2 bottom-full z-20 mt-2 -translate-x-1/2 flex gap-1 rounded-full bg-background border-2 border-gray-600 p-1 origin-bottom transition duration-150
           ${open ? "scale-100" : "pointer-events-none scale-0 "}  
         `}
       >
