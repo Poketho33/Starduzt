@@ -14,7 +14,9 @@ type LogoProps = {
 export function Logo({ movieLogoPromise, movieTitle }: LogoProps) {
     const logo = use(movieLogoPromise);
 
-    if(!logo) return null;
+    if(!logo) return (
+        <div className="mr-10 mb-6 w-87.5"></div>
+    );
 
     return (
         <div
