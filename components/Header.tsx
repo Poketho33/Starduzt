@@ -6,18 +6,9 @@ import React, { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import useDebounce from './debounce';
-
 import { slugifyMovie } from '@/lib/tmdb/slugifyMovie';
 
-type Movie = {
-  id: number;
-  title: string;
-  poster_path: string | null;
-  release_date: string;
-  overview?: string;
-  popularity: number;
-};
-
+import type { MovieByIdPartial } from '@/lib/types/movie';
 
 export default function Header() {
   const {
@@ -82,7 +73,7 @@ export default function Header() {
             <div className="w-full px-2">
               <div className={search ? "overflow-hidden" : "hidden"}>
                 <input
-                  id="movie-search"
+                  id="movie-search-header"
                   value={movieName}
                   onFocus={() => {setSearching(true); setShowProfileItems(false);}}
                   onBlur={() => handleBlur()}
@@ -165,7 +156,7 @@ export default function Header() {
               {sortedResults.length > 0 && (
                 <div className="max-h-[90vh] overflow-y-auto custom-scrollbar flex flex-col gap-2 mt-4 ml-3">
                   <p className="text-white font-semibold text-xl">Movies</p>
-                  {sortedResults.map((movie: Movie) => {
+                  {sortedResults.map((movie: MovieByIdPartial) => {
                     // Get slug "title-id" : "ratatouille-2062"
                     const year = movie.release_date
                       ? movie.release_date.split("-")[0]
