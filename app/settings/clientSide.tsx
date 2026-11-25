@@ -1,10 +1,16 @@
 'use client'
 
-import { trpc } from '@/trpc/client';
-import { useState } from 'react';
-import useDebounce from '@/components/debounce';
-import Image from 'next/image';
-import { usernameSchema } from '@/lib/validation/username';
+import React, { useState, useRef, useEffect } from "react";
+import { usePathname, useSearchParams } from "next/navigation";
+
+const TABS = ["profile", "data"] as const;
+type TabKey = (typeof TABS)[number];
+
+const isTabKey = (v: string | null): v is TabKey =>
+    TABS.includes(v as TabKey);
+
+import ProfileSettings from "./ProfileSettings";
+import ProfileData from "./ProfileData";
 
 type ProfileFormProps = {
     username: string;
@@ -28,190 +34,74 @@ type ProfileFormProps = {
     }> | null;
 }
 
-function getErrorMessage(error: { message: string } | null | undefined) {
-    if (!error) return "";
-    try {
-        const issues = JSON.parse(error.message);
-        if (Array.isArray(issues) && issues[0]?.message) return issues[0].message as string;
-    } catch {}
-    return error.message;
-}
-
 export default function SettingsPage({ profile }: {profile: ProfileFormProps}) { 
+    const pathname = usePathname();
+    const searchParams = useSearchParams();
 
-    const TRPC_UPDATE_SETTINGS = trpc.user.updateSettings.useMutation({
-        onSuccess: (data) => {
-            // console.log("Updated successfully!", data);
-        },
-        onError: (error) => {
-            console.log("Mutation failed:", error.message);
-        },
-    });
-    
-    // username
-    const [name, setName] = useState(profile.username);
-    const [debouncedName, setDebouncedNameNow] = useDebounce(name, 400);
+    const tabParam = searchParams.get("tab");
+    const activeTab: TabKey = isTabKey(tabParam) ? tabParam : "profile";
 
-    const parsed = usernameSchema.safeParse(name);
-    const localError = !parsed.success ? parsed.error.issues[0].message : "";
-
-    const debouncedParsed = usernameSchema.safeParse(debouncedName);
-    const isOwnName =
-        debouncedParsed.success &&
-        debouncedParsed.data.toLowerCase() === profile.username.toLowerCase();
-
-    const TRPC_IS_NAME_TAKEN = trpc.user.getNameTaken.useQuery(
-        { username: debouncedName },
-        { enabled: debouncedParsed.success && !isOwnName, retry: false }
-    );
-
-    const nameError =
-        localError ||
-        getErrorMessage(TRPC_IS_NAME_TAKEN.error) ||
-        (TRPC_IS_NAME_TAKEN.data?.nameIsTaken ? "Name is already taken" : "");
-
-    // true while the debounce or the request is still in flight
-    const nameChecking = name !== debouncedName || TRPC_IS_NAME_TAKEN.isFetching;
-    const canSubmit = parsed.success && !nameError && !nameChecking && !TRPC_UPDATE_SETTINGS.isPending;
-    
-    // use states
-    const [bio, setBio] = useState(profile.bio ?? "");
-    const [mood, setMood] = useState(profile.mood ?? "");
-    const [obsession, setObsession] = useState(profile.obsession?.tmdbId ?? -1);
-    const [personalSelection, setPersonalSelection] = useState<[number, number][]>(() => 
-        Array.from({ length: 5 }, (_, index) => {
-            const existing = profile.personalSelection?.find((item) => item.order === index);
-            return [existing ? existing.movie.tmdbId : -1, index];
-        })
-    );
-
-    const handleSubmit = (e: React.SubmitEvent) => {
-        e.preventDefault();
-        if (!parsed.success || !canSubmit) return;
-        TRPC_UPDATE_SETTINGS.mutate({
-            username: parsed.data,
-            bio: bio,
-            mood: mood,
-            obsession: obsession,
-            personalSelection: personalSelection
-        });
+    const setActiveTab = (tab: TabKey) => {
+        const params = new URLSearchParams(searchParams.toString());
+        params.set("tab", tab);
+        window.history.replaceState(null, "", `${pathname}?${params.toString()}`);
     };
 
-    return (
-        <>
-            {/* Profile settings */}
-            <div className="mt-4 mb-12 pb-2 font-semibold border-solid border-b-2 border-gray-600">
-                <h2 className="">Profile</h2>
+    // tab animation
+    const [hoverTab, setHoverTab] = useState<TabKey | null>(null);
+    const [underlineStyle, setUnderlineStyle] = useState<React.CSSProperties>({});
 
+    const tabRefs: Record<TabKey, React.RefObject<HTMLButtonElement | null>> = {
+        profile: useRef<HTMLButtonElement>(null),
+        data: useRef<HTMLButtonElement>(null),
+    };
+
+    useEffect(() => {
+        const tabToUse = hoverTab || activeTab;  // prefer hoverTab if hovering
+        const currentRef = tabRefs[tabToUse].current;
+        if (currentRef) {
+            setUnderlineStyle({
+                width: currentRef.offsetWidth,
+                left: currentRef.offsetLeft,
+            });
+        }
+    }, [activeTab, hoverTab]);
+
+    return (
+        <div className="relative">
+            {/* Profile settings */}
+            <div className="flex justify-start gap-4 mt-4 mb-12 pb-2">
+                {TABS.map((key) => (
+                    <button
+                        key={key}
+                        ref={tabRefs[key]}
+                        onClick={() => setActiveTab(key)}
+                        onMouseEnter={() => setHoverTab(key)}
+                        onMouseLeave={() => setHoverTab(null)}
+                        className={`pb-2 px-3 font-bold ${
+                            activeTab === key ? "text-foreground" : "text-gray-400"
+                        }`}
+                    >
+                        {key.replace(/_/g, " ")}
+                    </button>
+                ))}
             </div>
 
-            <form onSubmit={handleSubmit} className='space-y-8'>
-                <div className="flex flex-row space-x-8 items-start">
-                    {profile.image ?
-                        <Image
-                            src={profile.image}
-                            width={250}
-                            height={250}
-                            alt="user profile icon"
-                            className='rounded-full'
-                            unoptimized
-                        />
-                        :
-                        <div className="w-[250px] h-[250px] bg-gray-400"></div>
-                    }
+            <span
+                className="absolute h-[2px] transition-all duration-300 -mt-12 bg-secondary"
+                style={{
+                    width: underlineStyle.width,
+                    left: underlineStyle.left,
+                }}
+            />
 
-                    <div className="pt-8">
-                        <p className="text-sm mb-1 font-semibold">Username</p>
-                        <input 
-                            value={name} 
-                            onChange={(e) => {
-                                const v = e.target.value;
-                                setName(v);
-                                if (v === "") setDebouncedNameNow("");
-                            }}
-                            className='p-2 bg-transparent border-solid border-gray-600 border-2 rounded-md' 
-                        />
-                        <p className='text-sm text-red-400 mt-1'>{nameError}</p>
-                        
-                        {/* bio and mood*/}
-                        <div className="flex flex-row mt-4 space-x-8">
-                            <div className="w-[450px]">
-                                <p className="text-sm mb-1 font-semibold">Bio</p>
-                                <textarea 
-                                    rows={6}
-                                    value={bio}
-                                    onChange={(e) => setBio(e.target.value)}
-                                    placeholder="Who's staying for the end credits in the cinema?"
-                                    className='w-full resize-none rounded-md border-2 border-gray-600 bg-transparent p-2 text-sm leading-tight whitespace-pre-wrap'
-                                />
-                            </div>
+            {activeTab === "profile" && 
+                <ProfileSettings profile={profile} />
+            }
 
-                            <div className="w-[310px]">
-                                <p className="text-sm mb-1 font-semibold">Mood</p>
-                                <textarea
-                                    rows={6}
-                                    value={mood}
-                                    onChange={(e) => setMood(e.target.value)}
-                                    placeholder="What's on your mind?"
-                                    className="w-full resize-none rounded-md border-2 border-gray-600 bg-transparent p-2 font-mono text-sm leading-tight whitespace-pre-wrap"
-                                />
-                            </div>
-                        </div>
-
-                        <div className="mt-8">
-                            <p className="text-sm mb-1 font-semibold">Current Obsession</p>
-                            <input 
-                                value={obsession} 
-                                type='number'
-                                onChange={(e) =>{
-                                    const val = e.target.valueAsNumber;
-                                    setObsession(isNaN(val) ? -1 : val);
-                                }}
-                                className='p-2 bg-transparent border-solid border-gray-600 border-2 rounded-md' 
-                            />
-                        </div>
-
-
-                        <div className="mt-8">
-                            <p className="text-sm mb-1 font-semibold">Your personal selection</p>
-                            <div className="flex flex-row space-x-4">
-                                {personalSelection.map(([tmdbId, order], index) => (
-                                <input
-                                    key={order}
-                                    type="number"
-                                    value={tmdbId === -1 ? "" : tmdbId}
-                                    onChange={(e) => {
-                                    const val = e.target.valueAsNumber;
-                                    const newId = isNaN(val) ? -1 : val;
-
-                                    setPersonalSelection((prev) =>
-                                        prev.map((item, i) => (i === index ? [newId, order] : item))
-                                    );
-                                    }}
-                                    placeholder={`Slot ${index + 1} TMDb ID`}
-                                    className="p-2 bg-transparent border-solid border-gray-600 border-2 rounded-md"
-                                />
-                                ))}
-                            </div>
-                        </div>
-                        
-                        <div className='flex flex-row items-end gap-4'>
-                            <button 
-                                type="submit" 
-                                disabled={!canSubmit}
-                                className="p-2 mt-12 bg-secondary rounded-md font-bold disabled:opacity-50"
-                            >
-                                {TRPC_UPDATE_SETTINGS.isPending ? "Saving..." : "Save Changes"}
-                            </button>
-
-                            <p className='text-sm text-red-400'>{getErrorMessage(TRPC_UPDATE_SETTINGS.error)}</p>
-                            <p className='text-sm'>{TRPC_UPDATE_SETTINGS.isSuccess ? "Settings were updated" : ""}</p>
-                        </div>
-
-                    </div>
-                </div>
-                
-            </form>
-        </>
+            {activeTab === "data" &&
+                <ProfileData />
+            }
+        </div>
     )
 }
