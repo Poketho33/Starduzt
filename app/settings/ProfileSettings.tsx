@@ -44,14 +44,7 @@ function getErrorMessage(error: { message: string } | null | undefined) {
 
 export default function SettingsPage({ profile }: {profile: ProfileFormProps}) { 
 
-    const TRPC_UPDATE_SETTINGS = trpc.user.updateSettings.useMutation({
-        onSuccess: (data) => {
-            // console.log("Updated successfully!", data);
-        },
-        onError: (error) => {
-            console.log("Mutation failed:", error.message);
-        },
-    });
+    const TRPC_UPDATE_SETTINGS = trpc.user.updateSettings.useMutation();
     
     // username
     const [name, setName] = useState(profile.username);
@@ -90,11 +83,12 @@ export default function SettingsPage({ profile }: {profile: ProfileFormProps}) {
         })
     );
 
-    const [movieSearchIndex, setMovieSearchIndex] = useState(-1);
-
-    // use refs
+    
+    // popovers
     const avatarPopoverRef = useRef<HTMLDivElement | null>(null);
+    const [showAvatar, setShowAvatar] = useState(false);
     const searchPopoverRef = useRef<HTMLDivElement | null>(null);
+    const [movieSearchIndex, setMovieSearchIndex] = useState(-1);
 
     const handleSubmit = (e: React.SubmitEvent) => {
         e.preventDefault();
@@ -187,7 +181,7 @@ export default function SettingsPage({ profile }: {profile: ProfileFormProps}) {
                         <div className="mt-8">
                             <p className="text-sm mb-1 font-semibold">Current Obsession</p>
                             <div className={`w-40 aspect-2/3 relative rounded-md overflow-hidden ${movieSearchIndex === 5 && "border-2 border-white"}`}>
-                                <button type="button" popoverTarget="searchPopover" onClick={() => setMovieSearchIndex(5)} className="size-full group">
+                                <button type="button" onClick={() => {setMovieSearchIndex(5); searchPopoverRef.current?.showPopover();}} className="size-full group">
                                     {obsession ? 
                                         <Image
                                             src={`https://image.tmdb.org/t/p/w300${obsession.imgURL}`}
@@ -207,7 +201,7 @@ export default function SettingsPage({ profile }: {profile: ProfileFormProps}) {
 
                                 {obsession &&
                                     <button type="button" aria-label="Remove obsession" 
-                                        className="size-7 stroke-foreground stroke-2 fill-none bg-secondary p-1 rounded-lg absolute z-20 top-1 right-1 fill-foreground shadow-md" 
+                                        className="size-7 stroke-foreground stroke-2 fill-none bg-secondary p-1 rounded-lg absolute z-20 top-1 right-1 shadow-md" 
                                         onClick={() => setObsession(null)}
                                     >
                                         <CrossSVG />
@@ -244,7 +238,7 @@ export default function SettingsPage({ profile }: {profile: ProfileFormProps}) {
 
                                         {movie &&
                                             <button type="button" aria-label={`Remove personal selection: ${order}`} 
-                                                className="size-7 stroke-foreground stroke-2 fill-none bg-secondary p-1 rounded-lg absolute z-20 top-1 right-1 fill-foreground shadow-md" 
+                                                className="size-7 stroke-foreground stroke-2 fill-none bg-secondary p-1 rounded-lg absolute z-20 top-1 right-1 shadow-md" 
                                                 onClick={() => setPersonalSelection((prev) =>
                                                     prev.map((item, i) => (i === order ? [order, null] : item))
                                                 )}
@@ -275,7 +269,8 @@ export default function SettingsPage({ profile }: {profile: ProfileFormProps}) {
             </form>
 
 
-            {/* Popover is used instead of useState + useEffect, this means that these components are always mounted */}
+            {/* Popover is used instead of useState + useEffect, 
+                this means that useRef is used for logic + useState for not mounting on first paint and unmounts (and resets) when no movie selected*/}
             <div 
                 className='m-auto h-[min(60vh,1000px)] w-[min(85vw,1000px)] rounded-xl bg-background'
                 // className="h-200 w-200 bg-transparent fixed m-auto
@@ -287,12 +282,20 @@ export default function SettingsPage({ profile }: {profile: ProfileFormProps}) {
                 //     supports-[anchor-name:--a]:mt-2.5" 
                 // [anchor-name:--tpop03-a] on button that opens popover
                 popover="auto" id="avatarPopover" ref={avatarPopoverRef}
+                onToggle={(e) => {setShowAvatar(e.newState === "open")}}
             >
-                <ChangeAvatar goBack={() => avatarPopoverRef.current?.hidePopover()} />
+                {showAvatar &&
+                    <ChangeAvatar goBack={() => avatarPopoverRef.current?.hidePopover()} />
+                }
             </div>
 
-            <div className="m-auto h-[min(60vh,800px)] w-[min(85vw,800px)] rounded-xl bg-background" popover="auto" id="searchPopover" ref={searchPopoverRef}>
-                <SearchMovie updateMovieId={updateMovieId} goBack={() => searchPopoverRef.current?.hidePopover()} />
+            <div className="m-auto h-[min(60vh,800px)] w-[min(85vw,800px)] rounded-xl bg-background" 
+                popover="auto" id="searchPopover" ref={searchPopoverRef}
+                onToggle={(e) => {if(e.newState === "closed") setMovieSearchIndex(-1)}}
+            >
+                {movieSearchIndex >= 0 &&
+                    <SearchMovie updateMovieId={updateMovieId} goBack={() => searchPopoverRef.current?.hidePopover()} />
+                }
             </div>
         </div>
     )
