@@ -20,9 +20,10 @@ export async function createTRPCContext(): Promise<Context> {
   // try catch necessary since cookie refresh is attempted during render
   try {
     const { data, error } = await auth.getSession();
-    if (error || !data) return { user: null, session: null };
+    if (error || !data?.session || !data?.user) return { user: null, session: null };
     return { user: data.user, session: data.session };
-  } catch {
+  } catch (err) {
+    console.error("createTRPCContext error:", err);
     return { user: null, session: null };
   }
 }

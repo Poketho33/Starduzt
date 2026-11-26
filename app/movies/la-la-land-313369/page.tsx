@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { TRPCError } from "@trpc/server";
 import { trpc } from "@/trpc/server";
 import Image from 'next/image';
+import { connection } from 'next/server';
 
 import MovieTabs from '@/components/common/MovieTabs';
 // import ClientSide from './clientSide';
@@ -29,6 +30,9 @@ const getMovie = cache(async (id: number) => {
 });
 
 export default async function MoviePage() {
+    // add await connection or trpc context complains of cookies, maybe there is a better way of doing this?
+    await connection();
+
     const id = 313369; // TMDBId
     const movieDetails = await getMovie(id);
     

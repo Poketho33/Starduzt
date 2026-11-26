@@ -1,7 +1,7 @@
 'use client'
 
 import { trpc } from '@/trpc/client';
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import useDebounce from '@/components/debounce';
 import Image from 'next/image';
 import { usernameSchema } from '@/lib/validation/username';
@@ -44,14 +44,7 @@ function getErrorMessage(error: { message: string } | null | undefined) {
 
 export default function SettingsPage({ profile }: {profile: ProfileFormProps}) { 
 
-    const TRPC_UPDATE_SETTINGS = trpc.user.updateSettings.useMutation({
-        onSuccess: (data) => {
-            // console.log("Updated successfully!", data);
-        },
-        onError: (error) => {
-            console.log("Mutation failed:", error.message);
-        },
-    });
+    const TRPC_UPDATE_SETTINGS = trpc.user.updateSettings.useMutation();
     
     // username
     const [name, setName] = useState(profile.username);
@@ -83,14 +76,19 @@ export default function SettingsPage({ profile }: {profile: ProfileFormProps}) {
     const [bio, setBio] = useState(profile.bio ?? "");
     const [mood, setMood] = useState(profile.mood ?? "");
     const [obsession, setObsession] = useState<Movie | null>(profile.obsession);
-    const [personalSelection, setPersonalSelection] = useState<[number, number][]>(() => 
+    const [personalSelection, setPersonalSelection] = useState<[number, Movie | null][]>(() => 
         Array.from({ length: 5 }, (_, index) => {
             const existing = profile.personalSelection?.find((item) => item.order === index);
-            return [existing ? existing.movie.tmdbId : -1, index];
+            return [index, existing ? existing.movie : null];
         })
     );
-    const [showImage, setShowImage] = useState<boolean>(false);
-    const [showSearch, setShowSearch] = useState<boolean>(false);
+
+    
+    // popovers
+    const avatarPopoverRef = useRef<HTMLDivElement | null>(null);
+    const [showAvatar, setShowAvatar] = useState(false);
+    const searchPopoverRef = useRef<HTMLDivElement | null>(null);
+    const [movieSearchIndex, setMovieSearchIndex] = useState(-1);
 
     const handleSubmit = (e: React.SubmitEvent) => {
         e.preventDefault();
@@ -100,21 +98,32 @@ export default function SettingsPage({ profile }: {profile: ProfileFormProps}) {
             bio: bio,
             mood: mood,
             obsession: obsession ? obsession.tmdbId : -1,
-            personalSelection: personalSelection
+            personalSelection: Array.from({ length: 5 }, (_, index) => {
+                return [index, personalSelection[index][1] ? personalSelection[index][1].tmdbId : -1];
+            })
         });
     };
 
     function updateMovieId(next: Movie){
-        setObsession(next);
+        const index = movieSearchIndex;
+        if(index === -1) return;
+        
+        if(index === 5) setObsession(next);
+        if(index >= 0 && index <= 4) setPersonalSelection((prev) =>
+            prev.map((item, i) => (i === index ? [index, next] : item))
+        );
+
+        console.log(personalSelection);
+
+        setMovieSearchIndex(-1);
     }
 
     return (
         <div className="">
             <form onSubmit={handleSubmit} className='space-y-8'>
                 <div className="flex flex-row space-x-8 items-start">
-                    <button type="button" 
+                    <button type="button" popoverTarget="avatarPopover"
                         className="relative min-w-60 min-h-60 size-60 rounded-full overflow-hidden group"
-                        onClick={() => setShowImage(true)}
                     >
                         {profile.image ?
                             <Image
@@ -171,8 +180,8 @@ export default function SettingsPage({ profile }: {profile: ProfileFormProps}) {
 
                         <div className="mt-8">
                             <p className="text-sm mb-1 font-semibold">Current Obsession</p>
-                            <div className="w-40 aspect-2/3 relative rounded-md overflow-hidden">
-                                <button type="button" onClick={() => setShowSearch(true)} className="size-full group">
+                            <div className={`w-40 aspect-2/3 relative rounded-md overflow-hidden ${movieSearchIndex === 5 && "border-2 border-white"}`}>
+                                <button type="button" onClick={() => {setMovieSearchIndex(5); searchPopoverRef.current?.showPopover();}} className="size-full group">
                                     {obsession ? 
                                         <Image
                                             src={`https://image.tmdb.org/t/p/w300${obsession.imgURL}`}
@@ -192,7 +201,7 @@ export default function SettingsPage({ profile }: {profile: ProfileFormProps}) {
 
                                 {obsession &&
                                     <button type="button" aria-label="Remove obsession" 
-                                        className="bg-secondary p-2 rounded-lg absolute z-20 top-1 right-1 fill-foreground min-w-8 min-h-8 size-8" 
+                                        className="size-7 stroke-foreground stroke-2 fill-none bg-secondary p-1 rounded-lg absolute z-20 top-1 right-1 shadow-md" 
                                         onClick={() => setObsession(null)}
                                     >
                                         <CrossSVG />
@@ -205,22 +214,39 @@ export default function SettingsPage({ profile }: {profile: ProfileFormProps}) {
                         <div className="mt-8">
                             <p className="text-sm mb-1 font-semibold">Your personal selection</p>
                             <div className="flex flex-row space-x-4">
-                                {personalSelection.map(([tmdbId, order], index) => (
-                                <input
-                                    key={order}
-                                    type="number"
-                                    value={tmdbId === -1 ? "" : tmdbId}
-                                    onChange={(e) => {
-                                        const val = e.target.valueAsNumber;
-                                        const newId = isNaN(val) ? -1 : val;
+                                {personalSelection.map(([order, movie]) => (
+                                    <div key={order} className={`w-40 aspect-2/3 relative rounded-md overflow-hidden ${movieSearchIndex === order && "border-2 border-white"}`}>
+                                        <button type="button" onClick={() => {setMovieSearchIndex(order); searchPopoverRef.current?.showPopover();}} 
+                                            className="size-full group"
+                                        >
+                                            {movie ? 
+                                                <Image
+                                                    src={`https://image.tmdb.org/t/p/w300${movie.imgURL}`}
+                                                    alt={`${movie.title} poster`}
+                                                    fill
+                                                    sizes="160px"
+                                                    className='group-hover:opacity-40 transition-opacity duration-150'
+                                                    unoptimized
+                                                /> 
+                                            :
+                                                <div className="size-full bg-gray-800 text-gray-400 group-hover:opacity-40 transition-opacity duration-150 flex items-center justify-center">
+                                                    Select movie
+                                                </div>
+                                            }
+                                            <EditSVG />
+                                        </button>
 
-                                        setPersonalSelection((prev) =>
-                                            prev.map((item, i) => (i === index ? [newId, order] : item))
-                                        );
-                                    }}
-                                    placeholder={`Slot ${index + 1} TMDb ID`}
-                                    className="p-2 bg-transparent border-solid border-gray-600 border-2 rounded-md"
-                                />
+                                        {movie &&
+                                            <button type="button" aria-label={`Remove personal selection: ${order}`} 
+                                                className="size-7 stroke-foreground stroke-2 fill-none bg-secondary p-1 rounded-lg absolute z-20 top-1 right-1 shadow-md" 
+                                                onClick={() => setPersonalSelection((prev) =>
+                                                    prev.map((item, i) => (i === order ? [order, null] : item))
+                                                )}
+                                            >
+                                                <CrossSVG />
+                                            </button>
+                                        }
+                                    </div>
                                 ))}
                             </div>
                         </div>
@@ -242,13 +268,35 @@ export default function SettingsPage({ profile }: {profile: ProfileFormProps}) {
                 </div>
             </form>
 
-            {showImage &&
-                <ChangeAvatar goBack={() => setShowImage(false)} />
-            }
 
-            {showSearch &&
-                <SearchMovie updateMovieId={updateMovieId} goBack={() => setShowSearch(false)} />
-            }
+            {/* Popover is used instead of useState + useEffect, 
+                this means that useRef is used for logic + useState for not mounting on first paint and unmounts (and resets) when no movie selected*/}
+            <div 
+                className='m-auto h-[min(60vh,1000px)] w-[min(85vw,1000px)] rounded-xl bg-background'
+                // className="h-200 w-200 bg-transparent fixed m-auto
+                //     [position-anchor:--tpop03-a]
+                //     [position-area:block-end_inline-end]
+                //     [position-try-fallbacks:flip-block,flip-inline]
+                //     supports-[anchor-name:--a]:inset-auto
+                //     supports-[anchor-name:--a]:m-0
+                //     supports-[anchor-name:--a]:mt-2.5" 
+                // [anchor-name:--tpop03-a] on button that opens popover
+                popover="auto" id="avatarPopover" ref={avatarPopoverRef}
+                onToggle={(e) => {setShowAvatar(e.newState === "open")}}
+            >
+                {showAvatar &&
+                    <ChangeAvatar goBack={() => avatarPopoverRef.current?.hidePopover()} />
+                }
+            </div>
+
+            <div className="m-auto h-[min(60vh,800px)] w-[min(85vw,800px)] rounded-xl bg-background" 
+                popover="auto" id="searchPopover" ref={searchPopoverRef}
+                onToggle={(e) => {if(e.newState === "closed") setMovieSearchIndex(-1)}}
+            >
+                {movieSearchIndex >= 0 &&
+                    <SearchMovie updateMovieId={updateMovieId} goBack={() => searchPopoverRef.current?.hidePopover()} />
+                }
+            </div>
         </div>
     )
 }
