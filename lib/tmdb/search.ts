@@ -1,7 +1,8 @@
+import "server-only";
+
 import { TRPCError } from "@trpc/server";
 
-export async function SearchByUrl({ tmdbUrl } : {tmdbUrl: string}) {
-    // 'use cache'
+export async function SearchByUrl({ tmdbUrl } : { tmdbUrl: string }) {
     try {
         const res = await fetch(tmdbUrl, {
             method: "GET",

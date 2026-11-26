@@ -11,6 +11,7 @@ import { GetProfileMovie, RemoveStatusFromProfileMovie, SetStatusInProfileMovie 
 import { GetNameTaken } from "@/lib/user/name";
 import { TRPCError } from "@trpc/server";
 import { zodMovieSortingOrderTypes, zodMovieSortingSelectTypes } from "@/lib/types/movieSorting";
+import { getMovieDetails } from "@/lib/tmdb/getMovie";
 
 export const userRouter = createTRPCRouter({
 
@@ -79,8 +80,8 @@ export const userRouter = createTRPCRouter({
         mood: z.string(),
         obsession: z.number().min(-1),
         personalSelection: z.array(z.tuple([
-          z.number().min(-1),       // tmdbId
           z.number().min(0).max(4), // order
+          z.number().min(-1),       // tmdbId
         ])).min(5).max(5, "Personal selection cannot exceed 5 items"),
       })
       .refine(
@@ -92,21 +93,24 @@ export const userRouter = createTRPCRouter({
       ),
     )
     .mutation(async ({ input, ctx }) => {
+      console.log(input.obsession);
+      console.log(input.personalSelection);
+
       const deleteSelection: number[] = [];
-      const fetchTargets: { tmdbId: number; order: number }[] = [];
+      const fetchTargets: { order: number; tmdbId: number }[] = [];
 
       let movieData: { tmdbId: number; title: string; imgUrl: string | null } | null = null;
 
-      for (const [tmdbId, order] of input.personalSelection) {
+      for (const [order, tmdbId] of input.personalSelection) {
         if (tmdbId === -1) {
           deleteSelection.push(order);
         } else {
-          fetchTargets.push({ tmdbId, order });
+          fetchTargets.push({ order, tmdbId });
         }
       }
 
       if (input.obsession !== -1) {
-        const movie = await SearchByUrl({ tmdbUrl: `https://api.themoviedb.org/3/movie/${encodeURIComponent(input.obsession)}` });
+        const movie = await getMovieDetails({ tmdbId: input.obsession });
 
         if (movie) {
           movieData = {
@@ -119,9 +123,7 @@ export const userRouter = createTRPCRouter({
 
       const personalSelection = await Promise.all(
         fetchTargets.map(async ({ tmdbId, order }) => {
-          const url = `https://api.themoviedb.org/3/movie/${encodeURIComponent(tmdbId)}`;
-
-          const movie = await SearchByUrl({ tmdbUrl: url });
+          const movie = await getMovieDetails({ tmdbId });
 
           return {
             order,

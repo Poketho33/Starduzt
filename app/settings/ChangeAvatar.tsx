@@ -1,5 +1,6 @@
 'use client';
 
+import { CrossSVG } from "@/components/commonSVG";
 import { uploadAvatar } from "../actions/avatar";
 import { useCallback, useEffect, useId, useState, type ChangeEvent, type DragEvent } from "react";
 import Cropper, { type Area } from "react-easy-crop";
@@ -92,7 +93,7 @@ export default function AvatarUploader({ goBack, outputSize = 512 }: Props) {
 
     return (
         <div 
-            className={`w-full h-full absolute top-0 left-0 rounded-xl bg-background border-2 ${dragging ? "border-foreground" : "border-gray-600"} flex flex-col items-center justify-center gap-3`}
+            className={`size-full shadow-md text-foreground rounded-xl border-2 p-4 ${dragging ? "border-foreground" : "border-gray-600"} flex flex-col items-center justify-center gap-3`}
             // drop image zone
             onDragOver={(e) => e.preventDefault()}
             onDragEnter={(e) => { e.preventDefault(); setDragging(true); }}
@@ -103,12 +104,10 @@ export default function AvatarUploader({ goBack, outputSize = 512 }: Props) {
             onDrop={onDrop}
         >
             <button type="button" aria-label="Close" 
-                className="bg-secondary p-2 rounded-lg absolute top-0 right-0 m-4 transition-colors duration-150 hover:bg-secondary/75" 
+                className="size-9 stroke-foreground stroke-2 shadow-md fill-none bg-secondary p-2 rounded-lg absolute top-0 right-0 m-4 transition-colors duration-150 hover:bg-secondary/70" 
                 onClick={goBack}
             >
-                <svg viewBox="0 0 16 16" className="size-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
-                    <path d="M3 3l10 10M13 3L3 13" />
-                </svg>
+                <CrossSVG />
             </button>
 
             {!src ? (
@@ -123,7 +122,7 @@ export default function AvatarUploader({ goBack, outputSize = 512 }: Props) {
                     <p className="text-sm text-gray-400 max-w-5/10 text-center">*Avatars must be JPEG, PNG or WebP, and should not exceed 15 MB. Avatars are compressed and cropped when saved. Previous avatars are not saved.</p>
                 </div>
             ) : (
-                <div className="h-full py-16">
+                <div className="h-full py-8">
                     <div className="relative h-9/10 aspect-square overflow-hidden rounded-md bg-black">
                         <Cropper
                             image={src}

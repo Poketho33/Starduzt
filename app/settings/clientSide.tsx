@@ -68,7 +68,7 @@ export default function SettingsPage({ profile }: {profile: ProfileFormProps}) {
     }, [activeTab, hoverTab]);
 
     return (
-        <div className="relative">
+        <div className="relative">         
             {/* Profile settings */}
             <div className="flex justify-start gap-4 mt-4 mb-12 pb-2">
                 {TABS.map((key) => (

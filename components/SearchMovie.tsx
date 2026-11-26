@@ -6,6 +6,7 @@ import Image from "next/image";
 import useDebounce from './debounce';
 
 import type { Movie, MovieByIdPartial } from '@/lib/types/movie';
+import { CrossSVG } from './commonSVG';
 
 type Props = {
   goBack: () => void;
@@ -26,18 +27,16 @@ export default function SearchMovie({ updateMovieId, goBack } : Props) {
     : [];
 
   return (
-    <div className="flex flex-col gap-4 p-4 w-150 max-h-full absolute top-1/2 left-1/2 -translate-1/2 bg-background border-2 border-gray-600 rounded-lg">
-      <div className="flex justify-between items-center">
+    <div className="flex flex-col text-foreground gap-4 p-4 size-full bg-background border-2 border-gray-600 rounded-xl shadow-md">
+      <div className="flex justify-between items-center pb-4">
         <h2 className="text-lg font-bold">Find movie</h2>
 
         <button type="button" aria-label="Close" 
-            className="bg-secondary p-2 rounded-lg  transition-colors duration-150 hover:bg-secondary/75" 
+            className="size-9 stroke-foreground stroke-2 shadow-md fill-none bg-secondary p-2 rounded-lg absolute top-0 right-0 m-4 transition-colors duration-150 hover:bg-secondary/70" 
             onClick={goBack}
         >
-            <svg viewBox="0 0 16 16" className="size-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
-                <path d="M3 3l10 10M13 3L3 13" />
-            </svg>
-      </button>
+            <CrossSVG />
+        </button>
       </div>
       
       <div className="w-full px-2">
@@ -56,7 +55,7 @@ export default function SearchMovie({ updateMovieId, goBack } : Props) {
 
 
       {/* sorted results */}
-      <div className="max-h-9/10 overflow-auto">
+      <div className="overflow-auto">
         {searchQuery.isLoading && <p className="text-white">Loading...</p>}
 
         {searchQuery.error && (
@@ -74,7 +73,7 @@ export default function SearchMovie({ updateMovieId, goBack } : Props) {
                 <React.Fragment key={movie.id}>
                   <button onClick={() => { updateMovieId({ tmdbId: movie.id, title: movie.title, imgURL: movie.poster_path }); goBack(); }}>
                     <div className="group flex flex-row px-2 pb-3 rounded-lg items-center gap-4 cursor-pointer">
-                      <div className="w-[75px] h-[112px] relative">
+                      <div className="min-w-20 w-20 aspect-2/3 relative">
                         {movie.poster_path ? (
                           <Image
                             src={`https://image.tmdb.org/t/p/w200${movie.poster_path}`}
@@ -90,7 +89,7 @@ export default function SearchMovie({ updateMovieId, goBack } : Props) {
                           </div>
                         )}
                       </div>
-                      <div className='max-w-[340px] flex flex-col items-start'>
+                      <div className=' flex flex-col items-start'>
                         {movie.release_date && (
                           <p className="inline-block text-foreground bg-secondary p-1 rounded-md text-sm font-semibold">
                             {year}
@@ -100,7 +99,7 @@ export default function SearchMovie({ updateMovieId, goBack } : Props) {
                           {movie.title}
                         </h2>
                         {movie.overview && (
-                          <p className="text-foreground text-sm line-clamp-2 text-start">
+                          <p className="pr-6 text-foreground text-sm line-clamp-2 text-start">
                             {movie.overview}
                           </p>
                         )}

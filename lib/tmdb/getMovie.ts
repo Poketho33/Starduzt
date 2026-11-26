@@ -2,25 +2,33 @@ import 'server-only'
 
 import { cacheLife } from "next/cache";
 import { SearchByUrl } from "./search";
-import { MovieLogo, TMDBVideo } from '../types/movie';
+import { Collection, Credits, MovieByIdPartial, MovieLogo, TMDBVideo } from '../types/movie';
 
 // test suspense and cache, remove later
 export const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
+
+export async function searchMovieByName({ title } : { title: string }){
+  "use cache";
+  cacheLife("hours");
+  // console.log("CACHE MISS:", tmdbId);
+  const url = `https://api.themoviedb.org/3/search/movie?query=${encodeURIComponent(title)}&include_adult=false`;
+  return await SearchByUrl({ tmdbUrl: url });
+}
 
 export async function getMovieDetails({ tmdbId } : { tmdbId: number }){
   "use cache";
   cacheLife("days");
   // console.log("CACHE MISS:", tmdbId);
   const url = `https://api.themoviedb.org/3/movie/${encodeURIComponent(tmdbId)}?include_adult=false`;
-  return await SearchByUrl({ tmdbUrl: url });
+  return await SearchByUrl({ tmdbUrl: url }) as MovieByIdPartial;
 }
 
 export async function getMovieCredits({ tmdbId } : { tmdbId: number }){
   "use cache";
   cacheLife("days");
   const url = `https://api.themoviedb.org/3/movie/${encodeURIComponent(tmdbId)}/credits?include_adult=false`;
-  return await SearchByUrl({ tmdbUrl: url });
+  return await SearchByUrl({ tmdbUrl: url }) as Credits;
 }
 
 export async function getMovieLogo({ tmdbId } : { tmdbId: number }){
@@ -59,7 +67,7 @@ export async function getMovieCollection({ collectionId } : { collectionId: numb
   "use cache";
   cacheLife("days");
   const url = `https://api.themoviedb.org/3/collection/${encodeURIComponent(collectionId)}?include_adult=false`;
-  return await SearchByUrl({ tmdbUrl: url });
+  return await SearchByUrl({ tmdbUrl: url }) as Collection;
 }
 
 

@@ -16,10 +16,12 @@ export default async function UserPage({}: {}) {
     const { userProfile } = await trpc.user.getSettings();
     
     return (
-        <div className="py-40 px-30">
-            <h1 className="text-2xl font-bold pb-6 font-notable">Settings</h1>
+        <div className="py-40 px-20">
+            <div className="px-40">
+                <h1 className="w-full text-2xl text-start font-bold pb-6 font-notable">Settings</h1>
 
-            <ClientSide profile={userProfile} />
+                <ClientSide profile={userProfile} />
+            </div>
         </div>
     )
 }
