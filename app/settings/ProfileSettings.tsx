@@ -8,7 +8,8 @@ import { usernameSchema } from '@/lib/validation/username';
 
 import SearchMovie from '@/components/SearchMovie';
 import ChangeAvatar from "./ChangeAvatar";
-import { EditSVG } from '@/components/commonSVG';
+import { CrossSVG, EditSVG } from '@/components/commonSVG';
+import { Movie } from '@/lib/types/movie';
 
 type ProfileFormProps = {
     username: string;
@@ -81,7 +82,7 @@ export default function SettingsPage({ profile }: {profile: ProfileFormProps}) {
     // use states
     const [bio, setBio] = useState(profile.bio ?? "");
     const [mood, setMood] = useState(profile.mood ?? "");
-    const [obsession, setObsession] = useState(profile.obsession?.tmdbId ?? -1);
+    const [obsession, setObsession] = useState<Movie | null>(profile.obsession);
     const [personalSelection, setPersonalSelection] = useState<[number, number][]>(() => 
         Array.from({ length: 5 }, (_, index) => {
             const existing = profile.personalSelection?.find((item) => item.order === index);
@@ -98,10 +99,14 @@ export default function SettingsPage({ profile }: {profile: ProfileFormProps}) {
             username: parsed.data,
             bio: bio,
             mood: mood,
-            obsession: obsession,
+            obsession: obsession ? obsession.tmdbId : -1,
             personalSelection: personalSelection
         });
     };
+
+    function updateMovieId(next: Movie){
+        setObsession(next);
+    }
 
     return (
         <div className="">
@@ -117,11 +122,11 @@ export default function SettingsPage({ profile }: {profile: ProfileFormProps}) {
                                 fill
                                 sizes='240px'
                                 alt="user profile icon"
-                                className='object-fit-cover group-hover:opacity-40 transition-[opacity] duration-150'
+                                className='object-fit-cover group-hover:opacity-40 transition-opacity duration-150'
                                 unoptimized
                             />
                             :
-                            <div className="w-full h-full bg-gray-400 group-hover:opacity-40 transition-[opacity] duration-150"></div>
+                            <div className="w-full h-full bg-gray-400 group-hover:opacity-40 transition-opacity duration-150"></div>
                         }
                         <EditSVG />
                     </button>
@@ -166,26 +171,34 @@ export default function SettingsPage({ profile }: {profile: ProfileFormProps}) {
 
                         <div className="mt-8">
                             <p className="text-sm mb-1 font-semibold">Current Obsession</p>
-                            <input 
-                                value={obsession} 
-                                type='number'
-                                onChange={(e) =>{
-                                    const val = e.target.valueAsNumber;
-                                    setObsession(isNaN(val) ? -1 : val);
-                                }}
-                                className='p-2 bg-transparent border-solid border-gray-600 border-2 rounded-md' 
-                            />
-                            <button type="button" onClick={() => setShowSearch(true)} className="w-[100px] h-[150px] md:w-[120px] md:h-[167px] lg:w-[180px] lg:h-[250px] rounded-md relative group">
-                                <Image
-                                    src={`https://image.tmdb.org/t/p/w300${profile.obsession!.imgURL}`}
-                                    alt={`${profile.obsession!.title} poster`}
-                                    fill
-                                    sizes=""
-                                    className='rounded-md group-hover:opacity-40 transition-[opacity] duration-150'
-                                    unoptimized
-                                />
-                                <EditSVG />
-                            </button>
+                            <div className="w-40 aspect-2/3 relative rounded-md overflow-hidden">
+                                <button type="button" onClick={() => setShowSearch(true)} className="size-full group">
+                                    {obsession ? 
+                                        <Image
+                                            src={`https://image.tmdb.org/t/p/w300${obsession.imgURL}`}
+                                            alt={`${obsession.title} poster`}
+                                            fill
+                                            sizes="160px"
+                                            className='group-hover:opacity-40 transition-opacity duration-150'
+                                            unoptimized
+                                        /> 
+                                    :
+                                        <div className="size-full bg-gray-800 text-gray-400 group-hover:opacity-40 transition-opacity duration-150 flex items-center justify-center">
+                                            Select obsession
+                                        </div>
+                                    }
+                                    <EditSVG />
+                                </button>
+
+                                {obsession &&
+                                    <button type="button" aria-label="Remove obsession" 
+                                        className="bg-secondary p-2 rounded-lg absolute z-20 top-1 right-1 fill-foreground min-w-8 min-h-8 size-8" 
+                                        onClick={() => setObsession(null)}
+                                    >
+                                        <CrossSVG />
+                                    </button>
+                                }
+                            </div>
                         </div>
 
 
@@ -234,7 +247,7 @@ export default function SettingsPage({ profile }: {profile: ProfileFormProps}) {
             }
 
             {showSearch &&
-                <SearchMovie />
+                <SearchMovie updateMovieId={updateMovieId} goBack={() => setShowSearch(false)} />
             }
         </div>
     )
