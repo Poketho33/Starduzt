@@ -1,6 +1,7 @@
 import { db } from "@/prisma";
 import { TRPCError } from "@trpc/server";
 import { auth } from '@/lib/auth/server';
+import { revalidateTag } from "next/cache";
 
 export async function UpdateSettings({
     userId,
@@ -73,6 +74,8 @@ export async function UpdateSettings({
                 message: "User profile not found",
             });
         }
+
+        revalidateTag(`profile-${username}`, { expire: 0 });
 
         return { success: true };
     } catch (error: unknown) {

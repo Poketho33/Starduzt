@@ -3,6 +3,7 @@ import 'server-only';
 import { trpc } from '@/trpc/server';
 import { Movie } from '@/lib/types/movie';
 import type { Metadata } from 'next';
+import { connection } from 'next/server';
 
 import MovieCard from '@/components/MovieCard';
 
@@ -12,6 +13,9 @@ export const metadata: Metadata = {
 }
 
 export default async function Home() {
+  // add await connection or trpc context complains of cookies, maybe there is a better way of doing this?
+  await connection();
+
   const data = await trpc.tmdb.getTrending();
 
   return (
