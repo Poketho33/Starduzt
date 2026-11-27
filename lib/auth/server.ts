@@ -1,3 +1,5 @@
+import "server-only";
+
 import { createNeonAuth } from '@neondatabase/auth/next/server';
 
 export const auth = createNeonAuth({

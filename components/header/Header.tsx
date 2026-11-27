@@ -41,6 +41,12 @@ export default function Header() {
     }, 200);
   };
 
+  const hasSession = Boolean(session?.user?.name);
+
+  const cols = search
+    ? hasSession ? "grid-cols-[450px_60px_60px]" : "grid-cols-[450px_60px_100px]"
+    : hasSession ? "grid-cols-[0px_60px_60px]" : "grid-cols-[0px_60px_100px]";
+
   return (
     <header className="w-full py-4 px-8 fixed z-40 pointer-events-none">
       <nav className="flex justify-between items-start">
@@ -68,8 +74,8 @@ export default function Header() {
         </Link>
         <div className="bg-secondary rounded-3xl shadow-[5px_5px_10px_rgba(0,0,0,0.15)] pointer-events-auto">
           {/* top items */}
-          <div className={`place-self-end h-[60px] transition-[grid-template-columns] duration-500 ease-in-out items-center justify-items-center
-            grid ${search ? "grid-cols-[450px_60px_60px]" : "grid-cols-[0px_60px_60px]"}
+          <div className={`grid-rows-[60px] transition-[grid-template-columns] duration-500 ease-in-out items-center justify-items-center
+            grid ${cols}
           `}>
             <div className="w-full px-2">
               <div className={search ? "overflow-hidden" : "hidden"}>
@@ -118,7 +124,7 @@ export default function Header() {
 
             {isPending ?
               (
-                <div className="h-[45px] w-[45px] bg-background rounded-full"></div>
+                <div className="size-12 bg-gray-700 animate-pulse rounded-full"></div>
               ) :
               (session ? (
                 <>
@@ -127,8 +133,8 @@ export default function Header() {
                       {session.user?.image &&
                         <Image
                           src={session.user?.image}
-                          width={45}
-                          height={45}
+                          width={48}
+                          height={48}
                           alt="user profile icon"
                           className='rounded-full'
                           unoptimized
@@ -138,7 +144,7 @@ export default function Header() {
                   </div>
                 </>
               ) : (
-                <Link href="/login" className="border border-foreground text-white px-4 py-2 rounded-xl hover:bg-tertiary transition-all duration-300">
+                <Link href="/login" className=" border border-foreground text-white px-3 py-2 rounded-xl hover:bg-tertiary transition-all duration-300">
                   Sign In
                 </Link>
               )
