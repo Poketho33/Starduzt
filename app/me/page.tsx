@@ -1,6 +1,15 @@
+import "server-only";
+
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth/server";
 import { connection } from "next/server";
+
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+    title: "Me redirect",
+    robots: { index: false },
+}
 
 export default async function Me() {
     await connection();
