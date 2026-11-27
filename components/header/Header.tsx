@@ -5,11 +5,11 @@ import { authClient } from "@/lib/auth/client";
 import React, { useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import useDebounce from './debounce';
+import useDebounce from '../debounce';
 import { slugifyMovie } from '@/lib/tmdb/slugifyMovie';
 
 import type { MovieByIdPartial } from '@/lib/types/movie';
-import { ProfileSVG, SettingsSVG, SignOutSVG } from './commonSVG';
+import { ProfileSVG, SettingsSVG, SignOutSVG } from '../commonSVG';
 
 export default function Header() {
   const {
@@ -66,10 +66,7 @@ export default function Header() {
           </svg>
           duzt
         </Link>
-        <div className={`bg-secondary rounded-3xl shadow-[5px_5px_10px_rgba(0,0,0,0.15)] pointer-events-auto
-          transition-[grid-template-rows] duration-500 ease-in-out 
-          grid ${search ? "grid-rows-[60px_1fr]" : "grid-rows-[60px_0fr]"}
-        `}>
+        <div className="bg-secondary rounded-3xl shadow-[5px_5px_10px_rgba(0,0,0,0.15)] pointer-events-auto">
           {/* top items */}
           <div className={`place-self-end h-[60px] transition-[grid-template-columns] duration-500 ease-in-out items-center justify-items-center
             grid ${search ? "grid-cols-[450px_60px_60px]" : "grid-cols-[0px_60px_60px]"}
@@ -214,47 +211,49 @@ export default function Header() {
 
 
           {/* Profile items container */}
-          <div className="min-w-50 py-2 p-1 rounded-xl bg-background border-2 border-gray-600 
-            [position-anchor:--anchor-header-profile] [position-area:block-end_span-inline-end] [position-try-fallbacks:flip-block,flip-inline] inset-auto m-0 mt-0.5" 
-            popover="auto" id="headerProfileItemsPopover" ref={profileItemsPopoverRef} onToggle={(e) => setShowProfileItems(e.newState === "open")}
-          >
-            {session?.user?.name && showProfileItems && (
-              <div className="text-foreground flex flex-col items-start text-sm">
-                <Link href={`/users/${encodeURIComponent(session.user.name)}`} 
-                  onClick={() => profileItemsPopoverRef.current?.hidePopover()}
-                  className='w-full px-2 py-1.5 flex flex-row justify-items-center items-center space-x-2 hover:bg-white/10 transition-colors duration-150 rounded-md' 
-                >
-                  <div className="size-4 stroke-foreground stroke-[1.2] fill-none">
-                    <ProfileSVG />
-                  </div>
-                  <p>
-                    Profile
-                  </p>
-                </Link>
+          {session?.user?.name &&
+            <div className="min-w-50 py-2 p-1 rounded-xl bg-background border-2 border-gray-600 
+              [position-anchor:--anchor-header-profile] [position-area:block-end_span-inline-end] [position-try-fallbacks:flip-block,flip-inline] inset-auto m-0 mt-0.5" 
+              popover="auto" id="headerProfileItemsPopover" ref={profileItemsPopoverRef} onToggle={(e) => setShowProfileItems(e.newState === "open")}
+            >
+              {showProfileItems && (
+                <div className="text-foreground flex flex-col items-start text-sm">
+                  <Link href={`/users/${encodeURIComponent(session.user.name)}`} 
+                    onClick={() => profileItemsPopoverRef.current?.hidePopover()}
+                    className='w-full px-2 py-1.5 flex flex-row justify-items-center items-center space-x-2 hover:bg-white/10 transition-colors duration-150 rounded-md' 
+                  >
+                    <div className="size-4 stroke-foreground stroke-[1.2] fill-none">
+                      <ProfileSVG />
+                    </div>
+                    <p>
+                      Profile
+                    </p>
+                  </Link>
 
-                <Link href="/settings" 
-                  onClick={() => profileItemsPopoverRef.current?.hidePopover()} 
-                  className='w-full px-2 py-1.5 flex flex-row justify-items-center items-center space-x-2 hover:bg-white/10 transition-colors duration-150 rounded-md'
-                >
-                  <div className='size-4 fill-foreground'>
-                    <SettingsSVG />
-                  </div>
-                
-                  <p>Settings</p>
-                </Link>
+                  <Link href="/settings" 
+                    onClick={() => profileItemsPopoverRef.current?.hidePopover()} 
+                    className='w-full px-2 py-1.5 flex flex-row justify-items-center items-center space-x-2 hover:bg-white/10 transition-colors duration-150 rounded-md'
+                  >
+                    <div className='size-4 fill-foreground'>
+                      <SettingsSVG />
+                    </div>
+                  
+                    <p>Settings</p>
+                  </Link>
 
-                <button onClick={() => {authClient.signOut(); profileItemsPopoverRef.current?.hidePopover();}} 
-                  className='w-full px-2 py-1.5 flex flex-row justify-items-center items-center space-x-2 hover:bg-white/10 transition-colors duration-150 rounded-md'
-                >
-                  <div className='size-4 stroke-foreground fill-none stroke-[15]'>
-                    <SignOutSVG />
-                  </div>
+                  <button onClick={() => {authClient.signOut(); profileItemsPopoverRef.current?.hidePopover();}} 
+                    className='w-full px-2 py-1.5 flex flex-row justify-items-center items-center space-x-2 hover:bg-white/10 transition-colors duration-150 rounded-md'
+                  >
+                    <div className='size-4 stroke-foreground fill-none stroke-[15]'>
+                      <SignOutSVG />
+                    </div>
 
-                  <p>Sign out</p>
-                </button>
-              </div>
-            )}
-          </div>
+                    <p>Sign out</p>
+                  </button>
+                </div>
+              )}
+            </div>
+          }
 
         </div>
       </nav>
