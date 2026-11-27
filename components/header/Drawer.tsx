@@ -22,8 +22,8 @@ export default function Drawer({goBack} : Props){
                     </button>
                 </div>
 
-                <nav className="overflow-y-auto p-6 space-y-1 text-sm">
-                    <Link href="/" onClick={goBack} className="flex gap-4 items-center">
+                <nav className="overflow-y-auto p-2 space-y-1 text-sm">
+                    <Link href="/" onClick={goBack} className="flex gap-4 items-center hover:bg-gray-800 px-4 py-2 rounded-md">
                         <div className="size-5 fill-foreground">
                             <HomeSVG />
                         </div>

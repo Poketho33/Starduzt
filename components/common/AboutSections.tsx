@@ -15,12 +15,12 @@ export function Logo({ movieLogoPromise, movieTitle }: LogoProps) {
     const logo = use(movieLogoPromise);
 
     if(!logo) return (
-        <div className="mr-10 mb-6 w-87.5"></div>
+        <div className="mr-10 mb-6 w-87.5 hidden md:block"></div>
     );
 
     return (
         <div
-            className="relative mr-10 mb-6 max-w-full"
+            className="relative mr-10 mb-6 max-w-full hidden md:block"
             style={{
                 width: `min(${21.875}rem, ${21.875 * logo.aspect_ratio}rem)`,
                 aspectRatio: logo.aspect_ratio,

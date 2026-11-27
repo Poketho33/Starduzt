@@ -40,7 +40,7 @@ export default function AboutMovie({ setActiveTab, movieDetails, movieLogoPromis
                     </div>
                 )}
 
-                <div className="max-w-150 space-y-12 place-self-start mt-20">
+                <div className="text-sm lg:text-base max-w-150 space-y-12 place-self-start mt-20">
                     {movieDetails.overview ? (
                         <p className=''>{movieDetails.overview}</p>
                     ) : (
@@ -55,7 +55,7 @@ export default function AboutMovie({ setActiveTab, movieDetails, movieLogoPromis
                 </div>
 
                 <Suspense fallback={
-                    <div className='w-87.5'></div>
+                    <div className='w-87.5 hidden md:block'></div>
                 }>
                     <Logo movieLogoPromise={movieLogoPromise} movieTitle={movieDetails.title} />
                 </Suspense>
