@@ -1,4 +1,14 @@
 
+export function IconSVG(){
+    return (
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20">
+            <path
+                transform="translate(10 10) scale(1.2)"
+                d="M0,-8 Q0.1,-0.1 8,0 Q0.1,0.1 0,8 Q-0.1,0.1 -8,0 Q-0.1,-0.1 0,-8Z"
+            />
+        </svg>
+    )
+}
 
 export function EditSVG(){
     return (
@@ -40,6 +50,30 @@ export function SignOutSVG(){
             <path d="M104,40H48a8,8,0,0,0-8,8V208a8,8,0,0,0,8,8h56" />
             <line x1="104" y1="128" x2="216" y2="128" />
             <polyline points="176 88 216 128 176 168" />
+        </svg>
+    )
+}
+
+export function HamburgerSVG(){
+    return (
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="4" y1="6" x2="20" y2="6"
+                className="origin-[4px_center] transition-transform duration-200 ease-out"
+            />
+            <line x1="4" y1="12" x2="20" y2="12"
+                className="origin-[4px_center] scale-x-[0.8] transition-transform duration-200 ease-out group-hover:scale-x-100"
+            />
+            <line x1="4" y1="18" x2="20" y2="18" 
+                className="origin-[4px_center] scale-x-[0.6] transition-transform duration-200 ease-out group-hover:scale-x-100"
+            />
+        </svg>
+    )
+}
+
+export function HomeSVG(){
+    return(
+        <svg viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg">
+            <path d="M208,227.999h-.00195l-48.00684-.00634a20.02261,20.02261,0,0,1-19.99707-20v-44.001h-24v44.001a20.02282,20.02282,0,0,1-19.99805,20l-47.99316.00634A20.00016,20.00016,0,0,1,28,207.999V115.53857a20.03619,20.03619,0,0,1,6.54687-14.79882l79.99219-72.7334a19.92168,19.92168,0,0,1,26.90821-.002l80.00683,72.73584A20.046,20.046,0,0,1,228,115.53906v92.46a20.00016,20.00016,0,0,1-20,20Zm-44.00586-24.00586L204,203.99854V117.30811L127.99414,48.21,52,117.30811v86.69043l39.99414-.00538V159.9917a20.0226,20.0226,0,0,1,20-20h32a20.0226,20.0226,0,0,1,20,20Z"/>
         </svg>
     )
 }
