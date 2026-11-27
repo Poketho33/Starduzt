@@ -7,7 +7,7 @@ export default async function proxy(request: NextRequest, ...rest: any[]) {
   const { pathname } = request.nextUrl;
 
   // Protected routes requiring authentication
-  if (pathname === '/settings') {
+  if (pathname === '/settings' || pathname === '/me') {
     const res = await (authProxy as any)(request, ...rest);
     // if the auth proxy redirected, return that as-is
     if (res && res.status >= 300 && res.status < 400) return res;
