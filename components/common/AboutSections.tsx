@@ -15,12 +15,12 @@ export function Logo({ movieLogoPromise, movieTitle }: LogoProps) {
     const logo = use(movieLogoPromise);
 
     if(!logo) return (
-        <div className="mr-10 mb-6 w-87.5"></div>
+        <div className="mr-10 mb-6 w-87.5 hidden md:block"></div>
     );
 
     return (
         <div
-            className="relative mr-10 mb-6 max-w-full"
+            className="relative mr-10 mb-6 max-w-full hidden md:block"
             style={{
                 width: `min(${21.875}rem, ${21.875 * logo.aspect_ratio}rem)`,
                 aspectRatio: logo.aspect_ratio,
@@ -87,16 +87,14 @@ export function CoreCrew({ movieCreditsPromise } : CreditsProps ) {
       }));
 
     return (
-        <div className="space-y-6">
-            <div className="gap-4 flex flex-wrap">
-                {keyPeople.map((person, index) => (
-                    <div key={index} className="inline-block px-4">
-                        <p className="inline-block pr-2">{person.name}</p>
-                        <div className="h-[2px] bg-secondary w-full"></div>
-                        <p className="text-sm opacity-50 pr-2">{person.role}</p>
-                    </div>
-                ))}
-            </div>
+        <div className="gap-4 flex flex-wrap">
+            {keyPeople.map((person, index) => (
+                <div key={index} className="inline-block px-4 text-base md:text-sm">
+                    <p className="inline-block pr-2">{person.name}</p>
+                    <div className="h-[2px] bg-secondary w-full"></div>
+                    <p className="text-sm opacity-50 pr-2">{person.role}</p>
+                </div>
+            ))}
         </div>
     )
 }
@@ -136,11 +134,11 @@ export function Videos({ movieVideosPromise }: VideosProps) {
     )
 
     return (
-        <div className="p-12">
+        <div className="p-6 md:p-12">
             {!trailer && <p>No trailer found.</p>}
 
             {selected && (
-                <div className="grid grid-cols-[1fr_10rem] md:grid-cols-[1fr_10rem] lg:grid-cols-[1fr_14remx] xl:grid-cols-[1fr_18rem] gap-x-8 lg:gap-x-16">
+                <div className="grid grid-cols-[1fr_6rem] md:grid-cols-[1fr_10rem] lg:grid-cols-[1fr_14remx] xl:grid-cols-[1fr_18rem] gap-x-8 lg:gap-x-16">
                     <div className="aspect-video w-full min-w-0">
                         <iframe
                             key={selected.key}
@@ -200,7 +198,7 @@ export function CoreCast({ movieCreditsPromise } : CreditsProps ) {
     }
 
     return (
-        <div className="flex flex-row gap-x-10 pb-10">
+        <div className="flex flex-row flex-wrap items-center justify-center gap-10 pb-10">
             {cast
                 .slice(0, 5)
                 .map(c => (

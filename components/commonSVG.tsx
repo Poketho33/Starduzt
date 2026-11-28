@@ -56,7 +56,7 @@ export function SignOutSVG(){
 
 export function HamburgerSVG(){
     return (
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" strokeLinecap="round" strokeLinejoin="round">
             <line x1="4" y1="6" x2="20" y2="6"
                 className="origin-[4px_center] transition-transform duration-200 ease-out"
             />
