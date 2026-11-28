@@ -34,7 +34,7 @@ export default function Collection({ movie }: Props) {
     }, [movie.colors]);
     
     return (
-        <div className="relative h-[40vh] md:h-[70vh]">
+        <div className="relative h-[40vh] md:h-[65vh]">
             {movie.backdrop_path && (
                 <div className="w-full h-full absolute inset-0">
                     <Image

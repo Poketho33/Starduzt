@@ -23,7 +23,7 @@ export default function AboutMovie({ setActiveTab, movieDetails, movieLogoPromis
 
     return (
         <>
-            <div className="w-full flex flex-row justify-between items-end mt-8">
+            <div className="w-full flex flex-row justify-between items-end mt-8 gap-8">
                 {movieDetails.poster_path ? (
                     <div className="relative w-75 aspect-2/3">
                         <Image
@@ -40,7 +40,7 @@ export default function AboutMovie({ setActiveTab, movieDetails, movieLogoPromis
                     </div>
                 )}
 
-                <div className="text-sm lg:text-base max-w-150 space-y-12 place-self-start mt-20">
+                <div className="text-sm xl:text-base max-w-100 lg:max-w-150 space-y-12 place-self-start py-10">
                     {movieDetails.overview ? (
                         <p className=''>{movieDetails.overview}</p>
                     ) : (
