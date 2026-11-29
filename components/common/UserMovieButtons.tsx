@@ -134,10 +134,10 @@ export default function UserMovieButtons({ movieId } : HeaderProps) {
                 aria-hidden="true"
                 className="my-5 relative flex gap-x-4"
             >
-                <div className="w-[45px] h-[45px] bg-gray-700 rounded-md animate-pulse" />
-                <div className="w-[45px] h-[45px] bg-gray-700 rounded-md animate-pulse" />
-                <div className="w-[45px] h-[45px] bg-gray-700 rounded-md animate-pulse" />
-                <div className="w-[45px] h-[45px] bg-gray-700 rounded-md animate-pulse" />
+                <div className="size-11 bg-gray-700 rounded-md animate-pulse" />
+                <div className="size-11 bg-gray-700 rounded-md animate-pulse" />
+                <div className="size-11 bg-gray-700 rounded-md animate-pulse" />
+                <div className="size-11 bg-gray-700 rounded-md animate-pulse" />
             </div>
         );
     }

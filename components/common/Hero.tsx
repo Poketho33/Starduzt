@@ -34,9 +34,9 @@ export default function Collection({ movie }: Props) {
     }, [movie.colors]);
     
     return (
-        <div className="relative h-[40vh] md:h-[65vh]">
+        <div className="relative md:h-[65vh] md:flex md:flex-col md:justify-end">
             {movie.backdrop_path && (
-                <div className="w-full h-full absolute inset-0">
+                <div className="relative h-[30vh] w-full overflow-hidden md:absolute md:inset-0 md:h-full after:absolute after:inset-0 after:bg-linear-to-t md:after:bg-linear-to-r after:from-background after:from-0% md:after:from-20% after:to-transparent after:to-60%">
                     <Image
                         src={`https://image.tmdb.org/t/p/w1920${movie.backdrop_path}`}
                         alt={`${movie.title} backdrop`}
@@ -50,28 +50,46 @@ export default function Collection({ movie }: Props) {
                 </div>
             )}
 
-            <div className="relative w-full h-full p-8 pb-6 text-foreground flex flex-col justify-end bg-linear-to-t md:bg-linear-to-r from-background from-20% to-transparent to-60%">
-                <h1 className='font-bold text-2xl md:text-4xl xl:text-5xl lg:max-w-[50%] line-clamp-3 mb-4 pb-1 overflow-hidden text-pretty font-notable'>{movie.title}</h1>
-                
-                <div className="flex flex-col md:flex-row gap-2 md:items-center">
-                    <p className="mr-3 text-sm md:text-base">
-                        {year}
-                        {runtimeFormatted ? ` • ${runtimeFormatted}` : ""}
-                    </p>
-                    <div className="flex flex-row gap-2 items-center">
-                        {movie.genres && movie.genres.map((genre: Genre) => (
-                            <p
-                                key={genre.id}
-                                className="bg-secondary inline-block text-gray-100 p-[6px] rounded-lg text-[0.9rem] font-medium bg-opacity-0"
-                            >
-                                {genre.name}
-                            </p>
-                        ))}
+            <div className="w-full flex justify-between items-start md:items-end gap-4 -mt-8 px-8 md:p-8 pb-6">
+                <div className="w-full relative flex flex-col justify-end text-foreground">
+                    <h1 className='font-bold text-lg sm:text-2xl md:text-4xl xl:text-5xl lg:max-w-[50%] line-clamp-3 mb-4 pb-1 overflow-hidden text-pretty font-notable'>{movie.title}</h1>
+                    
+                    <div className="flex flex-col md:flex-row gap-2 md:items-center">
+                        <p className="mr-3 text-xs sm:text-sm md:text-base">
+                            {year}
+                            {runtimeFormatted ? ` • ${runtimeFormatted}` : ""}
+                        </p>
+                        <div className="flex flex-row gap-2 items-center">
+                            {movie.genres && movie.genres.map((genre: Genre) => (
+                                <p
+                                    key={genre.id}
+                                    className="bg-secondary inline-block text-gray-100 p-[6px] rounded-lg text-xs sm:text-sm md:text-base font-medium bg-opacity-0"
+                                >
+                                    {genre.name}
+                                </p>
+                            ))}
+                        </div>
                     </div>
+                    <p className='md:max-w-[40%] lg:max-w-[30%] text-xs sm:text-sm md:text-base font-semibold text-gray-400 mt-4'>{movie.tagline}</p>
+                    
+                    <UserMovieButtons movieId={movie.id}/>
                 </div>
-                <p className='md:max-w-[40%] lg:max-w-[30%] text-sm md:text-base font-semibold text-gray-400 mt-4'>{movie.tagline}</p>
                 
-                <UserMovieButtons movieId={movie.id}/>
+                {movie.poster_path ? (
+                    <div className="relative min-w-15 w-35 aspect-2/3 rounded-xl -mt-5 overflow-hidden md:hidden shadow-[6px_6px_30px_4px] shadow-secondary/35">
+                        <Image
+                            src={`https://image.tmdb.org/t/p/w300${movie.poster_path}`}
+                            alt={`${movie.title} poster`}
+                            fill
+                            className='object-contain'
+                            unoptimized
+                        />
+                    </div>
+                ) : (
+                    <div className="w-75 aspect-2/3 flex items-center justify-center text-gray-400 text-xs select-none absolute top-0 left-0">
+                        No Image
+                    </div>
+                )}
             </div>
         </div>
     );

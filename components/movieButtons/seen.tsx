@@ -83,9 +83,8 @@ export default function SeenButton({ isLoggedIn, seen, rewatchCount, onToggle, o
 
             <button 
                 className="
-                    relative w-[45px] h-[45px] group cursor-pointer 
-                    flex justify-center items-center
-                    select-none [-webkit-touch-callout:none]
+                    relative size-8 md:size-11 flex justify-center items-center group fill-foreground
+                    hover:scale-[1.1] transition-scale duration-300
                 "
 
                 {...bind()}
@@ -93,16 +92,13 @@ export default function SeenButton({ isLoggedIn, seen, rewatchCount, onToggle, o
                 onClick={handleOnClick}
                 onContextMenu={(e) => e.preventDefault()}
             >
-                <svg    xmlns="http://www.w3.org/2000/svg" width="45" height="45" viewBox="0 0 32 32"
-                        className="group-hover:scale-[1.1] transition-scale duration-300 pointer-events-none"
-                >
+                <svg    xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
                     <path   ref={seenPathRef}
                             d={seen ? SEEN_PATH_CLOSED : SEEN_PATH_OPEN}
-                            className="fill-foreground"
                     />
                 </svg>
                 {seen && 
-                    <div className="absolute -bottom-2 -right-2 size-7">
+                    <div className="absolute -bottom-2 -right-2 size-5 md:size-7">
                         <div 
                             className={`${rewatchAnimation === "enter" ? "animate-rewatchRotate" : "group-hover:rotate-45 group-hover:scale-105 duration-300 transition-all"}`}
                             onAnimationEnd={() => {

@@ -69,7 +69,7 @@ export default function MovieTabs({ movieDetails, movieCreditsPromise, movieLogo
                         onClick={() => setActiveTab(key)}
                         onMouseEnter={() => setHoverTab(key)}
                         onMouseLeave={() => setHoverTab(null)}
-                        className={`pb-2 px-3 font-medium ${
+                        className={`pb-2 px-3 text-sm md:text-base font-medium ${
                             activeTab === key ? "text-white" : "text-gray-400"
                         }`}
                     >

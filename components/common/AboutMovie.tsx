@@ -23,9 +23,9 @@ export default function AboutMovie({ setActiveTab, movieDetails, movieLogoPromis
 
     return (
         <>
-            <div className="w-full flex flex-row justify-between items-end mt-8 gap-8">
+            <div className="w-full flex flex-row lg:justify-between items-end mt-8 md:gap-8">
                 {movieDetails.poster_path ? (
-                    <div className="relative w-75 aspect-2/3">
+                    <div className="relative min-w-40 w-75 aspect-2/3 hidden md:block">
                         <Image
                             src={`https://image.tmdb.org/t/p/w300${movieDetails.poster_path}`}
                             alt={`${movieDetails.title} poster`}
@@ -40,7 +40,7 @@ export default function AboutMovie({ setActiveTab, movieDetails, movieLogoPromis
                     </div>
                 )}
 
-                <div className="text-sm xl:text-base max-w-100 lg:max-w-150 space-y-12 place-self-start py-10">
+                <div className="text-xs md:text-sm xl:text-base max-w-100 lg:max-w-150 xl:max-w-175 space-y-6 md:space-y-12 place-self-center p-6 md:p-10">
                     {movieDetails.overview ? (
                         <p className=''>{movieDetails.overview}</p>
                     ) : (
