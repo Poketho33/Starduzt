@@ -4,6 +4,7 @@ import { useEffect, useState, useRef } from 'react';
 
 import { gsap } from "@/lib/gsap";
 import type { AnimState } from "@/lib/types/movieButtons";
+import { StarSVG } from '../commonSVG';
 
 // movie paths
 const MOVIE_PATH_CLOSED = `
@@ -68,11 +69,12 @@ export default function FavoriteButton({ isLoggedIn, favorite, onToggle } : Head
                 </div>
             )}
 
-            <svg xmlns="http://www.w3.org/2000/svg" width="45" height={45 / 55 * 52} viewBox="-2 -2 60 58"
-                className={`
-                        hover:scale-[1.1] transition-scale duration-300 cursor-pointer
-                        ${favoriteAnimation === "enter" ? "animate-favoritePop" : ""}    
-                    `}
+            <button 
+                className={`size-8 md:size-11 aspect-52/55 stroke-[3px] 
+                    ${favorite ? "fill-yellow-400 stroke-yellow-400 " : "fill-none stroke-foreground"}
+                    hover:scale-[1.1] transition-scale duration-300 cursor-pointer
+                    ${favoriteAnimation === "enter" ? "animate-favoritePop" : ""}  
+                `}
                 onClick={() => {
                     if (!isLoggedIn) return;
                     
@@ -82,88 +84,56 @@ export default function FavoriteButton({ isLoggedIn, favorite, onToggle } : Head
                     if (!favorite) {
                         setFavoriteAnimation("enter");
                     }
-                }} 
+                }}                 
             >
-                <path
-                    d="M24.2065 2.07295C25.1046 -0.690981 29.0148 -0.690971 29.9129 2.07296L34.2441 15.4033C34.6458 16.6393 35.7976 17.4762 37.0973 17.4762L51.1136 17.4762C54.0198 17.4762 55.2281 21.1951 52.877 22.9033L41.5375 31.1418C40.4861 31.9058 40.0461 33.2599 40.4477 34.4959L44.779 47.8263C45.6771 50.5902 42.5136 52.8886 40.1625 51.1804L28.823 42.9418C27.7716 42.1778 26.3478 42.1778 25.2963 42.9418L13.9569 51.1804C11.6057 52.8886 8.44231 50.5902 9.34037 47.8263L13.6716 34.4959C14.0733 33.2599 13.6333 31.9058 12.5818 31.1418L1.24239 22.9033C-1.10875 21.1951 0.099585 17.4762 3.00575 17.4762L17.0221 17.4762C18.3217 17.4762 19.4736 16.6393 19.8752 15.4033L24.2065 2.07295Z"
-                    className={`stroke-[3px] ${favorite ? "fill-yellow-400 stroke-yellow-400 " : "stroke-white"}`}
-                />
-            </svg>
+                <StarSVG />
+            </button>
 
 
             {/* Small Stars */}
-            <svg xmlns="http://www.w3.org/2000/svg" width="15" height={15 / 55 * 52} viewBox="-2 -2 60 58"
-                className={`
-                        absolute -top-2 -left-4
-                        ${favoriteAnimation === "enter" ? "animate-favoritePopStar_4" : "scale-0"}    
-                    `}
-                fill="#FED7AA"
-            >
-                <path
-                    d="M24.2065 2.07295C25.1046 -0.690981 29.0148 -0.690971 29.9129 2.07296L34.2441 15.4033C34.6458 16.6393 35.7976 17.4762 37.0973 17.4762L51.1136 17.4762C54.0198 17.4762 55.2281 21.1951 52.877 22.9033L41.5375 31.1418C40.4861 31.9058 40.0461 33.2599 40.4477 34.4959L44.779 47.8263C45.6771 50.5902 42.5136 52.8886 40.1625 51.1804L28.823 42.9418C27.7716 42.1778 26.3478 42.1778 25.2963 42.9418L13.9569 51.1804C11.6057 52.8886 8.44231 50.5902 9.34037 47.8263L13.6716 34.4959C14.0733 33.2599 13.6333 31.9058 12.5818 31.1418L1.24239 22.9033C-1.10875 21.1951 0.099585 17.4762 3.00575 17.4762L17.0221 17.4762C18.3217 17.4762 19.4736 16.6393 19.8752 15.4033L24.2065 2.07295Z"
-                />
-            </svg>
+            <div className={`w-4 aspect-52/55 absolute -top-2 -left-4 fill-[#FED7AA] z-30
+                ${favoriteAnimation === "enter" ? "animate-favoritePopStar_4" : "scale-0"}
+            `}>
+                <StarSVG />
+            </div>
 
-            <svg xmlns="http://www.w3.org/2000/svg" width="10" height={10 / 55 * 52} viewBox="-2 -2 60 58"
-                className={`
-                        absolute top-10 -left-1
-                        ${favoriteAnimation === "enter" ? "animate-favoritePopStar_2" : "scale-0"}   
-                    `}
-                fill="#FED7AA"
-            >
-                <path
-                    d="M24.2065 2.07295C25.1046 -0.690981 29.0148 -0.690971 29.9129 2.07296L34.2441 15.4033C34.6458 16.6393 35.7976 17.4762 37.0973 17.4762L51.1136 17.4762C54.0198 17.4762 55.2281 21.1951 52.877 22.9033L41.5375 31.1418C40.4861 31.9058 40.0461 33.2599 40.4477 34.4959L44.779 47.8263C45.6771 50.5902 42.5136 52.8886 40.1625 51.1804L28.823 42.9418C27.7716 42.1778 26.3478 42.1778 25.2963 42.9418L13.9569 51.1804C11.6057 52.8886 8.44231 50.5902 9.34037 47.8263L13.6716 34.4959C14.0733 33.2599 13.6333 31.9058 12.5818 31.1418L1.24239 22.9033C-1.10875 21.1951 0.099585 17.4762 3.00575 17.4762L17.0221 17.4762C18.3217 17.4762 19.4736 16.6393 19.8752 15.4033L24.2065 2.07295Z"
-                />
-            </svg>
+            <div className={`w-3 aspect-52/55 absolute -top-3 left-7 fill-[#FED7AA] z-30
+                ${favoriteAnimation === "enter" ? "animate-favoritePopStar_3" : "scale-0"}
+            `}>
+                <StarSVG />
+            </div>
 
-            <svg xmlns="http://www.w3.org/2000/svg" width="10" height={10 / 55 * 52} viewBox="-2 -2 60 58"
-                className={`
-                        absolute -top-3 left-7
-                        ${favoriteAnimation === "enter" ? "animate-favoritePopStar_3" : "scale-0"}
-                    `}
-                fill="#FED7AA"
-            >
-                <path
-                    d="M24.2065 2.07295C25.1046 -0.690981 29.0148 -0.690971 29.9129 2.07296L34.2441 15.4033C34.6458 16.6393 35.7976 17.4762 37.0973 17.4762L51.1136 17.4762C54.0198 17.4762 55.2281 21.1951 52.877 22.9033L41.5375 31.1418C40.4861 31.9058 40.0461 33.2599 40.4477 34.4959L44.779 47.8263C45.6771 50.5902 42.5136 52.8886 40.1625 51.1804L28.823 42.9418C27.7716 42.1778 26.3478 42.1778 25.2963 42.9418L13.9569 51.1804C11.6057 52.8886 8.44231 50.5902 9.34037 47.8263L13.6716 34.4959C14.0733 33.2599 13.6333 31.9058 12.5818 31.1418L1.24239 22.9033C-1.10875 21.1951 0.099585 17.4762 3.00575 17.4762L17.0221 17.4762C18.3217 17.4762 19.4736 16.6393 19.8752 15.4033L24.2065 2.07295Z"
-                />
-            </svg>
+            <div className={`w-3 aspect-52/55 absolute top-10 -left-4 fill-[#FED7AA] z-30
+                ${favoriteAnimation === "enter" ? "animate-favoritePopStar_2" : "scale-0"}
+            `}>
+                <StarSVG />
+            </div>
 
-            <svg xmlns="http://www.w3.org/2000/svg" width="15" height={15 / 55 * 52} viewBox="-2 -2 60 58"
-                className={`
-                        absolute top-10 left-7
-                        ${favoriteAnimation === "enter" ? "animate-favoritePopStar_1" : "scale-0"}
-                    `}
-                fill="#FED7AA"
-            >
-                <path
-                    d="M24.2065 2.07295C25.1046 -0.690981 29.0148 -0.690971 29.9129 2.07296L34.2441 15.4033C34.6458 16.6393 35.7976 17.4762 37.0973 17.4762L51.1136 17.4762C54.0198 17.4762 55.2281 21.1951 52.877 22.9033L41.5375 31.1418C40.4861 31.9058 40.0461 33.2599 40.4477 34.4959L44.779 47.8263C45.6771 50.5902 42.5136 52.8886 40.1625 51.1804L28.823 42.9418C27.7716 42.1778 26.3478 42.1778 25.2963 42.9418L13.9569 51.1804C11.6057 52.8886 8.44231 50.5902 9.34037 47.8263L13.6716 34.4959C14.0733 33.2599 13.6333 31.9058 12.5818 31.1418L1.24239 22.9033C-1.10875 21.1951 0.099585 17.4762 3.00575 17.4762L17.0221 17.4762C18.3217 17.4762 19.4736 16.6393 19.8752 15.4033L24.2065 2.07295Z"
-                />
-            </svg>
+            <div className={`w-4 aspect-52/55 absolute top-11 left-7 fill-[#FED7AA] z-30
+                ${favoriteAnimation === "enter" ? "animate-favoritePopStar_1" : "scale-0"}
+            `}>
+                <StarSVG />
+            </div>
 
 
             {/* Custom movie svg */}
-            <svg
-                xmlns="http://www.w3.org/2000/svg"
-                width="45" height="45" viewBox="0 0 132 157"
-                className={`
-                        absolute top-0 left-0
-                        fill-foreground rotate-[8deg]
-                        ${favoriteAnimation === "enter"
-                        ? "animate-favoritePopMovieSVG"
-                        : "scale-0"}
-                    `}
+            <div className={`size-8 md:size-11 absolute top-0 left-0 fill-foreground rotate-[8deg] z-20
+                    ${favoriteAnimation === "enter" ? "animate-favoritePopMovieSVG" : "scale-0"}
+                `}
                 onAnimationEnd={() => {
                     if (favoriteAnimation === "enter") {
                         setFavoriteAnimation("idle");
                     }
                 }}
             >
-                <path
-                    fillRule="evenodd" clipRule="evenodd"
-                    ref={moviePathRef}
-                    d={MOVIE_PATH_CLOSED}
-                />
-            </svg>
+                <svg  xmlns="http://www.w3.org/2000/svg" viewBox="0 0 132 157">
+                    <path
+                        fillRule="evenodd" clipRule="evenodd"
+                        ref={moviePathRef}
+                        d={MOVIE_PATH_CLOSED}
+                    />
+                </svg>
+            </div>
         </div>
     )
 }

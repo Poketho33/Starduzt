@@ -15,12 +15,12 @@ export function Logo({ movieLogoPromise, movieTitle }: LogoProps) {
     const logo = use(movieLogoPromise);
 
     if(!logo) return (
-        <div className="mr-10 mb-6 w-87.5 hidden md:block"></div>
+        <div className="mr-10 mb-6 w-87.5 hidden lg:block"></div>
     );
 
     return (
         <div
-            className="relative mr-10 mb-6 max-w-full hidden md:block"
+            className="relative mr-10 mb-6 max-w-full hidden lg:block"  
             style={{
                 width: `min(${21.875}rem, ${21.875 * logo.aspect_ratio}rem)`,
                 aspectRatio: logo.aspect_ratio,
@@ -87,12 +87,12 @@ export function CoreCrew({ movieCreditsPromise } : CreditsProps ) {
       }));
 
     return (
-        <div className="gap-4 flex flex-wrap">
+        <div className="gap-2 md:gap-4 flex flex-wrap">
             {keyPeople.map((person, index) => (
-                <div key={index} className="inline-block px-4 text-base md:text-sm">
+                <div key={index} className="inline-block px-4 lg:text-base md:text-sm text-xs">
                     <p className="inline-block pr-2">{person.name}</p>
                     <div className="h-[2px] bg-secondary w-full"></div>
-                    <p className="text-sm opacity-50 pr-2">{person.role}</p>
+                    <p className="opacity-50 pr-2">{person.role}</p>
                 </div>
             ))}
         </div>

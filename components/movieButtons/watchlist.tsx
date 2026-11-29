@@ -43,24 +43,26 @@ export default function WatchlistButton({ isLoggedIn, watchlist, onToggle } : He
                 </div>
             )}
 
-            <svg    xmlns="http://www.w3.org/2000/svg" width="45" height="45" viewBox="0 0 32 32"
-                    className={`
-                        hover:scale-[1.1] transition-scale duration-300 cursor-pointer  
-                    `}
-                    onClick={() => {
-                        if (!isLoggedIn) {
-                            return;
-                        }
-                        
-                        // toggle watchlist in parent and db
-                        onToggle();
-                    }}
+            <button className={`size-8 md:size-11 fill-foreground
+                    hover:scale-[1.1] transition-scale duration-300 cursor-pointer
+                `}
+
+                onClick={() => {
+                    if (!isLoggedIn) {
+                        return;
+                    }
+                    
+                    // toggle watchlist in parent and db
+                    onToggle();
+                }}
             >
-                <path   ref={watchListPathRef}
-                        d={watchlist ? WATCHLIST_PATH_CLOSED : WATCHLIST_PATH_OPEN}
-                        className="fill-foreground"
-                />
-            </svg>
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+                    <path   ref={watchListPathRef}
+                            d={watchlist ? WATCHLIST_PATH_CLOSED : WATCHLIST_PATH_OPEN}
+                    />
+                </svg>
+            </button>
+
         </div>
     )
 }
