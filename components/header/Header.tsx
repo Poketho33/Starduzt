@@ -52,9 +52,9 @@ export default function Header() {
     : hasSession ? "grid-cols-[0px_60px_60px]" : "grid-cols-[0px_60px_100px]";
 
   return (
-    <header className="w-full py-4 px-8 fixed z-40 pointer-events-none">
+    <header className="w-full py-4 px-8 sticky top-0 left-0 bg-background md:bg-transparent md:fixed z-40 pointer-events-none">
       <nav className="flex justify-between items-start">
-        <div className="flex items-center justify-center gap-6 mt-2">
+        <div className="flex items-center justify-center gap-3 md:gap-6 mt-2">
           <button className="size-8 stroke-2 stroke-gray-400 fill-none pointer-events-auto group" onClick={() => setShowDrawer(true)}>
             <HamburgerSVG />
           </button>
@@ -63,11 +63,11 @@ export default function Header() {
             // className="mt-2 pointer-events-auto text-2xl font-extrabold text-transparent bg-linear-162 from-foreground from-25% to-secondary to-95% bg-clip-text"
             className="pointer-events-auto text-2xl  font-notable flex items-end -mt-1"
           >
-            <span className='text-secondary'>Star</span>
-            <div className="pointer-events-none h-6 w-6 fill-foreground">
+            <span className='text-secondary hidden md:block'>Star</span>
+            <div className="pointer-events-none size-6 fill-foreground">
               <IconSVG />
             </div>
-            duzt
+            <span className="hidden md:block" >duzt</span>
           </Link>
         </div>
 

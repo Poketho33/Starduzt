@@ -43,7 +43,7 @@ export default function WatchlistButton({ isLoggedIn, watchlist, onToggle } : He
                 </div>
             )}
 
-            <button className={`size-8 md:size-11 fill-foreground
+            <button className={`size-11 fill-foreground
                     hover:scale-[1.1] transition-scale duration-300 cursor-pointer
                 `}
 
