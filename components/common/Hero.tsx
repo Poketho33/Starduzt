@@ -52,7 +52,7 @@ export default function Collection({ movie }: Props) {
 
             <div className="w-full flex justify-between items-start md:items-end gap-4 -mt-10 px-4 sm:px-8 md:pt-8">
                 <div className="w-full relative flex flex-col justify-end text-foreground">
-                    <h1 className='font-bold text-xl sm:text-2xl md:text-4xl xl:text-5xl lg:max-w-[50%] line-clamp-3 mb-4 pb-1 overflow-hidden text-pretty font-notable'>{movie.title}</h1>
+                    <h1 className='font-bold text-xl sm:text-2xl md:text-3xl xl:text-4xl lg:max-w-[50%] line-clamp-3 mb-4 pb-1 overflow-hidden text-pretty font-notable'>{movie.title}</h1>
                     
                     <div className="flex flex-col md:flex-row gap-2 md:items-center">
                         <p className="mr-3 text-sm md:text-base">
