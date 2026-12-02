@@ -1,7 +1,7 @@
 'use client'
 
 import Image from 'next/image';
-import type { Credits, MovieById } from "@/lib/types/movie";
+import type { Credits } from "@/lib/types/movie";
 import { use } from 'react';
 
 type MovieTabsProps = {
@@ -15,36 +15,33 @@ export default function Credits({ movieCreditsPromise }: MovieTabsProps) {
     const castNum = credits?.cast.length || 0;
 
     return (
-        <div className='flex flex-row gap-x-12 px-12 py-6 w-full'>
-            <div className="w-[50%]">
-                <h2 className="text-xl font-semibold mb-4">
-                    Cast ({castNum})
-                </h2>
+        <div className='flex flex-col sm:flex-row gap-6 md:gap-12 px-8 md:px-12 py-6 w-full'>
+            <div className="w-full sm:w-1/2">
+                <h2 className="text-lg md:text-xl font-semibold mb-4">Cast ({castNum})</h2>
 
                 {credits && (
-                    <div className="grid lg:grid-cols-4 gap-2 gap-y-4">
+                    <div className="grid grid-cols-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-4 xl:grid-cols-5 gap-4">
                         {credits.cast
                             .map(c => (
                                 <div key={c.credit_id}>
-                                    <div className="w-[120px] h-[150px] overflow-hidden rounded-md inset-0 flex items-center justify-center pt-3 mb-2">
+                                    <div className="relative w-full aspect-4/5 overflow-hidden rounded-md inset-0 flex items-center justify-center mb-2">
                                         {c.profile_path ? (
                                             <Image
                                                 src={`https://image.tmdb.org/t/p/w200${c.profile_path}`}
                                                 alt={c.name}
-                                                height={150}
-                                                width={120}
+                                                fill
                                                 sizes="120"
-                                                className='object-cover'
+                                                className='object-cover object-[0_20%]'
                                                 unoptimized
                                             />
                                         ) : (
-                                            <div className="w-full h-full flex items-center justify-center text-gray-400 text-xs select-none">
+                                            <div className="w-full h-full flex items-center justify-center bg-gray-900 text-gray-400 text-xs select-none">
                                                 No Image
                                             </div>
                                         )}
                                     </div>
-                                    <p className="font-semibold">{c.name}</p>
-                                    <p className="text-[0.9rem] text-gray-400">{c.character}</p>
+                                    <p className="font-semibold text-xs md:text-sm">{c.name}</p>
+                                    <p className="text-xs md:text-sm text-gray-400">{c.character}</p>
                                 </div>
                             ))}
                     </div>
@@ -52,33 +49,32 @@ export default function Credits({ movieCreditsPromise }: MovieTabsProps) {
             </div>
 
 
-            <div className="w-[50%]">
-                <h2 className="text-xl font-semibold mb-4">
-                    Crew ({crewNum})
-                </h2>
+            <div className="w-full sm:w-1/2">
+                <h2 className="text-lg md:text-xl font-semibold mb-4">Crew ({crewNum})</h2>
+
                 {credits && (
-                    <div className="grid lg:grid-cols-4 gap-2 gap-y-4">
+                    <div className="grid grid-cols-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-4 xl:grid-cols-5 gap-4">
                         {credits.crew
                             .map(c => (
                                 <div key={c.credit_id}>
-                                    <div className="relative w-[120px] h-[150px] overflow-hidden rounded-md inset-0 flex items-center justify-center pt-3 mb-2">
+                                    <div className="relative w-full aspect-4/5 overflow-hidden rounded-md inset-0 flex items-center justify-center mb-2">
                                         {c.profile_path ? (
                                             <Image
                                                 src={`https://image.tmdb.org/t/p/w200${c.profile_path}`}
                                                 alt={c.name}
                                                 fill
                                                 sizes='120px'
-                                                className='object-cover'
+                                                className='object-cover object-[0_20%]'
                                                 unoptimized
                                             />
                                         ) : (
-                                            <div className="w-full h-full flex items-center justify-center text-gray-400 text-xs select-none">
+                                            <div className="size-full flex items-center justify-center bg-gray-900 text-gray-400 text-xs select-none">
                                                 No Image
                                             </div>
                                         )}
                                     </div>
-                                    <p className="font-semibold">{c.name}</p>
-                                    <p className="text-[0.9rem] text-gray-400">{c.job}</p>
+                                    <p className="font-semibold text-xs md:text-sm">{c.name}</p>
+                                    <p className="text-xs md:text-sm text-gray-400">{c.job}</p>
                                 </div>
                             ))}
                     </div>

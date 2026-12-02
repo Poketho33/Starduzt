@@ -222,8 +222,8 @@ export function CoreCast({ movieCreditsPromise } : CreditsProps ) {
                             )}
                         </div>
                         <div className="">
-                            <p className="font-semibold">{c.name}</p>
-                            <p className="text-[0.9rem] text-gray-400">{c.character}</p>
+                            <p className="text-sm md:text-base font-semibold">{c.name}</p>
+                            <p className="text-sm md:text-base text-gray-400">{c.character}</p>
                         </div>
                     </div>
                 ))}
@@ -243,9 +243,9 @@ export function Collection({ movieCollectionPromise } : CollectionProps ){
     if (!collection?.parts) return null;
     
     return (
-        <div className="px-16 py-10 flex flex-col items-center gap-y-8 w-full">
-            <h2 className="font-notable text-2xl">{collection.name}</h2>
-            <div className="w-full flex items-center justify-start gap-x-6 overflow-x-auto custom-scrollbar pb-3">
+        <div className="px-4 sm:px-8 md:px-12 py-10 flex flex-col items-center gap-y-4 md:gap-y-8 w-full">
+            <h2 className="font-notable text-lg md:text-2xl">{collection.name}</h2>
+            <div className="w-full flex items-center justify-center md:justify-start gap-x-4 md:gap-x-6 overflow-x-auto custom-scrollbar pb-3">
                 {collection.parts.map((part) => (
                     <MovieCard
                         key={part.id}

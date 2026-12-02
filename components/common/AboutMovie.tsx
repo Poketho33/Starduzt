@@ -81,7 +81,7 @@ export default function AboutMovie({ setActiveTab, movieDetails, movieLogoPromis
                 }>
                     <CoreCast movieCreditsPromise={movieCreditsPromise} />
                 </Suspense>
-                <button onClick={() => setActiveTab("credits")} className="absolute bottom-4 right-10 md:right-25 border-b-2">Full Cast & Crew</button>
+                <button onClick={() => setActiveTab("credits")} className="absolute bottom-4 right-10 md:right-25 border-b-2 text-sm md:text-base">Full Cast & Crew</button>
             </div>
 
             <Awards movieId={movieDetails.id} />
@@ -89,7 +89,7 @@ export default function AboutMovie({ setActiveTab, movieDetails, movieLogoPromis
             {movieCollectionPromise &&
                 <Suspense fallback={
                     <>
-                        <p className="">Loading collection</p>
+                        <p className="">Loading collection...</p>
                     </>
                 }>
                     <Collection movieCollectionPromise={movieCollectionPromise} />

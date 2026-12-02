@@ -96,6 +96,7 @@ export default function MovieTabs({ movieDetails, movieCreditsPromise, movieLogo
             {activeTab === "availability" &&
                 <Availability movie={movieDetails} />
             }
+            
             {activeTab === "credits" &&
                 <Suspense fallback={
                     <>
