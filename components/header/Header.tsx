@@ -132,7 +132,7 @@ export default function Header() {
   );
 
   return (
-    <header className="w-full py-2 md:py-4 px-4 lg:px-8 sticky top-0 left-0 bg-background md:bg-transparent md:fixed z-40 pointer-events-none">
+    <header className="w-full py-2 md:py-4 px-4 lg:px-8  bg-background md:bg-transparent fixed z-40 pointer-events-none">
       <nav className="flex flex-col">
         <div className="flex w-full justify-between items-start">
           <div className="h-[60px] flex items-center justify-center gap-3 md:gap-4">
@@ -229,7 +229,7 @@ export default function Header() {
         </div>
 
         
-        <div className="md:hidden w-full px-4 pb-2 pointer-events-auto">
+        <div className="md:hidden w-full px-4 pointer-events-auto">
           {searchInput}
         </div>
 
@@ -241,7 +241,7 @@ export default function Header() {
 
         {/* Profile items container */}
         {session?.user?.name &&
-          <div className="min-w-50 py-2 p-1 rounded-xl bg-background border-2 border-gray-600 
+          <div className="min-w-50 py-2 p-1 rounded-xl bg-background border-2 border-gray-600 pointer-events-auto
             [position-anchor:--anchor-header-profile] [position-area:block-end_span-inline-end] [position-try-fallbacks:flip-block,flip-inline] inset-auto m-0 mt-0.5" 
             popover="auto" id="headerProfileItemsPopover" ref={profileItemsPopoverRef} onToggle={(e) => setShowProfileItems(e.newState === "open")}
           >

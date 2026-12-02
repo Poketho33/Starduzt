@@ -34,9 +34,9 @@ export default function Collection({ movie }: Props) {
     }, [movie.colors]);
     
     return (
-        <div className="relative md:h-[65vh] md:flex md:flex-col md:justify-end">
+        <div className="relative md:h-[65vh] pt-15 md:pt-0 md:flex md:flex-col md:justify-end">
             {movie.backdrop_path && (
-                <div className="relative h-[35vh] w-full overflow-hidden md:absolute md:inset-0 md:h-full after:absolute after:inset-0 after:bg-linear-to-t md:after:bg-linear-to-r after:from-background after:from-0% md:after:from-20% after:to-transparent after:to-60%">
+                <div className="relative h-[35vh] w-full select-none overflow-hidden md:absolute md:inset-0 md:h-full after:absolute after:inset-0 after:bg-linear-to-t md:after:bg-linear-to-r after:from-background after:from-0% md:after:from-20% after:to-transparent after:to-60%">
                     <Image
                         src={`https://image.tmdb.org/t/p/w1920${movie.backdrop_path}`}
                         alt={`${movie.title} backdrop`}

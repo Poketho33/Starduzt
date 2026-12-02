@@ -51,6 +51,7 @@ export async function getMovieLogo({ tmdbId } : { tmdbId: number }){
   };
 }
 
+// maybe filter out shorts when yt API gives the opportunity; rn, the shorts are quite annoying for some movies (there are just so many)
 export async function getMovieVideos({ tmdbId } : { tmdbId: number }){
   "use cache";
   cacheLife("days");

@@ -134,11 +134,11 @@ export function Videos({ movieVideosPromise }: VideosProps) {
     )
 
     return (
-        <div className="p-6 md:p-12">
+        <div className="p-6 md:p-8">
             {!trailer && <p>No trailer found.</p>}
 
             {selected && (
-                <div className="grid grid-cols-[1fr_6rem] md:grid-cols-[1fr_10rem] lg:grid-cols-[1fr_14remx] xl:grid-cols-[1fr_18rem] gap-x-8 lg:gap-x-16">
+                <div className="grid grid-rows-[1fr_14rem] sm:grid-rows-[1fr] sm:grid-cols-[1fr_8rem] md:grid-cols-[1fr_10rem] lg:grid-cols-[1fr_14remx] xl:grid-cols-[1fr_18rem] gap-y-6 gap-x-8 lg:gap-x-12">
                     <div className="aspect-video w-full min-w-0">
                         <iframe
                             key={selected.key}
@@ -147,18 +147,19 @@ export function Videos({ movieVideosPromise }: VideosProps) {
                             title={selected.name}
                             allowFullScreen
                         />
+
+                        <h2 className="mt-1 line-clamp-1 text-base md:text-xl font-bold">{selected.name}</h2>
                     </div>
 
                     <div className="relative">
                         <div className="absolute inset-0 flex flex-col gap-2 lg:gap-4 overflow-y-auto">
                             {videos.map((video: TMDBVideo) => (
-                                <div key={video.key} className="shrink-0">
-                                    <div className="w-full aspect-video relative">
+                                <button key={video.key} className="flex flex-row sm:flex-col gap-x-4">
+                                    <div className="min-w-30 w-30 sm:w-full aspect-video relative" onClick={() => setSelected(video)}>
                                         <Image
                                             fill
                                             sizes="18rem"
                                             title={video.name}
-                                            onClick={() => setSelected(video)}
                                             src={`https://img.youtube.com/vi/${video.key}/mqdefault.jpg`}
                                             alt={video.name}
                                             className={
@@ -169,13 +170,12 @@ export function Videos({ movieVideosPromise }: VideosProps) {
                                             unoptimized
                                         />
                                     </div>
-                                    <p className="mt-1 line-clamp-2 text-sm font-semibold">{video.name}</p>
-                                </div>
+                                    <p className="mt-1 line-clamp-2 text-sm font-semibold text-start">{video.name}</p>
+                                </button>
                             ))}
                         </div>
                     </div>
 
-                    <h2 className="mt-1 line-clamp-1 text-xl font-bold">{selected.name}</h2>
                 </div>
             )}
         </div>

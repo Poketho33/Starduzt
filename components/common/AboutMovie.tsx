@@ -23,7 +23,7 @@ export default function AboutMovie({ setActiveTab, movieDetails, movieLogoPromis
 
     return (
         <>
-            <div className="w-full flex flex-row lg:justify-between items-end mt-8 md:gap-8">
+            <div className="w-full flex flex-row md:justify-start lg:justify-between items-end justify-center md:mt-8 md:gap-8">
                 {movieDetails.poster_path ? (
                     <div className="relative min-w-40 w-75 aspect-2/3 hidden md:block">
                         <Image
@@ -72,8 +72,8 @@ export default function AboutMovie({ setActiveTab, movieDetails, movieLogoPromis
             </div>
 
             {/* Main Cast */}
-            <div className="py-8 flex flex-col items-center gap-y-4 relative">
-                <h2 className="text-2xl font-notable">Core Cast</h2>
+            <div className="p-6 md:p-8 flex flex-col items-center gap-4 relative">
+                <h2 className="text-lg md:text-2xl font-notable">Core Cast</h2>
                 <Suspense fallback={
                     <div>
                         <p className="">Loading core cast...</p>
@@ -81,7 +81,7 @@ export default function AboutMovie({ setActiveTab, movieDetails, movieLogoPromis
                 }>
                     <CoreCast movieCreditsPromise={movieCreditsPromise} />
                 </Suspense>
-                <p onClick={() => setActiveTab("credits")} className="absolute bottom-4 right-[100px] border-b-2 cursor-pointer">Full Cast & Crew</p>
+                <button onClick={() => setActiveTab("credits")} className="absolute bottom-4 right-10 md:right-25 border-b-2">Full Cast & Crew</button>
             </div>
 
             <Awards movieId={movieDetails.id} />
