@@ -8,11 +8,11 @@ const size = ["xxs", "xs", "sm", "md", "lg"] as const;
 export type sizeTypes = (typeof size)[number];
 
 const sizeClasses: Record<sizeTypes, string> = {
-    xxs: "w-[60px] h-[83px]",
-    xs: "w-[90px] h-[125px]",
-    sm: "w-[120px] h-[167px]",
-    md: "w-[100px] h-[150px] md:w-[120px] md:h-[167px] lg:w-[180px] lg:h-[250px]",
-    lg: "w-[240px] h-[333px]",
+    xxs: "w-[60px]",
+    xs: "w-[90px]",
+    sm: "w-[120px]",
+    md: "w-25 md:w-30 lg:w-45",
+    lg: "w-[240px]",
 };
 
 const imageSizes: Record<sizeTypes, string> = {
@@ -34,19 +34,19 @@ export default function MovieCard({ movie, size = "md" }: MovieTabsProps) {
     return (
         <Link href={`/movies/${movieLink}`}>
             {movie.imgURL ? (
-                <div className={`${sizeClasses[size]} rounded-md relative`}>
+                <div className={`${sizeClasses[size]} aspect-2/3 rounded-md overflow-hidden relative`}>
                     <Image
                         src={`https://image.tmdb.org/t/p/w300${movie.imgURL}`}
                         alt={`${movie.title} poster`}
                         fill
                         sizes={`${imageSizes[size]}`}
-                        className='rounded-md'
+                        className=''
                         unoptimized
                     />
                 </div>
             ) : (
                 <div className={`${sizeClasses[size]} rounded-md flex items-center justify-center bg-gray-800 text-gray-400 text-xs select-none`}>
-                    No Image
+                    {movie.title} (No Image)
                 </div>
             )}
         </Link>

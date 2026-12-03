@@ -11,18 +11,31 @@ type MovieTabsProps = {
 };
 
 export default function PersonalSelection({ movies }: MovieTabsProps) {
+  const byOrder = new Map(movies.map((item) => [item.order, item.movie]));
+
+  const slots = Array.from({ length: 5 }, (_, index) => {
+    const order = index;
+    return {
+      order,
+      movie: byOrder.get(order) ?? null,
+    };
+  });
 
   return (
     <div>
       <p className="font-notable pb-4">Personal selection</p>
       <div className="flex flex-row space-x-4">
-        {movies
-          .map((item) => (
+        {slots.map((slot) => (
+          slot.movie ?
             <MovieCard
-              key={item.order}
-              movie={item.movie}
+              key={slot.order}
+              movie={slot.movie}
             />
-          ))}
+          :
+            <div key={slot.order} className="w-25 md:w-30 lg:w-45 aspect-2/3">
+              
+            </div>
+        ))}
       </div>
     </div>
   );

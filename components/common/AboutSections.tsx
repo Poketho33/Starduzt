@@ -198,11 +198,11 @@ export function CoreCast({ movieCreditsPromise } : CreditsProps ) {
     }
 
     return (
-        <div className="flex flex-row flex-wrap items-center justify-center gap-4 md:gap-10 pb-10">
+        <div className="flex flex-row flex-wrap items-start justify-center gap-4 md:gap-10 pb-10">
             {cast
                 .slice(0, 5)
                 .map(c => (
-                    <div key={c.credit_id} className='flex items-center flex-col gap-2'>
+                    <div key={c.credit_id} className='flex items-center flex-col gap-2 max-w-20 lg:max-w-30'>
                         <div className="size-20 lg:size-30 overflow-hidden rounded-full inset-0 flex items-center justify-center">
                             {c.profile_path ? (
                                 <div className="relative size-[125px]">

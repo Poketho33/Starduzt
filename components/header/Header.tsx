@@ -2,7 +2,7 @@
 
 import { trpc } from '@/trpc/client';
 import { authClient } from "@/lib/auth/client";
-import React, { useRef, useState } from "react";
+import { useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import useDebounce from '../debounce';
@@ -87,43 +87,41 @@ export default function Header() {
             const slug = slugifyMovie(movie.title, movie.id);
 
             return (
-              <React.Fragment key={movie.id}>
-                <Link href={`/movies/${slug}`} onClick={() => { setSearch(false); setDebouncedNameNow(""); setMovieName("") }}>
-                  <div className="group flex flex-row px-2 pb-3 rounded-lg items-center gap-4 cursor-pointer">
-                    <div className="w-18 aspect-2/3 relative">
-                      {movie.poster_path ? (
-                        <Image
-                          src={`https://image.tmdb.org/t/p/w200${movie.poster_path}`}
-                          alt={`${movie.title} poster`}
-                          fill
-                          unoptimized
-                          sizes="75px"
-                          className='rounded-md object-cover group-hover:shadow-[7px_7px_0px_-2px_rgba(256,256,256,1)] transition-shadow duration-300'
-                        />
-                      ) : (
-                        <div className="rounded-md group-hover:shadow-[7px_7px_0px_-2px_rgba(256,256,256,1)] transition-shadow duration-300 w-full h-full flex items-center justify-center text-gray-400 text-xs select-none bg-gray-700">
-                          No Image
-                        </div>
-                      )}
-                    </div>
-                    <div className='max-w-[340px]'>
-                      {movie.release_date && (
-                        <p className="inline-block text-foreground bg-secondary md:bg-background p-1 md:p-[6px] rounded-lg text-[0.8rem] font-semibold">
-                          {year}
-                        </p>
-                      )}
-                      <h2 className="text-foreground text-base md:text-lg font-semibold mt-2 line-clamp-1">
-                        {movie.title}
-                      </h2>
-                      {movie.overview && (
-                        <p className="text-foreground max-w-[50vw] md:max-w-[325px] text-sm line-clamp-2">
-                          {movie.overview}
-                        </p>
-                      )}
-                    </div>
+              <Link key={movie.id} href={`/movies/${slug}`} onClick={() => { setSearch(false); setDebouncedNameNow(""); setMovieName("") }}>
+                <div className="group flex flex-row px-2 pb-3 rounded-lg items-center gap-4 cursor-pointer">
+                  <div className="w-18 aspect-2/3 relative">
+                    {movie.poster_path ? (
+                      <Image
+                        src={`https://image.tmdb.org/t/p/w200${movie.poster_path}`}
+                        alt={`${movie.title} poster`}
+                        fill
+                        unoptimized
+                        sizes="75px"
+                        className='rounded-md object-cover group-hover:shadow-[7px_7px_0px_-2px_rgba(256,256,256,1)] transition-shadow duration-300'
+                      />
+                    ) : (
+                      <div className="rounded-md group-hover:shadow-[7px_7px_0px_-2px_rgba(256,256,256,1)] transition-shadow duration-300 w-full h-full flex items-center justify-center text-gray-400 text-xs select-none bg-gray-700">
+                        No Image
+                      </div>
+                    )}
                   </div>
-                </Link>
-              </React.Fragment>
+                  <div className='max-w-[340px]'>
+                    {movie.release_date && (
+                      <p className="inline-block text-foreground bg-secondary md:bg-background p-1 md:p-[6px] rounded-lg text-[0.8rem] font-semibold">
+                        {year}
+                      </p>
+                    )}
+                    <h2 className="text-foreground text-base md:text-lg font-semibold mt-2 line-clamp-1">
+                      {movie.title}
+                    </h2>
+                    {movie.overview && (
+                      <p className="text-foreground max-w-[50vw] md:max-w-[325px] text-sm line-clamp-2">
+                        {movie.overview}
+                      </p>
+                    )}
+                  </div>
+                </div>
+              </Link>
             );
           })}
         </div>
