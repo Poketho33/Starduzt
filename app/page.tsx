@@ -6,7 +6,7 @@ import type { Metadata } from 'next';
 import { connection } from 'next/server';
 
 import MovieCard from '@/components/MovieCard';
-import ClientSide from './clientSide';
+import Search from './Search';
 
 export const metadata: Metadata = {
   title: "Home | Starduzt",
@@ -29,21 +29,10 @@ export default async function Home() {
           </p>
         </div>
 
-        <ClientSide />
-
-        <div className="flex flex-col items-center gap-2">
-            <p className="text-gray-400 pt-2">Or go directly to</p>
-            <div className="flex flex-row gap-4">
-                <button className="p-2 bg-secondary rounded-xl font-bold">Movies</button>
-                <button className="p-2 bg-secondary rounded-xl font-bold">Shows</button>
-                <button className="p-2 bg-secondary rounded-xl font-bold">People</button>
-                <button className="p-2 bg-secondary rounded-xl font-bold">Community</button>
-                <button className="p-2 bg-secondary rounded-xl font-bold">Lists</button>
-            </div>
-        </div>
+        <Search />
 
         <div className="flex flex-col items-center gap-y-4">
-          <h1 className="text-2xl font-notable">Trending</h1>
+          <h1 className="text-lg md:text-2xl font-notable">Trending</h1>
           <div className="flex gap-4 max-w-[min(100%,1200px)] overflow-x-auto">
             {data.results.map((m: Movie) => (
               <MovieCard movie={m} key={m.tmdbId} />
@@ -52,15 +41,15 @@ export default async function Home() {
         </div>
 
         <div className="flex flex-col items-center">
-          <h1 className="text-2xl font-notable">Meet the community</h1>
+          <h1 className="text-lg md:text-2xl font-notable">Meet the community</h1>
         </div>
 
         <div className="flex flex-col items-center">
-          <h1 className="text-2xl font-notable">Popular lists</h1>
+          <h1 className="text-lg md:text-2xl font-notable">Popular lists</h1>
         </div>
         
         <div className="flex flex-col items-center">
-          <h1 className="text-2xl font-notable">Latest news</h1>
+          <h1 className="text-lg md:text-2xl font-notable">Latest news</h1>
         </div>
       </div>
   );

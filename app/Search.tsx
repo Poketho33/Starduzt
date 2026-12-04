@@ -174,6 +174,17 @@ export default function ClientSide(){
                 }
             </div>
 
+            <div className="flex flex-col items-center gap-2">
+                <p className="text-gray-400 pt-2">Or go directly to</p>
+                <div className="flex flex-row gap-4">
+                    <button className="p-2 bg-gray-600 rounded-xl font-bold">Movies</button>
+                    <button className="p-2 bg-gray-600 rounded-xl font-bold">Shows</button>
+                    <button className="p-2 bg-gray-600 rounded-xl font-bold">People</button>
+                    <button className="p-2 bg-gray-600 rounded-xl font-bold">Community</button>
+                    <button className="p-2 bg-gray-600 rounded-xl font-bold">Lists</button>
+                </div>
+            </div>
+
             {/* Search type items popover */}
             <div className="min-w-25 py-2 p-1 rounded-xl bg-background border-2 border-gray-600 pointer-events-auto
                 [position-anchor:--anchor-search-type] [position-area:block-start_span-inline-start] [position-try-fallbacks:flip-block,flip-inline] inset-auto m-0 mt-0.5" 
