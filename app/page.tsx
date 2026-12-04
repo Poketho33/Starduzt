@@ -23,7 +23,7 @@ export default async function Home() {
       <div className="w-full pt-25 md:pt-35 lg:pt-40 xl:pt-50 px-8 md:px-12 space-y-20">
         {/* Welcome and search movie */}
         <div className="flex flex-col items-center gap-3 text-center">
-          <h1 className="text-xl md:text-2xl lg:text-3xl xl:text-4xl 2xl:text-5xl font-notable">Movies are better <span className='text-secondary'>together</span>.</h1>
+          <h1 className="text-2xl md:text-3xl xl:text-4xl 2xl:text-5xl font-notable">Movies are better <span className='text-secondary'>together</span>.</h1>
           <p className="max-w-3xl text-sm md:text-base md:text-lg text-gray-400 pt-2">
             Track your favorite movies, share lists and news, and turn any movie/serie into something special with custom art and code. Open-source and free.
           </p>

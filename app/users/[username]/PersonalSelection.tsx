@@ -32,6 +32,7 @@ export default function PersonalSelection({ movies }: MovieTabsProps) {
               movie={slot.movie}
             />
           :
+            // empty spots for empty movies in order, might remove later, not sure whether i like it, but it gives more options to users
             <div key={slot.order} className="w-25 md:w-30 lg:w-45 aspect-2/3">
               
             </div>

@@ -237,7 +237,7 @@ export default function Header() {
         </div>
 
 
-        {/* Profile items container */}
+        {/* Profile items popover */}
         {session?.user?.name &&
           <div className="min-w-50 py-2 p-1 rounded-xl bg-background border-2 border-gray-600 pointer-events-auto
             [position-anchor:--anchor-header-profile] [position-area:block-end_span-inline-end] [position-try-fallbacks:flip-block,flip-inline] inset-auto m-0 mt-0.5" 

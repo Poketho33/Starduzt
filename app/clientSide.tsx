@@ -6,39 +6,109 @@ import Image from "next/image";
 import useDebounce from '@/components/debounce';
 import { usernameSchema } from '@/lib/validation/username';
 import Link from 'next/link';
+import { searchType, zodSearchType } from '@/lib/types/searchType';
+import { slugifyMovie } from '@/lib/tmdb/slugifyMovie';
+import { MovieByIdPartial } from '@/lib/types/movie';
 
 
+
+type ResultItem = {
+    key: string;
+    href: string;
+    title: string;
+    subtitle?: string | null;
+    image: string | null;
+    type: searchType;
+};
+
+// maybe add type "all" later, so that people can quickly find something (tmdb has all endpoint as well)
 export default function ClientSide(){
-    const [profileName, setProfileName] = useState("");
-    const [debouncedName, setDebouncedNameNow] = useDebounce(profileName.trim(), 500);
+    // search type selection
+    const [showSearchTypePopover, setShowSearchTypePopover] = useState(false);
+    const searchTypePopoverRef = useRef<HTMLDivElement | null>(null);
+    const [searchType, setSearchType] = useState<searchType>("movie");
+
+    // input
+    const [input, setInput] = useState("");
+    const [debouncedInput, setDebouncedInputNow] = useDebounce(input.trim(), 500);
+    const isDebouncing = input.trim() !== debouncedInput;
 
     const containerRef = useRef<HTMLDivElement | null>(null);
     const [showResults, setShowResults] = useState(false);
 
-    const parsed = usernameSchema.safeParse(profileName);
-    const localError = !parsed.success ? parsed.error.issues[0].message : "";
+    const userEnabled = searchType === "user" && usernameSchema.safeParse(debouncedInput).success;
+    const movieEnabled = searchType === "movie" && debouncedInput.length > 0;
 
-    const debouncedParsed = usernameSchema.safeParse(debouncedName);
-    const isDebouncing = profileName.trim() !== debouncedName;
+    const localError = (() => {
+        if (searchType !== "user" || input === "") return "";
+        const parsed = usernameSchema.safeParse(input);
+        return parsed.success ? "" : parsed.error.issues[0].message;
+    })();
 
-    const searchQuery = trpc.user.searchUserByName.useQuery(
-        { username: debouncedName },
-        { enabled: debouncedParsed.success, retry: false }
+    // queries
+    const userQuery = trpc.user.searchUserByName.useQuery(
+        { username: debouncedInput },
+        { enabled: userEnabled, retry: false }
     );
 
-    const results = searchQuery.data ?? [];
+    const movieQuery = trpc.tmdb.searchMovieByName.useQuery(
+        { query: debouncedInput },
+        { enabled: movieEnabled, retry: false }
+    );
+
+    // normalize to reusable type
+    const userItems: ResultItem[] = userEnabled
+        ? (userQuery.data ?? []).map((u) => ({
+              key: `user-${u.username}`,
+              href: `/users/${encodeURIComponent(u.username)}`,
+              title: u.username,
+              subtitle: u.bio,
+              image: u.image ?? null,
+              type: "user",
+          }))
+        : [];
+ 
+    const movieItems: ResultItem[] = movieEnabled
+        ? [...(movieQuery.data?.results ?? [])]
+              .sort((a: MovieByIdPartial, b: MovieByIdPartial) => b.popularity - a.popularity)
+              .map((m: MovieByIdPartial) => ({
+                  key: `movie-${m.id}`,
+                  href: `/movies/${slugifyMovie(m.title, m.id)}`,
+                  title: m.title,
+                  subtitle: m.release_date?.split("-")[0],
+                  image: m.poster_path ? `https://image.tmdb.org/t/p/w92${m.poster_path}` : null,
+                  type: "movie",
+              }))
+        : [];
+ 
+    const results = [...userItems, ...movieItems];
+
+
+    const isLoading = (userEnabled && userQuery.isLoading) || (movieEnabled && movieQuery.isLoading);
+    const errorMessage =
+        (userEnabled && userQuery.error?.message) || (movieEnabled && movieQuery.error?.message) || "";
+    const settled = !isDebouncing && !isLoading && !errorMessage && (userEnabled || movieEnabled);
+ 
+    const placeholder =
+        searchType === "user" ? "Username" : searchType === "movie" ? "Movie name" : "Search users and movies";
+
 
     return (
         <div className="flex flex-col items-center gap-2">
-            <p className="font-notable text-xl md:text-2xl">Find what you're looking for</p>
+            <p className="font-notable text-lg md:text-2xl">Find what you're looking for</p>
             <div className="relative flex gap-2 w-full max-w-3xl" ref={containerRef}>
-                <p className="p-2 bg-secondary rounded-xl font-bold">Users</p> 
+                <button popoverTarget="searchTypeItemsPopover" type="button" 
+                    className="p-2 bg-secondary rounded-md font-bold hover:bg-secondary/70 transition-colors duration-150 [anchor-name:--anchor-search-type]"
+                >
+                    {searchType}
+                </button> 
+
                 <input 
-                    id="profile-search"
+                    id="homepage-search"
                     type="text" 
-                    value={profileName}
-                    onChange={(e) => setProfileName(e.target.value)}
-                    placeholder="Username"
+                    value={input}
+                    onChange={(e) => setInput(e.target.value)}
+                    placeholder={placeholder}
                     className='w-full bg-foreground text-background rounded-md px-1' 
                     
                     onFocus={() => setShowResults(true)}
@@ -49,39 +119,52 @@ export default function ClientSide(){
                 />
 
                 {showResults &&
-                    <div onMouseDown={(e) => e.preventDefault()} className="absolute inset-x-0 min-h-10 top-full z-20 mt-3 max-h-72 overflow-y-auto rounded-md border border-gray-600 bg-background p-1 shadow-xl">
-                        {localError && profileName !== "" &&
+                    <div onMouseDown={(e) => e.preventDefault()} className="absolute inset-x-0 min-h-10 top-full z-20 mt-2 max-h-72 overflow-y-auto rounded-md border border-gray-600 bg-background p-1 shadow-xl">
+                        {localError &&
                             <p className="text-sm text-red-400">{localError}</p>
                         }
-                        {searchQuery.isLoading &&
+                        {isLoading &&
                             <div className="h-8 w-8 animate-spin rounded-full border-2 border-neutral-600 border-t-transparent"></div>
                         }
-                        {!isDebouncing && searchQuery.isSuccess && results.length === 0 &&
-                            <p className="text-sm text-gray-400">Could not find user</p>
+                        {errorMessage && 
+                            <p className="text-sm text-red-400">{errorMessage}</p>
                         }
+
+                        {settled && results.length === 0 && (
+                            <p className="text-sm text-gray-400">
+                                {searchType === "movie" ? "Could not find movie" : searchType === "user" ? "Could not find user" : "No results"}
+                            </p>
+                        )}
+
                         {!isDebouncing && results.length > 0 && (
                             <ul className="">
-                                {results.map((profile) => (
-                                    <li key={profile.username}>
+                                {results.map((item) => (
+                                    <li key={item.key}>
                                         <Link 
-                                            href={`/users/${encodeURIComponent(profile.username)}`}
-                                            onClick={() => {setProfileName(""); setDebouncedNameNow("");}}
+                                            href={item.href}
+                                            onClick={() => {setInput(""); setDebouncedInputNow("");}}
                                             className="flex items-center gap-4 rounded-md px-2 py-1.5 hover:bg-white/10"
                                         >
-                                            <div className="relative size-10 rounded-full overflow-hidden">
-                                                {profile.image ? 
+                                            <div className={`relative overflow-hidden
+                                                ${item.type === "user" && "size-15 rounded-full"}    
+                                                ${item.type === "movie" && "w-15 aspect-2/3 rounded-md"}    
+                                            `}>
+                                                {item.image ? 
                                                     <Image 
-                                                        src={profile.image}
-                                                        alt={`Avatar of ${profile.username}`} 
+                                                        src={item.image}
+                                                        alt=""
                                                         fill
                                                         className='object-cover'
                                                         unoptimized
                                                     />
                                                 :
-                                                    <div className="size-full"></div>
+                                                    <div className="size-full flex items-center justify-center text-xs p-2 text-center text-gray-400 bg-gray-900">No Image</div>
                                                 }
                                             </div>
-                                            <p className="font-semibold">{profile.username}</p>
+                                            <div className="">
+                                                <p className="text-sm md:text-base font-semibold">{item.title}</p>
+                                                <p className="text-xs md:text-sm line-clamp-1">{item.subtitle}</p>
+                                            </div>
                                         </Link>
                                     </li>
                                 ))}
@@ -89,6 +172,24 @@ export default function ClientSide(){
                         )}
                     </div>
                 }
+            </div>
+
+            {/* Search type items popover */}
+            <div className="min-w-25 py-2 p-1 rounded-xl bg-background border-2 border-gray-600 pointer-events-auto
+                [position-anchor:--anchor-search-type] [position-area:block-start_span-inline-start] [position-try-fallbacks:flip-block,flip-inline] inset-auto m-0 mt-0.5" 
+                popover="auto" id="searchTypeItemsPopover" ref={searchTypePopoverRef} onToggle={(e) => setShowSearchTypePopover(e.newState === "open")}
+            >
+            {showSearchTypePopover && (
+                <div className="text-foreground flex flex-col items-start text-sm">
+                    {zodSearchType.map((t) => 
+                        <button key={t} className="w-full text-start rounded-md p-2 hover:bg-gray-800" 
+                            onClick={() => {setSearchType(t); searchTypePopoverRef.current?.hidePopover();}}
+                        >
+                            {t}
+                        </button>
+                    )}
+                </div>
+            )}
             </div>
         </div>
     )
