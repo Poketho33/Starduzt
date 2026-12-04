@@ -92,13 +92,14 @@ export default function Availability({ movie }: MovieTabsProps) {
 
 
     return (
-        <div className="space-y-8 mx-[100px] pb-8">
+        <div className="space-y-12 px-8 md:px-12 pb-8">
             {/* providers */}
-            <div className="flex flex-col space-y-2">            
-                <p className="text-sm text-gray-400">Popular streaming services</p>
-                
-                <div className="flex justify-between">
-                    <div>
+            <div className="flex flex-col md:flex-row justify-between gap-6">
+
+                <div className="flex flex-col space-y-2">            
+                    <p className="text-sm text-gray-400">Popular streaming services</p>
+                    
+                    <div className="flex flex-wrap gap-1">
                         {biggestFlatrateProviders.map((provider) => {
                             const isSelected = selected.includes(provider.id);
                             const count = countriesById[provider.id]?.length ?? 0;
@@ -109,14 +110,15 @@ export default function Availability({ movie }: MovieTabsProps) {
                                     type="button"
                                     aria-pressed={isSelected}
                                     onClick={() => toggle(provider.id)}
-                                    className={count === 0 ? "opacity-50 mx-1" : "mx-1"}
+                                    className={`relative size-14 sm:size-16
+                                        ${count === 0 ? "opacity-40" : ""}    
+                                    `}
                                 >
                                     {provider.imageUrl ? (
                                         <Image
                                             src={provider.imageUrl}
                                             alt={provider.name}
-                                            width={65}
-                                            height={65}
+                                            fill
                                             className={`rounded-lg border-4 ${
                                                 isSelected ? "border-foreground" : "border-transparent"
                                             }`}
@@ -134,63 +136,65 @@ export default function Availability({ movie }: MovieTabsProps) {
                         })}                        
                     </div>
 
-                    <button className="bg-secondary p-3 rounded-full h-[55px] font-semibold mx-4" onClick={() => setSelected([])}>Deselect all</button>
-                </div>
-
-                <div className="space-y-1">                    
                     <p className="text-sm text-gray-400">All streaming services with this movie</p>
-                    {extraProviders.map((provider) => {
-                        const isSelected = selected.includes(provider.id);
-                        const count = countriesById[provider.id]?.length ?? 0;
 
-                        return (
-                            <button
-                                key={provider.id}
-                                type="button"
-                                aria-pressed={isSelected}
-                                onClick={() => toggle(provider.id)}
-                                className={count === 0 ? "opacity-40 mx-1" : "mx-1"}
-                            >
-                                {provider.imageUrl ? (
-                                    <Image
-                                        src={provider.imageUrl}
-                                        alt={provider.name}
-                                        width={65}
-                                        height={65}
-                                        className={`rounded-lg border-4 ${
-                                            isSelected ? "border-foreground" : "border-transparent"
-                                        }`}
-                                        unoptimized
-                                    />
-                                ) : (
-                                    <div
-                                        className={`size-20 rounded-md bg-neutral-700 border-4 ${
-                                            isSelected ? "border-foreground" : "border-transparent"
-                                        }`}
-                                    />
-                                )}
-                            </button>
-                        );
-                    })}
+                    <div className="flex flex-wrap gap-1">                    
+                        {extraProviders.map((provider) => {
+                            const isSelected = selected.includes(provider.id);
+                            const count = countriesById[provider.id]?.length ?? 0;
+
+                            return (
+                                <button
+                                    key={provider.id}
+                                    type="button"
+                                    aria-pressed={isSelected}
+                                    onClick={() => toggle(provider.id)}
+                                    className={`relative size-14 sm:size-16
+                                        ${count === 0 ? "opacity-40" : ""}    
+                                    `}
+                                >
+                                    {provider.imageUrl ? (
+                                        <Image
+                                            src={provider.imageUrl}
+                                            alt={provider.name}
+                                            fill
+                                            className={`rounded-lg border-4 
+                                                ${isSelected ? "border-foreground" : "border-transparent"}
+                                            `}
+                                            unoptimized
+                                        />
+                                    ) : (
+                                        <div
+                                            className={`size-20 rounded-md bg-neutral-700 border-4 ${
+                                                isSelected ? "border-foreground" : "border-transparent"
+                                            }`}
+                                        />
+                                    )}
+                                </button>
+                            );
+                        })}
+                    </div>
                 </div>
+
+                <button className="self-start bg-secondary p-2 md:p-3 h-auto rounded-full text-sm md:text-base font-semibold md:my-8" onClick={() => setSelected([])}>Deselect all</button>
             </div>
 
             {selected.length === 0 && (
-                <p className="text-center opacity-60">Select a streaming service.</p>
+                <p className="text-center text-gray-400 text-sm md:text-base">Select a streaming service.</p>
             )}
 
             {selected.length > 0 && availableSelected.length === 0 && (
-                <p className="text-center opacity-60">
+                <p className="text-center text-gray-400 text-sm md:text-base">
                     Not available on any of the selected services.
                 </p>
             )}
 
             {/* one card per selected provider */}
-            <div className="flex flex-row gap-4 mx-10 overflow-x-auto">
+            <div className="flex flex-row gap-4 lg:mx-12 overflow-x-auto">
                 {availableSelected.map((provider) => {
                     const countries = countriesById[provider.id];
                     return (
-                        <div key={provider.id} className="p-4 border-2 border-gray-600 h-[600px] w-[350px] shrink-0 rounded-md">
+                        <div key={provider.id} className="p-4 border-2 border-gray-600 min-w-70 w-70 md:min-w-85 md:w-85 rounded-md">
                             <div className="flex items-center gap-x-4 pb-4">
                                 {provider.imageUrl && (
                                     <Image
@@ -202,13 +206,13 @@ export default function Availability({ movie }: MovieTabsProps) {
                                         unoptimized
                                     />
                                 )}
-                                <h2 className="text-xl font-bold">
+                                <h2 className="text-base sm:text-lg md:text-xl font-bold">
                                     {provider.name} ({countries.length})
                                 </h2>
                             </div>
-                            <div className="overflow-y-scroll h-[500px] pb-4 space-y-2">
+                            <div className="overflow-y-scroll max-h-80 md:max-h-125 pb-4 space-y-2">
                                 {countries.map((code) => (
-                                    <p key={code} className="ml-4 text-md">
+                                    <p key={code} className="ml-2 text-sm md:text-base">
                                         {isoToFlagEmoji(code)} {ISOcountries.getName(code, "en")}
                                     </p>
                                 ))}

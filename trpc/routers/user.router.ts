@@ -12,6 +12,7 @@ import { GetNameTaken } from "@/lib/user/name";
 import { TRPCError } from "@trpc/server";
 import { zodMovieSortingOrderTypes, zodMovieSortingSelectTypes } from "@/lib/types/movieSorting";
 import { getMovieDetails } from "@/lib/tmdb/getMovie";
+import { searchUserByName } from "@/lib/user/search";
 
 export const userRouter = createTRPCRouter({
 
@@ -86,7 +87,7 @@ export const userRouter = createTRPCRouter({
       })
       .refine(
         (data) => {
-          const orders = data.personalSelection.map(([_, order]) => order);
+          const orders = data.personalSelection.map(([order, _]) => order);
           return new Set(orders).size === orders.length;
         },
         { message: "Duplicate slot position found in selection." }
@@ -223,6 +224,32 @@ export const userRouter = createTRPCRouter({
       return await GetSettings({
         userId: ctx.user.id
       });
+    }),
+
+  searchUserByName: baseProcedure 
+    .input(
+      z.object({
+        username: usernameSchema,
+      })
+    )
+    .query(async ({ input }) => {
+      try {
+        return await searchUserByName({
+          username: input.username,
+        }); 
+      } catch (error) {
+        if (error instanceof TRPCError) {
+            throw error;
+        }
+
+        throw new TRPCError({
+            code: "INTERNAL_SERVER_ERROR",
+            message:
+                error instanceof Error
+                    ? error.message
+                    : "Unexpected server error",
+        });
+      }
     }),
 
 });

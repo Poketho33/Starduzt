@@ -61,7 +61,7 @@ export default function MovieTabs({ movieDetails, movieCreditsPromise, movieLogo
 
     return (
         <div className="relative w-full min-h-[550px]">
-            <div className="flex justify-center p-8 font-notable">
+            <div className="flex flex-wrap [flex-wrap:balance] gap-4 justify-center p-8 font-notable">
                 {TABS.map((key) => (
                     <button
                         key={key}
@@ -69,9 +69,9 @@ export default function MovieTabs({ movieDetails, movieCreditsPromise, movieLogo
                         onClick={() => setActiveTab(key)}
                         onMouseEnter={() => setHoverTab(key)}
                         onMouseLeave={() => setHoverTab(null)}
-                        className={`pb-2 px-3 text-sm md:text-base font-medium ${
-                            activeTab === key ? "text-white" : "text-gray-400"
-                        }`}
+                        className={`py-1 px-3 text-sm md:text-base font-medium 
+                            ${activeTab === key ? "text-white bg-secondary md:bg-background rounded-xl" : "text-gray-400"}
+                        `}
                     >
                         {key.replace(/_/g, " ")}
                     </button>
@@ -79,7 +79,7 @@ export default function MovieTabs({ movieDetails, movieCreditsPromise, movieLogo
             </div>
 
             <span
-                className="absolute h-[2px] transition-all duration-300 -mt-8 bg-secondary"
+                className="hidden md:flex absolute h-[2px] transition-all duration-300 -mt-8 bg-secondary"
                 style={{
                     width: underlineStyle.width,
                     left: underlineStyle.left,
@@ -96,6 +96,7 @@ export default function MovieTabs({ movieDetails, movieCreditsPromise, movieLogo
             {activeTab === "availability" &&
                 <Availability movie={movieDetails} />
             }
+            
             {activeTab === "credits" &&
                 <Suspense fallback={
                     <>

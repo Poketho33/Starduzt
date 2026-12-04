@@ -83,7 +83,7 @@ export default function SeenButton({ isLoggedIn, seen, rewatchCount, onToggle, o
 
             <button 
                 className="
-                    relative size-8 md:size-11 flex justify-center items-center group fill-foreground
+                    relative size-11 flex justify-center items-center group fill-foreground
                     hover:scale-[1.1] transition-scale duration-300
                 "
 
@@ -98,7 +98,7 @@ export default function SeenButton({ isLoggedIn, seen, rewatchCount, onToggle, o
                     />
                 </svg>
                 {seen && 
-                    <div className="absolute -bottom-2 -right-2 size-5 md:size-7">
+                    <div className="absolute -bottom-2 -right-2 size-7">
                         <div 
                             className={`${rewatchAnimation === "enter" ? "animate-rewatchRotate" : "group-hover:rotate-45 group-hover:scale-105 duration-300 transition-all"}`}
                             onAnimationEnd={() => {

@@ -70,7 +70,7 @@ export default function FavoriteButton({ isLoggedIn, favorite, onToggle } : Head
             )}
 
             <button 
-                className={`size-8 md:size-11 aspect-52/55 stroke-[3px] 
+                className={`size-11 aspect-52/55 stroke-[3px] 
                     ${favorite ? "fill-yellow-400 stroke-yellow-400 " : "fill-none stroke-foreground"}
                     hover:scale-[1.1] transition-scale duration-300 cursor-pointer
                     ${favoriteAnimation === "enter" ? "animate-favoritePop" : ""}  
@@ -117,7 +117,7 @@ export default function FavoriteButton({ isLoggedIn, favorite, onToggle } : Head
 
 
             {/* Custom movie svg */}
-            <div className={`size-8 md:size-11 absolute top-0 left-0 fill-foreground rotate-[8deg] z-20
+            <div className={`size-11 absolute top-0 left-0 fill-foreground rotate-[8deg] z-20
                     ${favoriteAnimation === "enter" ? "animate-favoritePopMovieSVG" : "scale-0"}
                 `}
                 onAnimationEnd={() => {

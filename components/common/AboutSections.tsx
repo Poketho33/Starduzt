@@ -134,11 +134,11 @@ export function Videos({ movieVideosPromise }: VideosProps) {
     )
 
     return (
-        <div className="p-6 md:p-12">
+        <div className="p-6 md:p-8">
             {!trailer && <p>No trailer found.</p>}
 
             {selected && (
-                <div className="grid grid-cols-[1fr_6rem] md:grid-cols-[1fr_10rem] lg:grid-cols-[1fr_14remx] xl:grid-cols-[1fr_18rem] gap-x-8 lg:gap-x-16">
+                <div className="grid grid-rows-[1fr_14rem] sm:grid-rows-[1fr] sm:grid-cols-[1fr_8rem] md:grid-cols-[1fr_10rem] lg:grid-cols-[1fr_14remx] xl:grid-cols-[1fr_18rem] gap-y-6 gap-x-8 lg:gap-x-12">
                     <div className="aspect-video w-full min-w-0">
                         <iframe
                             key={selected.key}
@@ -147,18 +147,19 @@ export function Videos({ movieVideosPromise }: VideosProps) {
                             title={selected.name}
                             allowFullScreen
                         />
+
+                        <h2 className="mt-1 line-clamp-1 text-base md:text-xl font-bold">{selected.name}</h2>
                     </div>
 
                     <div className="relative">
                         <div className="absolute inset-0 flex flex-col gap-2 lg:gap-4 overflow-y-auto">
                             {videos.map((video: TMDBVideo) => (
-                                <div key={video.key} className="shrink-0">
-                                    <div className="w-full aspect-video relative">
+                                <button key={video.key} className="flex flex-row sm:flex-col gap-x-4">
+                                    <div className="min-w-30 w-30 sm:w-full aspect-video relative" onClick={() => setSelected(video)}>
                                         <Image
                                             fill
                                             sizes="18rem"
                                             title={video.name}
-                                            onClick={() => setSelected(video)}
                                             src={`https://img.youtube.com/vi/${video.key}/mqdefault.jpg`}
                                             alt={video.name}
                                             className={
@@ -169,13 +170,12 @@ export function Videos({ movieVideosPromise }: VideosProps) {
                                             unoptimized
                                         />
                                     </div>
-                                    <p className="mt-1 line-clamp-2 text-sm font-semibold">{video.name}</p>
-                                </div>
+                                    <p className="mt-1 line-clamp-2 text-sm font-semibold text-start">{video.name}</p>
+                                </button>
                             ))}
                         </div>
                     </div>
 
-                    <h2 className="mt-1 line-clamp-1 text-xl font-bold">{selected.name}</h2>
                 </div>
             )}
         </div>
@@ -198,11 +198,11 @@ export function CoreCast({ movieCreditsPromise } : CreditsProps ) {
     }
 
     return (
-        <div className="flex flex-row flex-wrap items-center justify-center gap-10 pb-10">
+        <div className="flex flex-row flex-wrap items-start justify-center gap-4 md:gap-10 pb-10">
             {cast
                 .slice(0, 5)
                 .map(c => (
-                    <div key={c.credit_id} className='flex items-center flex-col'>
+                    <div key={c.credit_id} className='flex items-center flex-col gap-2 max-w-20 lg:max-w-30'>
                         <div className="size-20 lg:size-30 overflow-hidden rounded-full inset-0 flex items-center justify-center">
                             {c.profile_path ? (
                                 <div className="relative size-[125px]">
@@ -222,8 +222,8 @@ export function CoreCast({ movieCreditsPromise } : CreditsProps ) {
                             )}
                         </div>
                         <div className="">
-                            <p className="font-semibold">{c.name}</p>
-                            <p className="text-[0.9rem] text-gray-400">{c.character}</p>
+                            <p className="text-sm md:text-base font-semibold">{c.name}</p>
+                            <p className="text-xs md:text-sm text-gray-400">{c.character}</p>
                         </div>
                     </div>
                 ))}
@@ -243,9 +243,9 @@ export function Collection({ movieCollectionPromise } : CollectionProps ){
     if (!collection?.parts) return null;
     
     return (
-        <div className="px-16 py-10 flex flex-col items-center gap-y-8 w-full">
-            <h2 className="font-notable text-2xl">{collection.name}</h2>
-            <div className="w-full flex items-center justify-start gap-x-6 overflow-x-auto custom-scrollbar pb-3">
+        <div className="px-4 sm:px-8 md:px-12 py-10 flex flex-col items-center gap-y-4 md:gap-y-8 w-full">
+            <h2 className="font-notable text-lg md:text-2xl">{collection.name}</h2>
+            <div className="w-full flex items-center justify-center md:justify-start gap-x-4 md:gap-x-6 overflow-x-auto custom-scrollbar pb-3">
                 {collection.parts.map((part) => (
                     <MovieCard
                         key={part.id}

@@ -1,7 +1,7 @@
 "use client";
 
 import { trpc } from '@/trpc/client';
-import React, { useState } from "react";
+import { useState } from "react";
 import Image from "next/image";
 import useDebounce from './debounce';
 
@@ -70,43 +70,41 @@ export default function SearchMovie({ updateMovieId, goBack } : Props) {
                 : "unknown";
 
               return (
-                <React.Fragment key={movie.id}>
-                  <button onClick={() => { updateMovieId({ tmdbId: movie.id, title: movie.title, imgURL: movie.poster_path }); goBack(); }}>
-                    <div className="group flex flex-row px-2 pb-3 rounded-lg items-center gap-4 cursor-pointer">
-                      <div className="min-w-20 w-20 aspect-2/3 relative">
-                        {movie.poster_path ? (
-                          <Image
-                            src={`https://image.tmdb.org/t/p/w200${movie.poster_path}`}
-                            alt={`${movie.title} poster`}
-                            fill
-                            unoptimized
-                            sizes="75px"
-                            className='rounded-md object-cover group-hover:shadow-[7px_7px_0px_-2px_rgba(256,256,256,1)] transition-shadow duration-300'
-                          />
-                        ) : (
-                          <div className="rounded-md group-hover:shadow-[7px_7px_0px_-2px_rgba(256,256,256,1)] transition-shadow duration-300 w-full h-full flex items-center justify-center text-gray-400 text-xs select-none bg-gray-700">
-                            No Image
-                          </div>
-                        )}
-                      </div>
-                      <div className=' flex flex-col items-start'>
-                        {movie.release_date && (
-                          <p className="inline-block text-foreground bg-secondary p-1 rounded-md text-sm font-semibold">
-                            {year}
-                          </p>
-                        )}
-                        <h2 className="text-foreground text-lg font-semibold mt-2 line-clamp-1">
-                          {movie.title}
-                        </h2>
-                        {movie.overview && (
-                          <p className="pr-6 text-foreground text-sm line-clamp-2 text-start">
-                            {movie.overview}
-                          </p>
-                        )}
-                      </div>
+                <button key={movie.id} onClick={() => { updateMovieId({ tmdbId: movie.id, title: movie.title, imgURL: movie.poster_path }); goBack(); }}>
+                  <div className="group flex flex-row px-2 pb-3 rounded-lg items-center gap-4 cursor-pointer">
+                    <div className="min-w-20 w-20 aspect-2/3 relative">
+                      {movie.poster_path ? (
+                        <Image
+                          src={`https://image.tmdb.org/t/p/w200${movie.poster_path}`}
+                          alt={`${movie.title} poster`}
+                          fill
+                          unoptimized
+                          sizes="75px"
+                          className='rounded-md object-cover group-hover:shadow-[7px_7px_0px_-2px_rgba(256,256,256,1)] transition-shadow duration-300'
+                        />
+                      ) : (
+                        <div className="rounded-md group-hover:shadow-[7px_7px_0px_-2px_rgba(256,256,256,1)] transition-shadow duration-300 w-full h-full flex items-center justify-center text-gray-400 text-xs select-none bg-gray-700">
+                          No Image
+                        </div>
+                      )}
                     </div>
-                  </button>
-                </React.Fragment>
+                    <div className=' flex flex-col items-start'>
+                      {movie.release_date && (
+                        <p className="inline-block text-foreground bg-secondary p-1 rounded-md text-sm font-semibold">
+                          {year}
+                        </p>
+                      )}
+                      <h2 className="text-foreground text-lg font-semibold mt-2 line-clamp-1">
+                        {movie.title}
+                      </h2>
+                      {movie.overview && (
+                        <p className="pr-6 text-foreground text-sm line-clamp-2 text-start">
+                          {movie.overview}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                </button>
               );
             })}
           </div>

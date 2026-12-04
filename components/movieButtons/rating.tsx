@@ -71,7 +71,7 @@ export default function RatingButton({ isLoggedIn, rating, onRate }: FunctionPro
           popoverTarget="heroRatingPopover" type="button"
           disabled={!isLoggedIn}
           onClick={() => setShowPopover((o) => !o)}
-          className={`flex items-center justify-center rounded-full p-1 size-8 md:size-11 fill-foreground [anchor-name:--anchor-hero-rating]
+          className={`flex items-center justify-center rounded-full p-1 size-11 fill-foreground [anchor-name:--anchor-hero-rating]
             hover:scale-[1.1] transition-scale duration-300
           `}
       >
@@ -94,11 +94,11 @@ export default function RatingButton({ isLoggedIn, rating, onRate }: FunctionPro
             <button
               tabIndex={showPopover ? 0 : -1}
               onClick={() => choose("liked")}
-              className={`flex items-center justify-center rounded-full transition duration-150 hover:bg-white/15 size-8 md:size-11
+              className={`flex items-center justify-center rounded-full transition duration-150 hover:bg-white/15 size-11
                 ${rating === "liked" ? "bg-white/25" : ""}  
               `}
             >
-              <div className="size-5 md:size-6 fill-foreground">
+              <div className="size-6 fill-foreground">
                 <LikeSVG fill={false} />
               </div>
             </button>
@@ -106,11 +106,11 @@ export default function RatingButton({ isLoggedIn, rating, onRate }: FunctionPro
             <button
               tabIndex={showPopover ? 0 : -1}
               onClick={() => choose("disliked")}
-              className={`flex items-center justify-center rounded-full transition duration-150 hover:bg-white/15 size-8 md:size-11
+              className={`flex items-center justify-center rounded-full transition duration-150 hover:bg-white/15 size-11
                 ${rating === "disliked" ? "bg-white/25" : ""}  
               `}
             >
-              <div className="size-5 md:size-6 fill-foreground">
+              <div className="size-6 fill-foreground">
                 <DislikeSVG fill={false} />
               </div>
             </button>

@@ -22,8 +22,9 @@
       "persistent": true
     }
   },
-  "globalEnv": ["BETTER_AUTH_SECRET", "BETTER_AUTH_BASE_URL", "DATABASE_URL", "TMDB_ACCESS_TOKEN",
-                "GITHUB_CLIENT_ID", "GITHUB_CLIENT_SECRET"
+  "globalEnv": ["NEON_AUTH_COOKIE_SECRET", "NEON_AUTH_BASE_URL", "DATABASE_URL", "DATABASE_URL_UNPOOLED", "TMDB_ACCESS_TOKEN",
+                "GITHUB_CLIENT_ID", "GITHUB_CLIENT_SECRET",
+                "BLOB_STORE_ID"
   ]
 }
 
