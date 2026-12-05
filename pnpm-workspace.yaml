@@ -4,7 +4,6 @@ allowBuilds:
   prisma: set this to true or false
   sharp: false
   unrs-resolver: false
-  why: set this to true or false
   workerd: false
 
 overrides:

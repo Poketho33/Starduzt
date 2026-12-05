@@ -188,6 +188,9 @@ importers:
       '@neondatabase/serverless':
         specifier: ^1.1.0
         version: 1.1.0
+      '@prisma/orm-family-sql':
+        specifier: 8.0.0-rc.28
+        version: 8.0.0-rc.28(@prisma/orm-framework@8.0.0-rc.28(typescript@7.0.2))(@prisma/orm-toolchain@8.0.0-rc.28(@prisma/cli-engine@0.9.0(@prisma/management-api-sdk@1.80.0)(magicast@0.5.5))(@prisma/orm-framework@8.0.0-rc.28(typescript@7.0.2))(magicast@0.5.5)(typescript@7.0.2))(typescript@7.0.2)
       '@prisma/orm-postgres':
         specifier: 8.0.0-rc.28
         version: 8.0.0-rc.28(f2441d348141cfd6dfe1d0719c9a3683)
