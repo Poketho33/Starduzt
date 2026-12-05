@@ -44,3 +44,5 @@ yarn-error.log*
 
 *.txt
 .neon
+
+prisma/upgrade-version/
