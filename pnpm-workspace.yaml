@@ -4,4 +4,12 @@ allowBuilds:
   prisma: set this to true or false
   sharp: false
   unrs-resolver: false
+  why: set this to true or false
   workerd: false
+
+overrides:
+  "@prisma/orm-toolchain": "8.0.0-rc.28"
+  "@prisma/orm-framework": "8.0.0-rc.28"
+  "@prisma/orm-family-sql": "8.0.0-rc.28"
+  "@prisma/orm-postgres": "8.0.0-rc.28"
+  "@prisma/orm-target-postgres": "8.0.0-rc.28"
