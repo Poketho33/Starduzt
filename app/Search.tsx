@@ -95,7 +95,7 @@ export default function ClientSide(){
 
     return (
         <div className="flex flex-col items-center gap-2">
-            <p className="font-notable text-lg md:text-2xl">Find what you're looking for</p>
+            <p className="font-notable text-base md:text-xl lg:text-2xl text-center">Find what you're looking for</p>
             <div className="relative flex gap-2 w-full max-w-3xl" ref={containerRef}>
                 <button popoverTarget="searchTypeItemsPopover" type="button" 
                     className="p-2 bg-secondary rounded-md font-bold hover:bg-secondary/70 transition-colors duration-150 [anchor-name:--anchor-search-type]"
@@ -146,8 +146,8 @@ export default function ClientSide(){
                                             className="flex items-center gap-4 rounded-md px-2 py-1.5 hover:bg-white/10"
                                         >
                                             <div className={`relative overflow-hidden
-                                                ${item.type === "user" && "size-15 rounded-full"}    
-                                                ${item.type === "movie" && "w-15 aspect-2/3 rounded-md"}    
+                                                ${item.type === "user" && "min-w-15 w-15 aspect-square rounded-full"}    
+                                                ${item.type === "movie" && "min-w-15 w-15 aspect-2/3 rounded-md"}    
                                             `}>
                                                 {item.image ? 
                                                     <Image 
@@ -175,13 +175,13 @@ export default function ClientSide(){
             </div>
 
             <div className="flex flex-col items-center gap-2">
-                <p className="text-gray-400 pt-2">Or go directly to</p>
-                <div className="flex flex-row gap-4">
-                    <button className="p-2 bg-gray-600 rounded-xl font-bold">Movies</button>
-                    <button className="p-2 bg-gray-600 rounded-xl font-bold">Shows</button>
-                    <button className="p-2 bg-gray-600 rounded-xl font-bold">People</button>
-                    <button className="p-2 bg-gray-600 rounded-xl font-bold">Community</button>
-                    <button className="p-2 bg-gray-600 rounded-xl font-bold">Lists</button>
+                <p className="text-gray-400 pt-2 text-sm md:text-base">Or go directly to</p>
+                <div className="flex flex-row justify-center gap-2 md:gap-4 flex-wrap">
+                    <button className="p-2 bg-gray-600 rounded-xl text-sm md:text-base font-bold">Movies</button>
+                    <button className="p-2 bg-gray-600 rounded-xl text-sm md:text-base font-bold">Shows</button>
+                    <button className="p-2 bg-gray-600 rounded-xl text-sm md:text-base font-bold">People</button>
+                    <button className="p-2 bg-gray-600 rounded-xl text-sm md:text-base font-bold">Community</button>
+                    <button className="p-2 bg-gray-600 rounded-xl text-sm md:text-base font-bold">Lists</button>
                 </div>
             </div>
 

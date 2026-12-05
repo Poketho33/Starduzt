@@ -22,22 +22,19 @@ export default function PersonalSelection({ movies }: MovieTabsProps) {
   });
 
   return (
-    <div>
-      <p className="font-notable pb-4">Personal selection</p>
-      <div className="flex flex-row space-x-4">
-        {slots.map((slot) => (
-          slot.movie ?
-            <MovieCard
-              key={slot.order}
-              movie={slot.movie}
-            />
-          :
-            // empty spots for empty movies in order, might remove later, not sure whether i like it, but it gives more options to users
-            <div key={slot.order} className="w-25 md:w-30 lg:w-45 aspect-2/3">
-              
-            </div>
-        ))}
-      </div>
+    <div className="max-w-[90vw] overflow-auto flex flex-row gap-3 md:gap-4">
+      {slots.map((slot) => (
+        slot.movie ?
+          <MovieCard
+            key={slot.order}
+            movie={slot.movie}
+          />
+        :
+          // empty spots for empty movies in order, might remove later, not sure whether i like it, but it gives more options to users
+          <div key={slot.order} className="w-25 md:w-30 lg:w-45 aspect-2/3">
+            
+          </div>
+      ))}
     </div>
   );
 }

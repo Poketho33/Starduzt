@@ -19,11 +19,11 @@ export default async function Sidebar({ usernamePromise }: paramsType) {
     if (!userProfile) notFound();
     
     return (
-        <div className="xl:max-w-[275px] w-full">
+        <div className="xl:max-w-70 w-full">
             <div className='flex flex-row xl:flex-col justify-between items-center xl:items-start space-x-10 w-full'>
                 <div className='w-full'>
                     <div className='flex flex-row xl:flex-col items-center xl:items-start gap-6 xl:gap-0 pb-2 xl:pb-0'>
-                        <div className='relative w-[125px] xl:w-full aspect-square'>
+                        <div className='relative w-30 xl:w-full aspect-square'>
                             {userProfile.image &&
                                 <Image
                                     src={userProfile.image}
@@ -35,9 +35,11 @@ export default async function Sidebar({ usernamePromise }: paramsType) {
                                 />
                             }
                         </div>
-                        <p className="font-bold text-xl xl:mt-6">{userProfile.username}</p>
+                        <div className="">
+                            <p className="font-bold text-lg md:text-xl xl:mt-6">{userProfile.username}</p>
+                            <p className="text-xs md:text-sm whitespace-pre-wrap max-w-70">{userProfile.bio}</p>
+                        </div>
                     </div>
-                    <p className="text-sm whitespace-pre-wrap">{userProfile.bio}</p>
 
                     <EditButton userId={userProfile.userId} />
 
@@ -48,7 +50,7 @@ export default async function Sidebar({ usernamePromise }: paramsType) {
                     </div>                    
                 </div>
 
-                <p className="min-w-[250px] font-mono text-sm leading-tight whitespace-pre-wrap break-words">
+                <p className="min-w-62 w-62 hidden lg:block font-mono text-sm leading-tight whitespace-pre-wrap break-words">
                     {userProfile.mood}
                 </p>
             </div>

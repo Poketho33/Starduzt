@@ -29,7 +29,7 @@ export async function SetStatusInProfileMovie({
             }
         });
 
-        const now = Temporal.Now.instant();
+        const now = new Date(Date.now());
         
         // maybe the profile doesnt have to be fetched and the favorite insert can be one call? or one only one userprofile update call?
         const profile = await db.orm.public.UserProfile
@@ -126,7 +126,6 @@ export async function SetStatusInProfileMovie({
                     movieId: movie.id,
                     userProfileId: profile.id,
                     type: updateType,
-                    createdAt: now,
                 });
         });
 

@@ -8,7 +8,7 @@ const size = ["xxs", "xs", "sm", "md", "lg"] as const;
 export type sizeTypes = (typeof size)[number];
 
 const sizeClasses: Record<sizeTypes, string> = {
-    xxs: "w-[60px]",
+    xxs: "w-10 md:w-15",
     xs: "w-[90px]",
     sm: "w-[120px]",
     md: "w-25 md:w-30 lg:w-45",
@@ -45,7 +45,7 @@ export default function MovieCard({ movie, size = "md" }: MovieTabsProps) {
                     />
                 </div>
             ) : (
-                <div className={`${sizeClasses[size]} rounded-md flex items-center justify-center bg-gray-800 text-gray-400 text-xs select-none`}>
+                <div className={`${sizeClasses[size]} aspect-2/3 p-2 rounded-md flex text-center items-center justify-center bg-gray-900 text-gray-400 text-xs select-none`}>
                     {movie.title} (No Image)
                 </div>
             )}
