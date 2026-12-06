@@ -37,12 +37,6 @@ model Movie {
   @@map("Movie")
 }
 
-enum rating {
-  @@type("pg/text@1")
-  liked = "liked"
-  disliked = "disliked"
-}
-
 model ProfileMovie {
   id                String            @id(map: "ProfileMovie_pkey") @onCreate(cuid(2))
   userProfileId     String
@@ -51,7 +45,9 @@ model ProfileMovie {
   favoritedAt       DateTime?   
   watchlistedAt     DateTime?
   seenAt            DateTime?
-  rating            rating?
+  seenCount         Int               @default(0)
+  
+  rating            Int2?              // 1-10, so dont need more bytes (prisma doesnt seem to have Int1)       
 
   movie             Movie             @relation(fields: [movieId], references: [id], onDelete: Cascade, onUpdate: Cascade, map: "ProfileMovie_movieId_fkey", index: false)
   userProfile       UserProfile       @relation(fields: [userProfileId], references: [id], onDelete: Cascade, onUpdate: Cascade, map: "ProfileMovie_userProfileId_fkey", index: false)
@@ -75,7 +71,7 @@ model UserMovieSelection {
   id            String      @id(map: "UserMovieSelection_pkey") @onCreate(cuid(2))
   userProfileId String
   movieId       String
-  order         Int
+  order         Int2
   movie         Movie       @relation(fields: [movieId], references: [id], onDelete: Cascade, onUpdate: Cascade, map: "UserMovieSelection_movieId_fkey", index: false)
   userProfile   UserProfile @relation(fields: [userProfileId], references: [id], onDelete: Cascade, onUpdate: Cascade, map: "UserMovieSelection_userProfileId_fkey", index: false)
 
@@ -89,8 +85,7 @@ enum activityType {
   favorited = "favorited"
   seen = "seen"
   rewatched = "rewatched"
-  liked = "liked"
-  disliked = "disliked"
+  rating = "rating"
 }
 
 model Activity {
@@ -98,6 +93,7 @@ model Activity {
   userProfileId String
   movieId       String
   type          activityType
+  rating        Int2?           // maybe not the cleanest way to do it
   createdAt     DateTime        @onCreate(now())
 
   movie         Movie           @relation(fields: [movieId], references: [id], onDelete: Cascade, onUpdate: Cascade, map: "Activity_movieId_fkey", index: false)

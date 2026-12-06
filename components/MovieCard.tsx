@@ -3,6 +3,7 @@ import Link from 'next/link';
 
 import { slugifyMovie } from '@/lib/tmdb/slugifyMovie';
 import { Movie } from '@/lib/types/movie';
+import { HeartSVG, IconsListSVG, IconSVG } from './commonSVG';
 
 const size = ["xxs", "xs", "sm", "md", "lg"] as const;
 export type sizeTypes = (typeof size)[number];
@@ -11,7 +12,7 @@ const sizeClasses: Record<sizeTypes, string> = {
     xxs: "w-10 md:w-15",
     xs: "w-[90px]",
     sm: "w-[120px]",
-    md: "w-25 md:w-30 lg:w-45",
+    md: "w-25 md:w-30 lg:w-40 2xl:w-45",
     lg: "w-[240px]",
 };
 
@@ -23,12 +24,12 @@ const imageSizes: Record<sizeTypes, string> = {
     lg: "240px",
 };
 
-type MovieTabsProps = {
+type MovieCardProps = {
     movie: Movie;
     size?: sizeTypes;
 };
 
-export default function MovieCard({ movie, size = "md" }: MovieTabsProps) {
+export default function MovieCard({ movie, size = "md" }: MovieCardProps) {
     const movieLink = slugifyMovie(movie.title, movie.tmdbId);
 
     return (
@@ -51,4 +52,31 @@ export default function MovieCard({ movie, size = "md" }: MovieTabsProps) {
             )}
         </Link>
     );
+}
+
+
+type ExtendedMovieCardProps = MovieCardProps & {
+    favorited?: boolean;
+    rating?: number;
+    seenCount?: number;
+}
+
+export function ExtendedMovieCard({ movie, size = "md", favorited = false, rating = 0, seenCount = 0 }: ExtendedMovieCardProps){
+
+    return (
+        <div>
+            <MovieCard 
+                movie={movie}
+                size={size}
+            />
+            <div className="flex flex-row items-center justify-start mt-1 pl-1 gap-1">
+                {favorited &&
+                    <div className="size-4 md:size-5 fill-gray-400">
+                        <HeartSVG />
+                    </div>
+                }
+                <IconsListSVG rating={rating} />
+            </div>
+        </div>
+    )
 }

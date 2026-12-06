@@ -2,17 +2,20 @@ import { db } from "@/prisma";
 import { TRPCError } from "@trpc/server";
 import { cacheLife, cacheTag } from "next/cache";
 
-import type { activityTypes } from "../types/activities";
+import type { returnActivityTypes } from "../types/activities";
 import { movieSortingOrderTypes, movieSortingSelectTypes } from "../types/movieSorting";
 
-type WithTypes<T> = T & { types: activityTypes[] };
-function mergeRecentActivity<T extends { movieId: string | number; type: activityTypes }>( activities: T[], max: number ): WithTypes<T>[] {
+type WithTypes<T> = T & { types: returnActivityTypes[] };
+function mergeRecentActivity<T extends { movieId: string | number; type: returnActivityTypes }>( activities: T[], max: number ): WithTypes<T>[] {
     const runs: WithTypes<T>[] = [];
 
     for (const activity of activities) {
         const last = runs[runs.length - 1];
 
-        if ( last && last.movieId === activity.movieId && last.type !== "rewatched" && activity.type !== "rewatched") {
+        if ( last && last.movieId === activity.movieId &&
+            last.type !== "rewatched" && activity.type !== "rewatched" &&
+            last.type !== "rating" && activity.type !== "rating"
+        ) {
             last.types.unshift(activity.type);
         } else {
             if (runs.length === max) break;
@@ -48,9 +51,9 @@ export async function GetUserProfile({ username, } : { username: string; }) {
                 favorites: pm
                     .where((p) => p.favoritedAt.isNotNull())
                     .orderBy((p) => p.favoritedAt.desc())
-                    .select("id")
+                    .select("id", "rating")
                     .include("movie", (m) => m.select("tmdbId", "title", "imgURL"))
-                    .limit(10),
+                    .limit(5),
 
                 watchlist: pm
                     .where((p) => p.watchlistedAt.isNotNull())
@@ -85,11 +88,11 @@ export async function GetUserProfile({ username, } : { username: string; }) {
         .include("activities", (al) => 
             al
             .orderBy((a) => a.createdAt.desc())
-            .select("id", "type", "movieId")
+            .select("id", "type", "movieId", "rating")
             .include("movie", (m) => 
                 m.select("tmdbId", "title", "imgURL")
             )
-            .limit(40)
+            .limit(40) // merge activities, so need more
         )
         .first();
 
@@ -182,11 +185,10 @@ export async function GetUserProfileMovies({ username, page, select, order }: Ge
             case "watchlisted":
                 query = query.where((pm) =>  pm.watchlistedAt.isNotNull());
                 break;
-            case "liked":
-                query = query.where((pm) =>  pm.rating.eq("liked"));
-                break;
-            case "disliked":
-                query = query.where((pm) =>  pm.rating.eq("disliked"));
+            
+            // fix case
+            case "rating":
+                query = query.where((pm) =>  pm.seenAt.isNotNull());
                 break;
         }
     });

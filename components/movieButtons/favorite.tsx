@@ -4,7 +4,7 @@ import { useEffect, useState, useRef } from 'react';
 
 import { gsap } from "@/lib/gsap";
 import type { AnimState } from "@/lib/types/movieButtons";
-import { StarSVG } from '../commonSVG';
+import { HeartSVG, StarSVG } from '../commonSVG';
 
 // movie paths
 const MOVIE_PATH_CLOSED = `
@@ -70,8 +70,8 @@ export default function FavoriteButton({ isLoggedIn, favorite, onToggle } : Head
             )}
 
             <button 
-                className={`size-11 aspect-52/55 stroke-[3px] 
-                    ${favorite ? "fill-yellow-400 stroke-yellow-400 " : "fill-none stroke-foreground"}
+                className={`size-11 aspect-square stroke-1 
+                    ${favorite ? "fill-red-400 stroke-red-400 " : "fill-none stroke-foreground"}
                     hover:scale-[1.1] transition-scale duration-300 cursor-pointer
                     ${favoriteAnimation === "enter" ? "animate-favoritePop" : ""}  
                 `}
@@ -86,7 +86,7 @@ export default function FavoriteButton({ isLoggedIn, favorite, onToggle } : Head
                     }
                 }}                 
             >
-                <StarSVG />
+                <HeartSVG />
             </button>
 
 

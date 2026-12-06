@@ -53,7 +53,7 @@ export default async function UserPage({ params, }: Props) {
                         see all
                     </Link>
                 </div>
-                <Favorite favoriteMovies={userProfile.profileMovies.favorites ?? []} personalSelection={userProfile.personalSelection ?? []} />
+                <Favorite movies={userProfile.profileMovies.favorites ?? []} />
             </div>
 
             {/* watchlist */}
@@ -67,11 +67,9 @@ export default async function UserPage({ params, }: Props) {
                 
             {/* recent movies */}
             <div className="">
-                <div className="flex font-bold pb-4 space-x-10">
-                    <p className="font-notable pb-4">Recently watched</p>
-                    <Link href={`/users/${encodeURIComponent(name)}/movies?select=seen&order=seenAt_desc&page=1`} className="text-gray-400 underline">
-                        see all
-                    </Link>
+                <div className="flex items-center pb-4 font-bold gap-x-10">
+                    <p className="font-notable text-lg md:text-2xl">Recently watched</p>
+                    <Link href={`/users/${encodeURIComponent(name)}/movies?select=seen&order=seenAt_desc&page=1`} className="text-gray-400 underline">see all</Link>
                 </div>
                 <RecentMovies movies={userProfile.profileMovies.seen ?? []} />
             </div>

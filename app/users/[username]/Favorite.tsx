@@ -1,37 +1,23 @@
 
-import MovieCard from "@/components/MovieCard";
+import { ExtendedMovieCard } from "@/components/MovieCard";
 import { Movie } from "@/lib/types/movie";
 
 type MovieTabsProps = {
-    favoriteMovies: {
-        movie: Movie;
-    }[];
-    personalSelection: {
+    movies: {
+        rating: number | null;
         movie: Movie;
     }[];
 };
 
-const MAX_FAVORITES = 5;
-
-export default function Favorite({ favoriteMovies, personalSelection  }: MovieTabsProps) {
-
-    const personalTmdbIds = new Set(
-        personalSelection.map((ps) => ps.movie.tmdbId)
-    );
-
-    const favorites: Movie[] = [];
-    for (const fm of favoriteMovies) {
-        if (personalTmdbIds.has(fm.movie.tmdbId)) continue;
-        favorites.push(fm.movie);
-        if (favorites.length === MAX_FAVORITES) break;
-    }
+export default function Favorite({ movies }: MovieTabsProps) {
 
     return (
         <div className="max-w-[90vw] overflow-auto flex flex-row gap-3 md:gap-4">
-            {favorites.slice(0, 5).map((item, index) => (
-                <MovieCard 
+            {movies.slice(0, 5).map((item, index) => (
+                <ExtendedMovieCard 
                     key={index}
-                    movie={item} 
+                    movie={item.movie}
+                    rating={item.rating ?? 0} 
                 />
             ))}
         </div>

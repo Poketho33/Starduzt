@@ -1,13 +1,15 @@
 import type { Movie } from './movie';
 
-export const zodActivityTypes = ["watchlisted", "favorited", "seen", "rewatched", "liked", "disliked"] as const;
+export const zodActivityTypes = ["watchlisted", "favorited", "seen", "rating"] as const;
 export type activityTypes = (typeof zodActivityTypes)[number];
+export type returnActivityTypes = [...(typeof zodActivityTypes), "rewatched"][number];
 
 export type activities = {
     activities: Array<{
-        type: activityTypes;
-        types: activityTypes[] | null;
+        type: returnActivityTypes;
+        types: returnActivityTypes[] | null;
         movie: Movie;
         rewatchNumber: number | null;
+        rating: number | null;
     }>;
 }

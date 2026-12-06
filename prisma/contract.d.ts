@@ -19,7 +19,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'d1308dab29006de16e73d1eb608599a6fa0c2c829cc4b97b58bcec2de720cee6'>;
+  StorageHashBase<'70260a968beaffeab097639688b10db88b8716ed68e57eef174adae3aec3b5ad'>;
 export type ExecutionHash =
   ExecutionHashBase<'6a546b5c1381cbbc6d528cf30b0dcb61aa80c27274b3cffcdae601c33b6fdbcd'>;
 export type ProfileHash =
@@ -278,15 +278,8 @@ type FieldTypeOverrides = {
     readonly models: {
       readonly Activity: {
         readonly type: {
-          readonly output:
-            'watchlisted' | 'favorited' | 'seen' | 'rewatched' | 'liked' | 'disliked';
-          readonly input: 'watchlisted' | 'favorited' | 'seen' | 'rewatched' | 'liked' | 'disliked';
-        };
-      };
-      readonly ProfileMovie: {
-        readonly rating: {
-          readonly output: 'liked' | 'disliked';
-          readonly input: 'liked' | 'disliked';
+          readonly output: 'watchlisted' | 'favorited' | 'seen' | 'rewatched' | 'rating';
+          readonly input: 'watchlisted' | 'favorited' | 'seen' | 'rewatched' | 'rating';
         };
       };
     };
@@ -312,14 +305,8 @@ type ColumnTypeOverrides = {
   readonly public: {
     readonly Activity: {
       readonly type: {
-        readonly output: 'watchlisted' | 'favorited' | 'seen' | 'rewatched' | 'liked' | 'disliked';
-        readonly input: 'watchlisted' | 'favorited' | 'seen' | 'rewatched' | 'liked' | 'disliked';
-      };
-    };
-    readonly ProfileMovie: {
-      readonly rating: {
-        readonly output: 'liked' | 'disliked';
-        readonly input: 'liked' | 'disliked';
+        readonly output: 'watchlisted' | 'favorited' | 'seen' | 'rewatched' | 'rating';
+        readonly input: 'watchlisted' | 'favorited' | 'seen' | 'rewatched' | 'rating';
       };
     };
   };
@@ -344,6 +331,7 @@ export namespace Models {
     createdAt: FieldOutputTypes['public']['Activity']['createdAt'];
     id: FieldOutputTypes['public']['Activity']['id'];
     movieId: FieldOutputTypes['public']['Activity']['movieId'];
+    rating: FieldOutputTypes['public']['Activity']['rating'];
     type: FieldOutputTypes['public']['Activity']['type'];
     userProfileId: FieldOutputTypes['public']['Activity']['userProfileId'];
     movie: public_Movie;
@@ -367,6 +355,7 @@ export namespace Models {
     movieId: FieldOutputTypes['public']['ProfileMovie']['movieId'];
     rating: FieldOutputTypes['public']['ProfileMovie']['rating'];
     seenAt: FieldOutputTypes['public']['ProfileMovie']['seenAt'];
+    seenCount: FieldOutputTypes['public']['ProfileMovie']['seenCount'];
     userProfileId: FieldOutputTypes['public']['ProfileMovie']['userProfileId'];
     watchlistedAt: FieldOutputTypes['public']['ProfileMovie']['watchlistedAt'];
     movie: public_Movie;
@@ -447,6 +436,12 @@ type ContractBase = Omit<
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
                   readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly rating: {
+                  readonly dataType: 'pg/int2';
+                  readonly codecId: 'pg/int2@1';
+                  readonly nullable: true;
                   readonly many: false;
                 };
                 readonly type: {
@@ -569,8 +564,8 @@ type ContractBase = Omit<
                   readonly many: false;
                 };
                 readonly rating: {
-                  readonly dataType: 'pg/text';
-                  readonly codecId: 'pg/text@1';
+                  readonly dataType: 'pg/int2';
+                  readonly codecId: 'pg/int2@1';
                   readonly nullable: true;
                   readonly many: false;
                 };
@@ -579,6 +574,16 @@ type ContractBase = Omit<
                   readonly codecId: 'pg/timestamptz-date@1';
                   readonly nullable: true;
                   readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly seenCount: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
                   readonly many: false;
                 };
                 readonly userProfileId: {
@@ -696,8 +701,8 @@ type ContractBase = Omit<
                   readonly many: false;
                 };
                 readonly order: {
-                  readonly dataType: 'pg/int4';
-                  readonly codecId: 'pg/int4@1';
+                  readonly dataType: 'pg/int2';
+                  readonly codecId: 'pg/int2@1';
                   readonly nullable: false;
                   readonly many: false;
                 };
@@ -836,18 +841,7 @@ type ContractBase = Omit<
           readonly valueSet: {
             readonly activityType: {
               readonly kind: 'valueSet';
-              readonly values: readonly [
-                'watchlisted',
-                'favorited',
-                'seen',
-                'rewatched',
-                'liked',
-                'disliked',
-              ];
-            };
-            readonly rating: {
-              readonly kind: 'valueSet';
-              readonly values: readonly ['liked', 'disliked'];
+              readonly values: readonly ['watchlisted', 'favorited', 'seen', 'rewatched', 'rating'];
             };
           };
         };
@@ -897,6 +891,10 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
+              readonly rating: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int2@1' };
+              };
               readonly type: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
@@ -939,6 +937,7 @@ type ContractBase = Omit<
                 readonly createdAt: { readonly column: 'createdAt' };
                 readonly id: { readonly column: 'id' };
                 readonly movieId: { readonly column: 'movieId' };
+                readonly rating: { readonly column: 'rating' };
                 readonly type: { readonly column: 'type' };
                 readonly userProfileId: { readonly column: 'userProfileId' };
               };
@@ -1040,7 +1039,7 @@ type ContractBase = Omit<
               };
               readonly rating: {
                 readonly nullable: true;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int2@1' };
               };
               readonly seenAt: {
                 readonly nullable: true;
@@ -1049,6 +1048,10 @@ type ContractBase = Omit<
                   readonly codecId: 'pg/timestamptz-date@1';
                   readonly typeParams: { readonly precision: 3 };
                 };
+              };
+              readonly seenCount: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
               };
               readonly userProfileId: {
                 readonly nullable: false;
@@ -1098,6 +1101,7 @@ type ContractBase = Omit<
                 readonly movieId: { readonly column: 'movieId' };
                 readonly rating: { readonly column: 'rating' };
                 readonly seenAt: { readonly column: 'seenAt' };
+                readonly seenCount: { readonly column: 'seenCount' };
                 readonly userProfileId: { readonly column: 'userProfileId' };
                 readonly watchlistedAt: { readonly column: 'watchlistedAt' };
               };
@@ -1115,7 +1119,7 @@ type ContractBase = Omit<
               };
               readonly order: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int2@1' };
               };
               readonly userProfileId: {
                 readonly nullable: false;
@@ -1278,15 +1282,7 @@ type ContractBase = Omit<
               { readonly name: 'favorited'; readonly value: 'favorited' },
               { readonly name: 'seen'; readonly value: 'seen' },
               { readonly name: 'rewatched'; readonly value: 'rewatched' },
-              { readonly name: 'liked'; readonly value: 'liked' },
-              { readonly name: 'disliked'; readonly value: 'disliked' },
-            ];
-          };
-          readonly rating: {
-            readonly codecId: 'pg/text@1';
-            readonly members: readonly [
-              { readonly name: 'liked'; readonly value: 'liked' },
-              { readonly name: 'disliked'; readonly value: 'disliked' },
+              { readonly name: 'rating'; readonly value: 'rating' },
             ];
           };
         };
@@ -1296,12 +1292,7 @@ type ContractBase = Omit<
             { readonly name: 'favorited'; readonly value: 'favorited' },
             { readonly name: 'seen'; readonly value: 'seen' },
             { readonly name: 'rewatched'; readonly value: 'rewatched' },
-            { readonly name: 'liked'; readonly value: 'liked' },
-            { readonly name: 'disliked'; readonly value: 'disliked' },
-          ];
-          readonly rating: readonly [
-            { readonly name: 'liked'; readonly value: 'liked' },
-            { readonly name: 'disliked'; readonly value: 'disliked' },
+            { readonly name: 'rating'; readonly value: 'rating' },
           ];
         };
       };

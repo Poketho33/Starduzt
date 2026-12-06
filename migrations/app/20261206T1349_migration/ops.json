@@ -1,0 +1,277 @@
+[
+  {
+    "id": "dropCheckConstraint.Activity.Activity_type_check_732a69a7",
+    "label": "Drop check constraint \"Activity_type_check_732a69a7\" on \"Activity\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "Activity_type_check_732a69a7",
+        "table": "Activity"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"Activity_type_check_732a69a7\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Activity_type_check_732a69a7",
+          "public",
+          "\"public\".\"Activity\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "constraint \"Activity_type_check_732a69a7\" on \"Activity\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop check constraint \"Activity_type_check_732a69a7\"",
+        "sql": "ALTER TABLE \"public\".\"Activity\" DROP CONSTRAINT \"Activity_type_check_732a69a7\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"Activity_type_check_732a69a7\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Activity_type_check_732a69a7",
+          "public",
+          "\"public\".\"Activity\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"Activity_type_check_732a69a7\" on \"Activity\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "column.public.Activity.message",
+    "label": "Add column \"message\" to \"Activity\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "message",
+        "table": "Activity"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"message\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Activity",
+          "message"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"message\" on \"Activity\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"message\"",
+        "sql": "ALTER TABLE \"public\".\"Activity\" ADD COLUMN \"message\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"message\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Activity",
+          "message"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"message\" on \"Activity\""
+        }
+      },
+      {
+        "description": "verify column \"message\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "Activity",
+          "message",
+          "text"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "removeStoredValue.Activity.type.liked",
+    "label": "Remove value \"liked\" from column \"type\" of \"Activity\"",
+    "operationClass": "destructive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "type",
+        "table": "Activity"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"type\" of \"Activity\" takes NULL, or no row holds \"liked\" in it",
+        "sql": "SELECT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = 'public' AND table_name = $2 AND column_name = $3 AND is_nullable = 'YES') OR NOT EXISTS (SELECT 1 FROM \"public\".\"Activity\" WHERE \"type\" = $1) AS result",
+        "params": [
+          "liked",
+          "Activity",
+          "type"
+        ],
+        "meta": {
+          "rowsHoldingValue": {
+            "enumValue": {
+              "namespaceId": "public",
+              "enum": "activityType",
+              "member": "liked"
+            },
+            "value": "liked",
+            "codecRef": {
+              "codecId": "pg/text@1"
+            },
+            "table": "Activity",
+            "column": "type",
+            "storedValue": "liked"
+          }
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "remove value \"liked\" from column \"type\"",
+        "sql": "UPDATE \"public\".\"Activity\" SET \"type\" = NULL WHERE \"type\" = $1",
+        "params": [
+          "liked"
+        ]
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify no row of \"Activity\" holds value \"liked\" in column \"type\"",
+        "sql": "SELECT NOT EXISTS (SELECT 1 FROM \"public\".\"Activity\" WHERE \"type\" = $1) AS result",
+        "params": [
+          "liked"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "removeStoredValue.Activity.type.disliked",
+    "label": "Remove value \"disliked\" from column \"type\" of \"Activity\"",
+    "operationClass": "destructive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "type",
+        "table": "Activity"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"type\" of \"Activity\" takes NULL, or no row holds \"disliked\" in it",
+        "sql": "SELECT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = 'public' AND table_name = $2 AND column_name = $3 AND is_nullable = 'YES') OR NOT EXISTS (SELECT 1 FROM \"public\".\"Activity\" WHERE \"type\" = $1) AS result",
+        "params": [
+          "disliked",
+          "Activity",
+          "type"
+        ],
+        "meta": {
+          "rowsHoldingValue": {
+            "enumValue": {
+              "namespaceId": "public",
+              "enum": "activityType",
+              "member": "disliked"
+            },
+            "value": "disliked",
+            "codecRef": {
+              "codecId": "pg/text@1"
+            },
+            "table": "Activity",
+            "column": "type",
+            "storedValue": "disliked"
+          }
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "remove value \"disliked\" from column \"type\"",
+        "sql": "UPDATE \"public\".\"Activity\" SET \"type\" = NULL WHERE \"type\" = $1",
+        "params": [
+          "disliked"
+        ]
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify no row of \"Activity\" holds value \"disliked\" in column \"type\"",
+        "sql": "SELECT NOT EXISTS (SELECT 1 FROM \"public\".\"Activity\" WHERE \"type\" = $1) AS result",
+        "params": [
+          "disliked"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.Activity.Activity_type_check_bb454263",
+    "label": "Add check constraint \"Activity_type_check_bb454263\" on \"Activity\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "Activity_type_check_bb454263",
+        "table": "Activity"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"Activity_type_check_bb454263\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Activity_type_check_bb454263",
+          "public",
+          "\"public\".\"Activity\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"Activity_type_check_bb454263\" on \"Activity\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"Activity_type_check_bb454263\"",
+        "sql": "ALTER TABLE \"public\".\"Activity\" ADD CONSTRAINT \"Activity_type_check_bb454263\" CHECK (\"type\" IN ('watchlisted', 'favorited', 'seen', 'rewatched', 'rating'))"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify check constraint \"Activity_type_check_bb454263\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4)) AS \"result\"",
+        "params": [
+          "Activity_type_check_bb454263",
+          "public",
+          "\"public\".\"Activity\"",
+          "c"
+        ]
+      }
+    ]
+  }
+]
