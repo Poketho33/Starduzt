@@ -23,6 +23,7 @@
     "@neondatabase/serverless": "^1.1.0",
     "@prisma/orm-family-sql": "8.0.0-rc.28",
     "@prisma/orm-postgres": "8.0.0-rc.28",
+    "@prisma/orm-postgres-contrib": "8.0.0-rc.28",
     "@tailwindcss/postcss": "^4.3.3",
     "@tanstack/react-query": "^5.104.0",
     "@vercel/blob": "^2.9.0",

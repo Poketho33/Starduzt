@@ -568,7 +568,7 @@
               "username": {
                 "nullable": false,
                 "type": {
-                  "codecId": "pg/text@1",
+                  "codecId": "pg/citext@1",
                   "kind": "scalar"
                 }
               }
@@ -1159,8 +1159,8 @@
                   "nullable": false
                 },
                 "username": {
-                  "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "codecId": "pg/citext@1",
+                  "dataType": "citext/citext",
                   "nullable": false
                 }
               },
@@ -1185,14 +1185,7 @@
                   }
                 }
               ],
-              "indexes": [
-                {
-                  "expression": "lower(username)",
-                  "name": "user_profile_username_lower_key_4babe768",
-                  "prefix": "user_profile_username_lower_key",
-                  "unique": true
-                }
-              ],
+              "indexes": [],
               "primaryKey": {
                 "columns": [
                   "id"
@@ -1240,7 +1233,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "03f7296563a10311cdfd7652d61dee61265f30d6edd5569659d74824d97148d5"
+    "storageHash": "d1308dab29006de16e73d1eb608599a6fa0c2c829cc4b97b58bcec2de720cee6"
   },
   "execution": {
     "executionHash": "6a546b5c1381cbbc6d528cf30b0dcb61aa80c27274b3cffcdae601c33b6fdbcd",
@@ -1375,7 +1368,15 @@
     "db.returning",
     "db.scalarList"
   ],
-  "extensions": {},
+  "extensions": {
+    "citext": {
+      "familyId": "sql",
+      "id": "citext",
+      "kind": "extension",
+      "targetId": "postgres",
+      "version": "0.0.1"
+    }
+  },
   "meta": {},
   "_generated": {
     "warning": "⚠️  GENERATED FILE - DO NOT EDIT",

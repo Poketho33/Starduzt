@@ -1,0 +1,106 @@
+[
+  {
+    "id": "dropIndex.UserProfile.user_profile_username_lower_key_4babe768",
+    "label": "Drop index \"user_profile_username_lower_key_4babe768\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "user_profile_username_lower_key_4babe768",
+        "table": "UserProfile"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"user_profile_username_lower_key_4babe768\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"user_profile_username_lower_key_4babe768\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"user_profile_username_lower_key_4babe768\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop index \"user_profile_username_lower_key_4babe768\"",
+        "sql": "DROP INDEX \"public\".\"user_profile_username_lower_key_4babe768\"",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"user_profile_username_lower_key_4babe768\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"user_profile_username_lower_key_4babe768\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"user_profile_username_lower_key_4babe768\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "alterType.UserProfile.username",
+    "label": "Alter type of \"UserProfile\".\"username\" to citext",
+    "operationClass": "destructive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "username",
+        "table": "UserProfile"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"username\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "UserProfile",
+          "username"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"username\" on \"UserProfile\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "alter type of \"username\" to citext",
+        "sql": "ALTER TABLE \"public\".\"UserProfile\" ALTER COLUMN \"username\" TYPE citext USING \"username\"::citext",
+        "meta": {
+          "convertedColumn": {
+            "table": "UserProfile",
+            "column": "username",
+            "by": "cast"
+          }
+        }
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"username\" has type \"citext\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "UserProfile",
+          "username",
+          "citext"
+        ]
+      }
+    ],
+    "meta": {
+      "warning": "TABLE_REWRITE"
+    }
+  }
+]

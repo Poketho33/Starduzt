@@ -3,7 +3,7 @@
 model UserProfile {
   id                  String                @id(map: "UserProfile_pkey") @onCreate(uuid())
   userId              Uuid                  @unique(map: "UserProfile_userId_key")
-  username            String                @unique(map: "UserProfile_username_key") 
+  username            citext.Citext         @unique(map: "UserProfile_username_key")
 
   createdAt           DateTime              @onCreate(now())
   updatedAt           DateTime              @onCreate(now()) @onUpdate(now())
@@ -20,7 +20,6 @@ model UserProfile {
   activities          Activity[]
 
   @@map("UserProfile")
-  @@index(expression: sql`lower(username)`, unique: true, name: "user_profile_username_lower_key")
 }
 
 model Movie {
