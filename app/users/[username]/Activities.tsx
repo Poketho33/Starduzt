@@ -38,19 +38,23 @@ export default function Activities({ username, activities }: activityProps) {
                             <Link href={`/movies/${slugifyMovie(item.movie.title, item.movie.tmdbId)}`} className="font-semibold  text-foreground">
                                 {item.movie.title} 
                             </Link>
-                            <span className="inline-flex items-center size-4 fill-gray-400">
-                                <IconsListSVG rating={item.rating ?? 0} />
+                            {" "}
+                            <span className="inline-flex items-center select-none">
+                                <IconsListSVG rating={item.rating ?? 0} size="sm" />
                             </span>
                         </p>
                     }
 
-                    {/* <p className="text-sm text-gray-400">
-                        {`${username} ${list.format(
-                            (item.types ?? [item.type]).map((t) => (t === "seen" ? "watched" : t)) // replace seen with watched
-                        )} `}
-                        <Link href={`/movies/${slugifyMovie(item.movie.title, item.movie.tmdbId)}`} className="font-semibold  text-foreground">{item.movie.title}</Link>
-                        {item.type === "rewatched" && ` for the ${ordinal(item.rewatchNumber! + 1)} time`}
-                    </p> */}
+                    {item.type !== "rating" && 
+                        <p className="text-sm text-gray-400">
+                            {`${username} ${list.format(
+                                (item.types ?? [item.type]).map((t) => (t === "seen" ? "watched" : t)) // replace seen with watched
+                            )} `}
+                            <Link href={`/movies/${slugifyMovie(item.movie.title, item.movie.tmdbId)}`} className="font-semibold  text-foreground">{item.movie.title}</Link>
+                            {item.type === "rewatched" && ` for the ${ordinal(item.rewatchNumber!)} time`}
+                        </p>
+                    }
+
                 </li>
             ))}
         </ul>

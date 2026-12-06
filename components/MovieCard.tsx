@@ -75,7 +75,9 @@ export function ExtendedMovieCard({ movie, size = "md", favorited = false, ratin
                         <HeartSVG />
                     </div>
                 }
-                <IconsListSVG rating={rating} />
+                <div className="ml-1 md:ml-2 inline-flex h-4 md:h-5 select-none items-center">
+                    <IconsListSVG rating={rating} />
+                </div>
             </div>
         </div>
     )

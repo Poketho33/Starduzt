@@ -1,3 +1,4 @@
+import { sizeTypes } from "./MovieCard"
 
 export function IconSVG(){
     return (
@@ -126,11 +127,20 @@ export function DislikeSVG({ fill = true } : LikeProps){
     )
 }
 
-export function IconsListSVG({ rating }: { rating: number }){
+
+const sizeClasses: Record<sizeTypes, string> = {
+    xxs: "size-3",
+    xs: "size-3",
+    sm: "size-3.5",
+    md: "size-4 md:size-5",
+    lg: "size-4 md:size-5",
+};
+
+export function IconsListSVG({ rating, size = "md" }: { rating: number; size?: sizeTypes; }){
     if(rating <= 0) return null;
 
     return (
-        <div className="ml-1 md:ml-2 inline-flex h-4 md:h-5 select-none items-center">
+        <>
             {[0, 2, 4, 6, 8].map((starIndex) => {
                 const starMid = starIndex + 1;
                 const starEnd = starIndex + 2;
@@ -143,19 +153,19 @@ export function IconsListSVG({ rating }: { rating: number }){
                 return (
                     <div
                         key={starIndex}
-                        className="relative size-4 md:size-5 shrink-0"
+                        className={`relative ${sizeClasses[size]} shrink-0`}
                     >
                         <div
-                            className="h-full overflow-hidden transition-[width] duration-100"
+                            className="h-full overflow-hidden transition-width duration-100"
                             style={{ width: `${fillPercent}%` }}
                         >
-                            <div className="size-4 md:size-5 fill-gray-400">
+                            <div className={`${sizeClasses[size]} fill-gray-400`}>
                                 <IconSVG />
                             </div>
                         </div>
                     </div>
                 );
-            })}
-        </div>   
+            })}            
+        </>
     )
 }
