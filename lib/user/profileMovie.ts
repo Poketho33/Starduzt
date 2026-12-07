@@ -231,6 +231,11 @@ export async function RemoveStatusFromProfileMovie({
                     .delete();
                 
                 if(deleteRewatch){
+                    await tx.orm.public.ProfileMovie
+                        .where({ userProfileId: profile.id, movieId: movie.id })
+                        .updateAll((p, { fns }) => ({
+                            seenCount: fns.raw`${p.seenCount} - 1`.returns('pg/int4@1'),
+                        }));
                     return;
                 }
             }
@@ -238,16 +243,24 @@ export async function RemoveStatusFromProfileMovie({
             const clearField = {
                 favorited: { favoritedAt: null },
                 watchlisted: { watchlistedAt: null },
-                seen: { seenAt: null },
                 rating: { rating: null },
 
             } as const;
 
-            await tx.orm.public.ProfileMovie
-                .where({ userProfileId: profile.id, movieId: movie.id })
-                .updateAll(clearField[updateType]);
+            if(updateType === "seen"){
+                await tx.orm.public.ProfileMovie
+                    .where({ userProfileId: profile.id, movieId: movie.id })
+                    .updateAll((p, { fns }) => ({
+                        seenCount: fns.raw`${p.seenCount} - 1`.returns('pg/int4@1'),
+                        seenAt: null,
+                    }));
+            }else{
+                await tx.orm.public.ProfileMovie
+                    .where({ userProfileId: profile.id, movieId: movie.id })
+                    .updateAll(clearField[updateType]);
+            }
 
-
+            // delete entry if cleared
             await tx.orm.public.ProfileMovie
                 .where({ userProfileId: profile.id, movieId: movie.id })
                 .where((pm) => pm.favoritedAt.isNull())

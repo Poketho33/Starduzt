@@ -6,6 +6,7 @@ type MovieTabsProps = {
     movies: {
         favoritedAt: boolean;
         rating: number | null;
+        seenCount: number;
         movie: Movie;
     }[];
 };
@@ -20,6 +21,7 @@ export default function RecentMovies({ movies }: MovieTabsProps) {
                     movie={item.movie}
                     favorited={item.favoritedAt}
                     rating={item.rating ?? 0}
+                    seenCount={item.seenCount}
                 />
             ))}
         </div>

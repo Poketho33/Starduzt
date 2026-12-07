@@ -20,13 +20,13 @@ type HeaderProps = {
     isLoggedIn: boolean;
 
     seen: boolean;
-    rewatchCount: number;
+    seenCount: number;
 
     onToggle: () => void; // toggle seen / remove rewatch in parent
     onLongPress: () => void; // add rewatch in parent
 };
 
-export default function SeenButton({ isLoggedIn, seen, rewatchCount, onToggle, onLongPress } : HeaderProps) {
+export default function SeenButton({ isLoggedIn, seen, seenCount, onToggle, onLongPress } : HeaderProps) {
     const [rewatchAnimation, setRewatchAnimation] = useState<AnimState>("idle");
 
     const seenPathRef = useRef<SVGPathElement | null>(null);
@@ -97,20 +97,20 @@ export default function SeenButton({ isLoggedIn, seen, rewatchCount, onToggle, o
                             d={seen ? SEEN_PATH_CLOSED : SEEN_PATH_OPEN}
                     />
                 </svg>
-                {seen && 
+                {seen && seenCount > 1 &&
                     <div className="absolute -bottom-2 -right-2 size-7">
                         <div 
-                            className={`${rewatchAnimation === "enter" ? "animate-rewatchRotate" : "group-hover:rotate-45 group-hover:scale-105 duration-300 transition-all"}`}
+                            className={`fill-secondary ${rewatchAnimation === "enter" ? "animate-rewatchRotate" : "group-hover:rotate-45 group-hover:scale-105 duration-300 transition-all"}`}
                             onAnimationEnd={() => {
                                 if (rewatchAnimation === "enter") {
                                     setRewatchAnimation("idle");
                                 }
                             }}    
                         >
-                            <CornerCounter count={rewatchCount + 1}/>
+                            <CornerCounter count={seenCount}/>
                         </div>
-                        <span className={rewatchCount >= 10 ? "absolute inset-0 grid place-items-center text-sm   font-semibold" : "absolute inset-0 grid place-items-center text-md font-semibold"}>
-                            {rewatchCount + 1}
+                        <span className={seenCount >= 10 ? "absolute inset-0 grid place-items-center text-sm   font-semibold" : "absolute inset-0 grid place-items-center text-base font-semibold"}>
+                            {seenCount}
                         </span>
                     </div>
                 }
