@@ -7,6 +7,8 @@ import { connection } from 'next/server';
 
 import MovieCard from '@/components/MovieCard';
 import Search from './Search';
+import Image from 'next/image';
+import Link from 'next/link';
 
 export const metadata: Metadata = {
   title: "Home | Starduzt",
@@ -17,7 +19,8 @@ export default async function Home() {
   // add await connection or trpc context complains of cookies, maybe there is a better way of doing this?
   await connection();
 
-  const data = await trpc.tmdb.getTrending();
+  const trendingMovies = await trpc.tmdb.getTrending();
+  const featuredUsers = await trpc.user.getFeatured();
 
   return (
       <div className="w-full pt-25 md:pt-35 lg:pt-40 xl:pt-50 px-8 md:px-12 space-y-20">
@@ -34,22 +37,47 @@ export default async function Home() {
         <div className="flex flex-col items-center gap-y-4">
           <h1 className="text-lg md:text-2xl font-notable">Trending</h1>
           <div className="flex gap-4 max-w-[min(100%,1200px)] overflow-x-auto">
-            {data.results.map((m: Movie) => (
+            {trendingMovies.results.map((m: Movie) => (
               <MovieCard movie={m} key={m.tmdbId} />
             ))}
           </div>
         </div>
 
-        <div className="flex flex-col items-center">
+        <div className="flex flex-col items-center gap-y-4">
           <h1 className="text-lg md:text-2xl font-notable">Meet the community</h1>
+          <div className="flex flex-wrap gap-4 max-w-[min(100%,1200px)] overflow-x-auto">
+            {featuredUsers.map((u) => (
+              <Link href={`/users/${encodeURIComponent(u.username)}`} key={u.username} className="flex flex-col items-center gap-2">
+                <div className="relative min-w-25 min-h-25 size-25 rounded-full overflow-hidden">
+                  {u.image ? 
+                    <Image 
+                      src={u.image}
+                      alt={`${u.username} avatar`}
+                      fill
+                      unoptimized
+                    />
+                  :
+                    <div className="size-full text-sm flex items-center justify-center text-gray-400 bg-gray-900">
+                      No avatar
+                    </div>
+                  }
+                </div>
+                <p className="font-bold text-lg">
+                  {u.username}
+                </p>
+              </Link>
+            ))}
+          </div>
         </div>
 
-        <div className="flex flex-col items-center">
+        <div className="flex flex-col items-center gap-y-4">
           <h1 className="text-lg md:text-2xl font-notable">Popular lists</h1>
+          <p className="">Coming soon...</p>
         </div>
         
-        <div className="flex flex-col items-center">
+        <div className="flex flex-col items-center gap-y-4">
           <h1 className="text-lg md:text-2xl font-notable">Latest news</h1>
+          <p className="">Coming soon...</p>
         </div>
       </div>
   );

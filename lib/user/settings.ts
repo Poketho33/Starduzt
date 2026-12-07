@@ -26,7 +26,7 @@ export async function UpdateSettings({
         const conflict = await db.orm.public.UserProfile
             .where((p) => p.username.ilike(username))
             .where((p) => p.userId.neq(userId)) // users may choose to change their own username from userX to UserX
-            .select("username")
+            .select("id")
             .first();
 
         if (conflict) {
