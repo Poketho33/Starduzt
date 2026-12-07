@@ -5,6 +5,7 @@ import { Movie } from "@/lib/types/movie";
 type MovieTabsProps = {
     movies: {
         rating: number | null;
+        seenCount: number;
         movie: Movie;
     }[];
 };
@@ -18,6 +19,7 @@ export default function Favorite({ movies }: MovieTabsProps) {
                     key={index}
                     movie={item.movie}
                     rating={item.rating ?? 0} 
+                    seenCount={item.seenCount}
                 />
             ))}
         </div>

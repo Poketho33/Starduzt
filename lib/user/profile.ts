@@ -51,7 +51,7 @@ export async function GetUserProfile({ username, } : { username: string; }) {
                 favorites: pm
                     .where((p) => p.favoritedAt.isNotNull())
                     .orderBy((p) => p.favoritedAt.desc())
-                    .select("id", "rating")
+                    .select("id", "rating", "seenCount")
                     .include("movie", (m) => m.select("tmdbId", "title", "imgURL"))
                     .limit(5),
 
@@ -65,7 +65,7 @@ export async function GetUserProfile({ username, } : { username: string; }) {
                 seen: pm
                     .where((p) => p.seenAt.isNotNull())
                     .orderBy((p) => p.seenAt.desc())
-                    .select("id", "favoritedAt", "rating")
+                    .select("id", "favoritedAt", "rating", "seenCount")
                     .include("movie", (m) => m.select("tmdbId", "title", "imgURL"))
                     .limit(5),
 
