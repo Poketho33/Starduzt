@@ -22,7 +22,11 @@ export const userRouter = createTRPCRouter({
       z.object({
         tmdbId: z.number(),
         updateType: z.enum(zodActivityTypes),
-      })
+        rating: z.int().min(1).max(10).optional(),
+      }).refine(
+        (v) => (v.updateType === "rating") === (v.rating !== undefined),
+        { message: "rating is required for rating updates and not allowed otherwise", path: ["rating"] }
+      )
     )
     .mutation(async ({ input, ctx }) => {
         // get movie title and img url
@@ -38,6 +42,7 @@ export const userRouter = createTRPCRouter({
           movieTitle: movie.title,
           movieURL: movie.poster_path ?? null,
           updateType: input.updateType,
+          rating: input.rating,
         });
     }),
 

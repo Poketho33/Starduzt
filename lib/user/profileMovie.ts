@@ -7,13 +7,15 @@ export async function SetStatusInProfileMovie({
     movieTMDBId,
     movieTitle,
     movieURL,
-    updateType
+    updateType,
+    rating
 }: {
     userId: string;
     movieTMDBId: number;
     movieTitle: string;
     movieURL: string | null;
     updateType: activityTypes;
+    rating?: number;
 }) {
     try {
         const movie = await db.orm.public.Movie.upsert({
@@ -74,44 +76,64 @@ export async function SetStatusInProfileMovie({
                         })
                     break;
 
-                case "rewatched": 
-                // do nothing, since rewatchCounter is derived from activities
-                // includes seen to upsert the movie as seen if not yet done
                 case "seen": 
+                    // rewatch count from number of activities
+                    const { total } = await tx.orm.public.Activity
+                        .where({ userProfileId: profile.id, movieId: movie.id })
+                        .where((a) => a.type.in(["seen", "rewatched"]))
+                        .aggregate((a) => ({ total: a.count() }));
+                        
                     await tx.orm.public.ProfileMovie
                         .upsert({
                             conflictOn: { userProfileId: profile.id, movieId: movie.id },
                             create: {
                                 userProfileId: profile.id, 
                                 movieId: movie.id,
-                                seenAt: now
+                                seenAt: now,
+                                seenCount: total + 1
                             },
                             update: {
-                                seenAt: now
+                                seenAt: now,
+                                seenCount: total + 1
                             }
                         })
-                    break;
+                    
+                    await tx.orm.public.Activity
+                        .create({
+                            movieId: movie.id,
+                            userProfileId: profile.id,
+                            type: total === 0 ? "seen" : "rewatched",
+                        });
+                    
+                    return;
 
-                case "disliked":
-                case "liked": 
+                case "rating":
                     await tx.orm.public.ProfileMovie
                         .upsert({
                             conflictOn: { userProfileId: profile.id, movieId: movie.id },
                             create: {
                                 userProfileId: profile.id, 
                                 movieId: movie.id,
-                                rating: updateType
+                                rating: rating!
                             },
                             update: {
-                                rating: updateType
+                                rating: rating!
                             }
                         })
 
                     await tx.orm.public.Activity
-                        .where({ userProfileId: profile.id, movieId: movie.id, })
-                        .where((a) => a.type.in(["liked", "disliked"]))
+                        .where({ userProfileId: profile.id, movieId: movie.id, type: "rating" })
                         .deleteAll();
-                    break;
+                    
+                    await tx.orm.public.Activity
+                        .create({
+                            movieId: movie.id,
+                            userProfileId: profile.id,
+                            type: updateType,
+                            rating: rating!
+                        });
+                    
+                    return;
 
                 default:
                     throw new TRPCError({
@@ -153,45 +175,17 @@ export async function GetProfileMovie({
   movieTMDBId: number;
 }) {
     try {
-        const [profile, movie] = await Promise.all([
-            db.orm.public.UserProfile.where({ userId }).select("id").first(),
-            db.orm.public.Movie.where({ tmdbId: movieTMDBId }).select("id").first(),
-        ]);
-
-        if (!profile) {
-            throw new TRPCError({ code: "NOT_FOUND", message: "User not found" });
-        }
-
-        if (!movie) {
-            return {
-                isFavorited: false,
-                isWatchlisted: false,
-                isSeen: false,
-                rewatchCount: 0,
-                rating: null,
-            };
-        }
-
-        const [profileMovie, rewatches] = await Promise.all([
-            db.orm.public.ProfileMovie
-                .where({ userProfileId: profile.id, movieId: movie.id })
-                .select("favoritedAt", "watchlistedAt", "seenAt", "rating")
-                .first(),
-            db.orm.public.Activity
-                .where({
-                    userProfileId: profile.id,
-                    movieId: movie.id,
-                    type: "rewatched",
-                })
-                .select("id")
-                .all(),
-        ]);
+        const profileMovie = await db.orm.public.ProfileMovie
+            .where((pm) => pm.userProfile.some((u) => u.userId.eq(userId)))
+            .where((pm) => pm.movie.some((m) => m.tmdbId.eq(movieTMDBId)))
+            .select("favoritedAt", "watchlistedAt", "seenAt", "seenCount", "rating")
+            .first();
 
         return {
             isFavorited: !!profileMovie?.favoritedAt,
             isWatchlisted: !!profileMovie?.watchlistedAt,
             isSeen: !!profileMovie?.seenAt,
-            rewatchCount: rewatches.length,
+            seenCount: profileMovie?.seenCount,
             rating: profileMovie?.rating,
         };
     } catch (error: unknown) {
@@ -230,20 +224,23 @@ export async function RemoveStatusFromProfileMovie({
 
         return await db.transaction(async (tx) => {
 
-            if (updateType === "rewatched") {
-                await tx.orm.public.Activity
-                .where({ userProfileId: profile.id, movieId: movie.id, type: "rewatched" })
-                .orderBy((a) => a.createdAt.desc())
-                .delete();
-                return;
+            if (updateType === "seen") {
+                const deleteRewatch = await tx.orm.public.Activity
+                    .where({ userProfileId: profile.id, movieId: movie.id, type: "rewatched" })
+                    .orderBy((a) => a.createdAt.desc())
+                    .delete();
+                
+                if(deleteRewatch){
+                    return;
+                }
             }
 
             const clearField = {
                 favorited: { favoritedAt: null },
                 watchlisted: { watchlistedAt: null },
                 seen: { seenAt: null },
-                liked: { rating: null },
-                disliked: { rating: null },
+                rating: { rating: null },
+
             } as const;
 
             await tx.orm.public.ProfileMovie
@@ -262,13 +259,6 @@ export async function RemoveStatusFromProfileMovie({
             await tx.orm.public.Activity
                 .where({ userProfileId: profile.id, movieId: movie.id, type: updateType })
                 .deleteAll();
-
-            // remove rewatch history if seen tag is removed
-            if (updateType === "seen") {
-                await tx.orm.public.Activity
-                    .where({ userProfileId: profile.id, movieId: movie.id, type: "rewatched" })
-                    .deleteAll();
-            }
         });
 
     } catch (error: unknown) {

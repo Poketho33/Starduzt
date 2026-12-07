@@ -9,8 +9,6 @@ import WatchlistButton from "@/components/movieButtons/watchlist";
 import SeenButton from "@/components/movieButtons/seen";
 import RatingButton from "@/components/movieButtons/rating";
 
-import type { Rating } from "@/lib/types/movieButtons";
-
 type HeaderProps = {
     movieId: number;
 };
@@ -44,14 +42,14 @@ export default function UserMovieButtons({ movieId } : HeaderProps) {
     const [seen, setSeen] = useState(false);
     const [rewatchCounter, setRewatchCounter] = useState(0);
     const [watchlist, setWatchlist] = useState(false);
-    const [rating, setRating] = useState<Rating>(null);
+    const [rating, setRating] = useState<number | null>(null);
 
     useEffect(() => {
         if (!isLoading_profile && data_profile) {
             setFavorite(data_profile.isFavorited);
             setWatchlist(data_profile.isWatchlisted);
             setSeen(data_profile.isSeen);
-            setRewatchCounter(data_profile.rewatchCount ?? 0);
+            setRewatchCounter(data_profile.seenCount ? data_profile.seenCount - 1 : 0);
             setRating(data_profile.rating ?? null);
         }
     }, [isLoading_profile, data_profile]);
@@ -59,6 +57,8 @@ export default function UserMovieButtons({ movieId } : HeaderProps) {
 
     // Button Toggles
     function handleFavoriteToggle() {
+        if(!isLoggedIn) return;
+
         const nextFavorite = !favorite;
         setFavorite(nextFavorite);
         if (nextFavorite) {
@@ -69,6 +69,8 @@ export default function UserMovieButtons({ movieId } : HeaderProps) {
     }
 
     function handleWatchlistToggle() {
+        if(!isLoggedIn) return;
+
         const nextWatchlist = !watchlist;
         setWatchlist(nextWatchlist);
         if (nextWatchlist) {
@@ -79,12 +81,14 @@ export default function UserMovieButtons({ movieId } : HeaderProps) {
     }
 
     function handleSeenToggle() {
+        if(!isLoggedIn) return;
+
         const nextRewatchCounter = rewatchCounter - 1;
         if(nextRewatchCounter >= 0){
             setRewatchCounter(nextRewatchCounter);
             TRPC_REMOVE_STATUS_FROM_PROFILE_MOVIE.mutate({
                 tmdbId: movieId,
-                updateType: "rewatched",
+                updateType: "seen",
             });
             return;
         }
@@ -105,22 +109,22 @@ export default function UserMovieButtons({ movieId } : HeaderProps) {
     }
 
     function handleSeenLongPress() {
+        if(!isLoggedIn) return;
+
         setRewatchCounter((c) => c + 1);
         TRPC_SET_STATUS_IN_PROFILE_MOVIE.mutate({
             tmdbId: movieId,
-            updateType: "rewatched",
+            updateType: "seen",
         });
     }
 
-    function handleRate(next: Rating) {
-        const prev = rating;
+    function handleRate(next: number) {
+        if(!isLoggedIn) return;
+
         setRating(next);
 
-        if (next === null) {
-            TRPC_REMOVE_STATUS_FROM_PROFILE_MOVIE.mutate({ tmdbId: movieId, updateType: prev! });
-        } else {
-            TRPC_SET_STATUS_IN_PROFILE_MOVIE.mutate({ tmdbId: movieId, updateType: next });
-        }
+        // currently no option to set rating to 0 or NULL, might add later
+        TRPC_SET_STATUS_IN_PROFILE_MOVIE.mutate({ tmdbId: movieId, updateType: "rating", rating: next });
     }
 
     const isWaitingForInitialData =
@@ -147,7 +151,21 @@ export default function UserMovieButtons({ movieId } : HeaderProps) {
             <FavoriteButton isLoggedIn={isLoggedIn} favorite={favorite} onToggle={handleFavoriteToggle} />
             <WatchlistButton isLoggedIn={isLoggedIn} watchlist={watchlist} onToggle={handleWatchlistToggle} />
             <SeenButton isLoggedIn={isLoggedIn} seen={seen} rewatchCount={rewatchCounter} onToggle={handleSeenToggle} onLongPress={handleSeenLongPress} />
-            <RatingButton isLoggedIn={isLoggedIn} rating={rating} onRate={handleRate} />
+            
+            {/* maybe use this isLoggedIn for all buttons */}
+            <div className="relative group">
+                {!isLoggedIn && (
+                     <div className="absolute -top-10 left-1/2 -translate-x-1/2 whitespace-nowrap rounded bg-black px-2 py-1 text-xs text-white opacity-0 transition group-hover:opacity-100">
+                         Log in to rate movie
+                     </div>
+                )}
+                
+                <div className={`
+                    ${isLoggedIn ? "" : "pointer-events-none"}
+                `}>
+                    <RatingButton rating={rating ?? 0} onRate={handleRate} />
+                </div>
+            </div>
         </div>
     );
 }

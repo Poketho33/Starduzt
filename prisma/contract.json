@@ -49,25 +49,8 @@
                 "value": "rewatched"
               },
               {
-                "name": "liked",
-                "value": "liked"
-              },
-              {
-                "name": "disliked",
-                "value": "disliked"
-              }
-            ]
-          },
-          "rating": {
-            "codecId": "pg/text@1",
-            "members": [
-              {
-                "name": "liked",
-                "value": "liked"
-              },
-              {
-                "name": "disliked",
-                "value": "disliked"
+                "name": "rating",
+                "value": "rating"
               }
             ]
           }
@@ -96,6 +79,13 @@
                 "nullable": false,
                 "type": {
                   "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "rating": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/int2@1",
                   "kind": "scalar"
                 }
               },
@@ -164,6 +154,9 @@
                 },
                 "movieId": {
                   "column": "movieId"
+                },
+                "rating": {
+                  "column": "rating"
                 },
                 "type": {
                   "column": "type"
@@ -317,14 +310,8 @@
               "rating": {
                 "nullable": true,
                 "type": {
-                  "codecId": "pg/text@1",
+                  "codecId": "pg/int2@1",
                   "kind": "scalar"
-                },
-                "valueSet": {
-                  "entityKind": "enum",
-                  "entityName": "rating",
-                  "namespaceId": "public",
-                  "plane": "domain"
                 }
               },
               "seenAt": {
@@ -335,6 +322,13 @@
                   "typeParams": {
                     "precision": 3
                   }
+                }
+              },
+              "seenCount": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
                 }
               },
               "userProfileId": {
@@ -406,6 +400,9 @@
                 "seenAt": {
                   "column": "seenAt"
                 },
+                "seenCount": {
+                  "column": "seenCount"
+                },
                 "userProfileId": {
                   "column": "userProfileId"
                 },
@@ -436,7 +433,7 @@
               "order": {
                 "nullable": false,
                 "type": {
-                  "codecId": "pg/int4@1",
+                  "codecId": "pg/int2@1",
                   "kind": "scalar"
                 }
               },
@@ -682,8 +679,8 @@
             "Activity": {
               "checks": [
                 {
-                  "expression": "\"type\" IN ('watchlisted', 'favorited', 'seen', 'rewatched', 'liked', 'disliked')",
-                  "name": "Activity_type_check_732a69a7",
+                  "expression": "\"type\" IN ('watchlisted', 'favorited', 'seen', 'rewatched', 'rating')",
+                  "name": "Activity_type_check_bb454263",
                   "prefix": "Activity_type_check"
                 }
               ],
@@ -705,6 +702,11 @@
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
                   "nullable": false
+                },
+                "rating": {
+                  "codecId": "pg/int2@1",
+                  "dataType": "pg/int2",
+                  "nullable": true
                 },
                 "type": {
                   "codecId": "pg/text@1",
@@ -841,13 +843,6 @@
               ]
             },
             "ProfileMovie": {
-              "checks": [
-                {
-                  "expression": "\"rating\" IN ('liked', 'disliked')",
-                  "name": "ProfileMovie_rating_check_9a620f1c",
-                  "prefix": "ProfileMovie_rating_check"
-                }
-              ],
               "columns": {
                 "favoritedAt": {
                   "codecId": "pg/timestamptz-date@1",
@@ -868,15 +863,9 @@
                   "nullable": false
                 },
                 "rating": {
-                  "codecId": "pg/text@1",
-                  "dataType": "pg/text",
-                  "nullable": true,
-                  "valueSet": {
-                    "entityKind": "valueSet",
-                    "entityName": "rating",
-                    "namespaceId": "public",
-                    "plane": "storage"
-                  }
+                  "codecId": "pg/int2@1",
+                  "dataType": "pg/int2",
+                  "nullable": true
                 },
                 "seenAt": {
                   "codecId": "pg/timestamptz-date@1",
@@ -885,6 +874,15 @@
                   "typeParams": {
                     "precision": 3
                   }
+                },
+                "seenCount": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "kind": "literal",
+                    "value": 0
+                  },
+                  "nullable": false
                 },
                 "userProfileId": {
                   "codecId": "pg/text@1",
@@ -1043,8 +1041,8 @@
                   "nullable": false
                 },
                 "order": {
-                  "codecId": "pg/int4@1",
-                  "dataType": "pg/int4",
+                  "codecId": "pg/int2@1",
+                  "dataType": "pg/int2",
                   "nullable": false
                 },
                 "userProfileId": {
@@ -1216,15 +1214,7 @@
                 "favorited",
                 "seen",
                 "rewatched",
-                "liked",
-                "disliked"
-              ]
-            },
-            "rating": {
-              "kind": "valueSet",
-              "values": [
-                "liked",
-                "disliked"
+                "rating"
               ]
             }
           }
@@ -1233,7 +1223,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "d1308dab29006de16e73d1eb608599a6fa0c2c829cc4b97b58bcec2de720cee6"
+    "storageHash": "70260a968beaffeab097639688b10db88b8716ed68e57eef174adae3aec3b5ad"
   },
   "execution": {
     "executionHash": "6a546b5c1381cbbc6d528cf30b0dcb61aa80c27274b3cffcdae601c33b6fdbcd",

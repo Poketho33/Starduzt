@@ -1,0 +1,226 @@
+[
+  {
+    "id": "dropCheckConstraint.ProfileMovie.ProfileMovie_seenAt_elem_not_null_d58b80a3",
+    "label": "Drop check constraint \"ProfileMovie_seenAt_elem_not_null_d58b80a3\" on \"ProfileMovie\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "ProfileMovie_seenAt_elem_not_null_d58b80a3",
+        "table": "ProfileMovie"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"ProfileMovie_seenAt_elem_not_null_d58b80a3\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "ProfileMovie_seenAt_elem_not_null_d58b80a3",
+          "public",
+          "\"public\".\"ProfileMovie\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "constraint \"ProfileMovie_seenAt_elem_not_null_d58b80a3\" on \"ProfileMovie\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop check constraint \"ProfileMovie_seenAt_elem_not_null_d58b80a3\"",
+        "sql": "ALTER TABLE \"public\".\"ProfileMovie\" DROP CONSTRAINT \"ProfileMovie_seenAt_elem_not_null_d58b80a3\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"ProfileMovie_seenAt_elem_not_null_d58b80a3\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "ProfileMovie_seenAt_elem_not_null_d58b80a3",
+          "public",
+          "\"public\".\"ProfileMovie\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"ProfileMovie_seenAt_elem_not_null_d58b80a3\" on \"ProfileMovie\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "column.public.ProfileMovie.seenCount",
+    "label": "Add column \"seenCount\" to \"ProfileMovie\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "seenCount",
+        "table": "ProfileMovie"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"seenCount\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "ProfileMovie",
+          "seenCount"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"seenCount\" on \"ProfileMovie\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"seenCount\"",
+        "sql": "ALTER TABLE \"public\".\"ProfileMovie\" ADD COLUMN \"seenCount\" int4 DEFAULT 0 NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"seenCount\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "ProfileMovie",
+          "seenCount"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"seenCount\" on \"ProfileMovie\""
+        }
+      },
+      {
+        "description": "verify column \"seenCount\" has type \"integer\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "ProfileMovie",
+          "seenCount",
+          "integer"
+        ]
+      },
+      {
+        "description": "verify column \"seenCount\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "ProfileMovie",
+          "seenCount",
+          "NO"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "alterNullability.dropNotNull.ProfileMovie.seenAt",
+    "label": "Drop NOT NULL on \"ProfileMovie\".\"seenAt\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "seenAt",
+        "table": "ProfileMovie"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"seenAt\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "ProfileMovie",
+          "seenAt"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"seenAt\" on \"ProfileMovie\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop NOT NULL on \"seenAt\"",
+        "sql": "ALTER TABLE \"public\".\"ProfileMovie\" ALTER COLUMN \"seenAt\" DROP NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"seenAt\" is nullable",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "ProfileMovie",
+          "seenAt",
+          "YES"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "alterType.ProfileMovie.seenAt",
+    "label": "Alter type of \"ProfileMovie\".\"seenAt\" to timestamptz(3)",
+    "operationClass": "data",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "seenAt",
+        "table": "ProfileMovie"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"seenAt\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "ProfileMovie",
+          "seenAt"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"seenAt\" on \"ProfileMovie\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "alter type of \"seenAt\" to timestamptz(3)",
+        "sql": "ALTER TABLE \"public\".\"ProfileMovie\" ALTER COLUMN \"seenAt\" TYPE timestamptz(3) USING ((\"seenAt\")[1])::timestamptz(3)",
+        "meta": {
+          "convertedColumn": {
+            "table": "ProfileMovie",
+            "column": "seenAt",
+            "by": "conversion"
+          }
+        }
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"seenAt\" has type \"timestamp(3) with time zone\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "ProfileMovie",
+          "seenAt",
+          "timestamp(3) with time zone"
+        ]
+      }
+    ],
+    "meta": {
+      "warning": "TABLE_REWRITE"
+    }
+  }
+]

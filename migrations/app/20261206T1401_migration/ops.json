@@ -1,0 +1,112 @@
+[
+  {
+    "id": "dropColumn.Activity.message",
+    "label": "Drop column \"message\" from \"Activity\"",
+    "operationClass": "destructive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "message",
+        "table": "Activity"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"message\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Activity",
+          "message"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"message\" on \"Activity\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop column \"message\"",
+        "sql": "ALTER TABLE \"public\".\"Activity\" DROP COLUMN \"message\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"message\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Activity",
+          "message"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"message\" on \"Activity\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "column.public.Activity.rating",
+    "label": "Add column \"rating\" to \"Activity\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "rating",
+        "table": "Activity"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"rating\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Activity",
+          "rating"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"rating\" on \"Activity\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"rating\"",
+        "sql": "ALTER TABLE \"public\".\"Activity\" ADD COLUMN \"rating\" int2"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"rating\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Activity",
+          "rating"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"rating\" on \"Activity\""
+        }
+      },
+      {
+        "description": "verify column \"rating\" has type \"smallint\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "Activity",
+          "rating",
+          "smallint"
+        ]
+      }
+    ]
+  }
+]

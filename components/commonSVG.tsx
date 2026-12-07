@@ -1,11 +1,9 @@
+import { sizeTypes } from "./MovieCard"
 
 export function IconSVG(){
     return (
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20">
-            <path
-                transform="translate(10 10) scale(1.2)"
-                d="M0,-8 Q0.1,-0.1 8,0 Q0.1,0.1 0,8 Q-0.1,0.1 -8,0 Q-0.1,-0.1 0,-8Z"
-            />
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+            <path d="M12 1.5 Q13.5 10.5 22.5 12 Q13.5 13.5 12 22.5 Q10.5 13.5 1.5 12 Q10.5 10.5 12 1.5 Z" />
         </svg>
     )
 }
@@ -78,6 +76,14 @@ export function HomeSVG(){
     )
 }
 
+export function HeartSVG(){
+    return (
+        <svg viewBox="-1 -1 18 18" xmlns="http://www.w3.org/2000/svg">
+            <path d="M1.24264 8.24264L8 15L14.7574 8.24264C15.553 7.44699 16 6.36786 16 5.24264V5.05234C16 2.8143 14.1857 1 11.9477 1C10.7166 1 9.55233 1.55959 8.78331 2.52086L8 3.5L7.21669 2.52086C6.44767 1.55959 5.28338 1 4.05234 1C1.8143 1 0 2.8143 0 5.05234V5.24264C0 6.36786 0.44699 7.44699 1.24264 8.24264Z"/>
+        </svg>
+    )
+}
+
 export function StarSVG(){
     return (
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 60 58">
@@ -118,5 +124,48 @@ export function DislikeSVG({ fill = true } : LikeProps){
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
             <path d={path} />
         </svg>
+    )
+}
+
+
+const sizeClasses: Record<sizeTypes, string> = {
+    xxs: "size-3",
+    xs: "size-3",
+    sm: "size-3.5",
+    md: "size-4 md:size-5",
+    lg: "size-4 md:size-5",
+};
+
+export function IconsListSVG({ rating, size = "md" }: { rating: number; size?: sizeTypes; }){
+    if(rating <= 0) return null;
+
+    return (
+        <>
+            {[0, 2, 4, 6, 8].map((starIndex) => {
+                const starMid = starIndex + 1;
+                const starEnd = starIndex + 2;
+
+                const fillPercent =
+                    rating >= starEnd ? 100 : rating >= starMid ? 50 : 0;
+
+                if (fillPercent === 0) return null;
+
+                return (
+                    <div
+                        key={starIndex}
+                        className={`relative ${sizeClasses[size]} shrink-0`}
+                    >
+                        <div
+                            className="h-full overflow-hidden transition-width duration-100"
+                            style={{ width: `${fillPercent}%` }}
+                        >
+                            <div className={`${sizeClasses[size]} fill-gray-400`}>
+                                <IconSVG />
+                            </div>
+                        </div>
+                    </div>
+                );
+            })}            
+        </>
     )
 }

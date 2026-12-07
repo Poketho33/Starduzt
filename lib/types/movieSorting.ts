@@ -6,7 +6,7 @@ export const MAX_PAGE = 10_000;
 
 
 // Select
-export const zodMovieSortingSelectTypes = ["seen", "favorited", "watchlisted", "liked", "disliked"] as const;
+export const zodMovieSortingSelectTypes = ["seen", "favorited", "watchlisted", "rating"] as const;
 export type movieSortingSelectTypes = (typeof zodMovieSortingSelectTypes)[number];
 
 export function isSelectItemType(value: string): value is movieSortingSelectTypes {
