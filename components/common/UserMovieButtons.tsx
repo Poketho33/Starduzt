@@ -40,7 +40,7 @@ export default function UserMovieButtons({ movieId } : HeaderProps) {
     // Button states
     const [favorite, setFavorite] = useState(false);
     const [seen, setSeen] = useState(false);
-    const [rewatchCounter, setRewatchCounter] = useState(0);
+    const [seenCount, setSeenCount] = useState(0);
     const [watchlist, setWatchlist] = useState(false);
     const [rating, setRating] = useState<number | null>(null);
 
@@ -49,7 +49,7 @@ export default function UserMovieButtons({ movieId } : HeaderProps) {
             setFavorite(data_profile.isFavorited);
             setWatchlist(data_profile.isWatchlisted);
             setSeen(data_profile.isSeen);
-            setRewatchCounter(data_profile.seenCount ? data_profile.seenCount - 1 : 0);
+            setSeenCount(data_profile.seenCount ?? 0);
             setRating(data_profile.rating ?? null);
         }
     }, [isLoading_profile, data_profile]);
@@ -83,25 +83,25 @@ export default function UserMovieButtons({ movieId } : HeaderProps) {
     function handleSeenToggle() {
         if(!isLoggedIn) return;
 
-        const nextRewatchCounter = rewatchCounter - 1;
-        if(nextRewatchCounter >= 0){
-            setRewatchCounter(nextRewatchCounter);
-            TRPC_REMOVE_STATUS_FROM_PROFILE_MOVIE.mutate({
-                tmdbId: movieId,
-                updateType: "seen",
-            });
-            return;
-        }
+        const currentCount = Math.max(0, seenCount);
 
-        const nextSeen = !seen;
-        setSeen(nextSeen);
-        if (nextSeen) {
-            TRPC_SET_STATUS_IN_PROFILE_MOVIE.mutate({
+        if(currentCount > 1){
+            setSeenCount(currentCount - 1);
+            TRPC_REMOVE_STATUS_FROM_PROFILE_MOVIE.mutate({
                 tmdbId: movieId,
                 updateType: "seen",
             });
-        } else {
+        }else if(currentCount === 1){
+            setSeenCount(0);
+            setSeen(false);
             TRPC_REMOVE_STATUS_FROM_PROFILE_MOVIE.mutate({
+                tmdbId: movieId,
+                updateType: "seen",
+            });
+        }else {
+            setSeenCount(1);
+            setSeen(true);
+            TRPC_SET_STATUS_IN_PROFILE_MOVIE.mutate({
                 tmdbId: movieId,
                 updateType: "seen",
             });
@@ -110,8 +110,9 @@ export default function UserMovieButtons({ movieId } : HeaderProps) {
 
     function handleSeenLongPress() {
         if(!isLoggedIn) return;
+        if(!seen) return;
 
-        setRewatchCounter((c) => c + 1);
+        setSeenCount((c) => c + 1);
         TRPC_SET_STATUS_IN_PROFILE_MOVIE.mutate({
             tmdbId: movieId,
             updateType: "seen",
@@ -147,11 +148,13 @@ export default function UserMovieButtons({ movieId } : HeaderProps) {
     }
 
     return (
-        <div className="my-5 relative flex flex-row items-center gap-x-4">
-            <FavoriteButton isLoggedIn={isLoggedIn} favorite={favorite} onToggle={handleFavoriteToggle} />
-            <WatchlistButton isLoggedIn={isLoggedIn} watchlist={watchlist} onToggle={handleWatchlistToggle} />
-            <SeenButton isLoggedIn={isLoggedIn} seen={seen} rewatchCount={rewatchCounter} onToggle={handleSeenToggle} onLongPress={handleSeenLongPress} />
-            
+        <div className="my-5 relative flex flex-col sm:flex-row items-center gap-4">
+            <div className="flex items-center gap-x-4">
+                <FavoriteButton isLoggedIn={isLoggedIn} favorite={favorite} onToggle={handleFavoriteToggle} />
+                <WatchlistButton isLoggedIn={isLoggedIn} watchlist={watchlist} onToggle={handleWatchlistToggle} />
+                <SeenButton isLoggedIn={isLoggedIn} seen={seen} seenCount={seenCount} onToggle={handleSeenToggle} onLongPress={handleSeenLongPress} />
+            </div>
+
             {/* maybe use this isLoggedIn for all buttons */}
             <div className="relative group">
                 {!isLoggedIn && (

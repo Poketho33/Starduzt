@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { slugifyMovie } from '@/lib/tmdb/slugifyMovie';
 import { Movie } from '@/lib/types/movie';
 import { HeartSVG, IconsListSVG, IconSVG } from './commonSVG';
+import { CornerCounter } from './counterSVG';
 
 const size = ["xxs", "xs", "sm", "md", "lg"] as const;
 export type sizeTypes = (typeof size)[number];
@@ -69,15 +70,28 @@ export function ExtendedMovieCard({ movie, size = "md", favorited = false, ratin
                 movie={movie}
                 size={size}
             />
-            <div className="flex flex-row items-center justify-start mt-1 pl-1 gap-1">
+            <div className="flex flex-row items-center justify-start mt-1 pl-1 gap-2">
                 {favorited &&
                     <div className="size-4 md:size-5 fill-gray-400">
                         <HeartSVG />
                     </div>
                 }
-                <div className="ml-1 md:ml-2 inline-flex h-4 md:h-5 select-none items-center">
-                    <IconsListSVG rating={rating} />
-                </div>
+                {rating > 0 &&
+                    <div className="inline-flex h-4 md:h-5 select-none items-center">
+                        <IconsListSVG rating={rating} />
+                    </div>
+                }
+                {seenCount > 1 &&
+                    <div className="size-5 relative">
+                        <div className='fill-gray-700'>
+                            <CornerCounter count={seenCount}/>
+                        </div>
+                        <span className="absolute inset-0 grid place-items-center text-xs font-bold">
+                            {seenCount}
+                        </span>
+                    </div>
+                }
+
             </div>
         </div>
     )

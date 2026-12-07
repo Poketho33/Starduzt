@@ -30,7 +30,7 @@ export function CornerCounter({
         points={starburstPoints(sides, 46, 32)}
         strokeWidth={4}
         strokeLinejoin="round"
-        className="transition-transform duration-300 origin-center stroke-foreground fill-secondary"
+        className="transition-transform duration-300 origin-center stroke-foreground "
       />
     </svg>
   );
