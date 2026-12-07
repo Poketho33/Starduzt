@@ -13,6 +13,7 @@ import { TRPCError } from "@trpc/server";
 import { zodMovieSortingOrderTypes, zodMovieSortingSelectTypes } from "@/lib/types/movieSorting";
 import { getMovieDetails } from "@/lib/tmdb/getMovie";
 import { searchUserByName } from "@/lib/user/search";
+import { getFeaturedUsers } from "@/lib/user/featured";
 
 export const userRouter = createTRPCRouter({
 
@@ -257,4 +258,8 @@ export const userRouter = createTRPCRouter({
       }
     }),
 
+
+  getFeatured: baseProcedure.query(async () => {
+      return getFeaturedUsers();
+    }),
 });

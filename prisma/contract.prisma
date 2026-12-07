@@ -19,6 +19,8 @@ model UserProfile {
 
   activities          Activity[]
 
+  canBeFeatured       Boolean               @default(false)
+
   @@map("UserProfile")
 }
 

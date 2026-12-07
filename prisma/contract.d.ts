@@ -19,7 +19,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'70260a968beaffeab097639688b10db88b8716ed68e57eef174adae3aec3b5ad'>;
+  StorageHashBase<'5666954c5e9672fa7aaade1fb0f48bb2f0d2603c34a31a2f5fb0c9cc1d6323a9'>;
 export type ExecutionHash =
   ExecutionHashBase<'6a546b5c1381cbbc6d528cf30b0dcb61aa80c27274b3cffcdae601c33b6fdbcd'>;
 export type ProfileHash =
@@ -373,6 +373,7 @@ export namespace Models {
   };
   export type public_UserProfile = {
     bio: FieldOutputTypes['public']['UserProfile']['bio'];
+    canBeFeatured: FieldOutputTypes['public']['UserProfile']['canBeFeatured'];
     createdAt: FieldOutputTypes['public']['UserProfile']['createdAt'];
     id: FieldOutputTypes['public']['UserProfile']['id'];
     image: FieldOutputTypes['public']['UserProfile']['image'];
@@ -759,6 +760,16 @@ type ContractBase = Omit<
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
                   readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly canBeFeatured: {
+                  readonly dataType: 'pg/bool';
+                  readonly codecId: 'pg/bool@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/bool@1', false>;
+                  };
                   readonly many: false;
                 };
                 readonly createdAt: {
@@ -1169,6 +1180,10 @@ type ContractBase = Omit<
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
+              readonly canBeFeatured: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
+              };
               readonly createdAt: {
                 readonly nullable: false;
                 readonly type: {
@@ -1262,6 +1277,7 @@ type ContractBase = Omit<
               readonly namespaceId: 'public';
               readonly fields: {
                 readonly bio: { readonly column: 'bio' };
+                readonly canBeFeatured: { readonly column: 'canBeFeatured' };
                 readonly createdAt: { readonly column: 'createdAt' };
                 readonly id: { readonly column: 'id' };
                 readonly image: { readonly column: 'image' };

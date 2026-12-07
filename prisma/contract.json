@@ -507,6 +507,13 @@
                   "kind": "scalar"
                 }
               },
+              "canBeFeatured": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bool@1",
+                  "kind": "scalar"
+                }
+              },
               "createdAt": {
                 "nullable": false,
                 "type": {
@@ -637,6 +644,9 @@
               "fields": {
                 "bio": {
                   "column": "bio"
+                },
+                "canBeFeatured": {
+                  "column": "canBeFeatured"
                 },
                 "createdAt": {
                   "column": "createdAt"
@@ -1115,6 +1125,15 @@
                   "dataType": "pg/text",
                   "nullable": true
                 },
+                "canBeFeatured": {
+                  "codecId": "pg/bool@1",
+                  "dataType": "pg/bool",
+                  "default": {
+                    "kind": "literal",
+                    "value": false
+                  },
+                  "nullable": false
+                },
                 "createdAt": {
                   "codecId": "pg/timestamptz-date@1",
                   "dataType": "pg/timestamptz",
@@ -1223,7 +1242,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "70260a968beaffeab097639688b10db88b8716ed68e57eef174adae3aec3b5ad"
+    "storageHash": "5666954c5e9672fa7aaade1fb0f48bb2f0d2603c34a31a2f5fb0c9cc1d6323a9"
   },
   "execution": {
     "executionHash": "6a546b5c1381cbbc6d528cf30b0dcb61aa80c27274b3cffcdae601c33b6fdbcd",
