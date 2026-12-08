@@ -9,8 +9,8 @@ import { useRef, useState } from "react";
 import { ProfileSVG, SettingsSVG, SignOutSVG } from "../commonSVG";
 
 export default function Session(){
-    const { data: session, isPending: sessionPending } = authClient.useSession();
-    const { data: profile, isPending: profilePending } = trpc.user.getUser.useQuery(
+    const { data: session, isPending } = authClient.useSession();
+    const { data: profile, isLoading } = trpc.user.getUser.useQuery(
         undefined,
         { enabled: !!session?.user?.id }
     );
@@ -19,9 +19,9 @@ export default function Session(){
     const profileItemsPopoverRef = useRef<HTMLDivElement | null>(null);
     const [showProfileItems, setShowProfileItems] = useState(false);
 
-    const isPending = sessionPending || profilePending;
+    const loading = isPending || isLoading;
 
-    if(isPending) return (
+    if(loading) return (
         <div className="size-12 bg-gray-700 animate-pulse rounded-full"></div>
     )
 
