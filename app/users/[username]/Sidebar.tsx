@@ -19,7 +19,7 @@ export default async function Sidebar({ usernamePromise }: paramsType) {
     if (!userProfile) notFound();
     
     return (
-        <div className="xl:max-w-70 w-full">
+        <div className=" xl:max-w-60 2xl:max-w-65 w-full">
             <div className='flex flex-row xl:flex-col justify-between items-center xl:items-start space-x-10 w-full'>
                 <div className='w-full'>
                     <div className='flex flex-row xl:flex-col items-center xl:items-start gap-6 xl:gap-0 pb-2 xl:pb-0'>
@@ -50,7 +50,7 @@ export default async function Sidebar({ usernamePromise }: paramsType) {
                     </div>                    
                 </div>
 
-                <p className="min-w-62 w-62 hidden lg:block font-mono text-sm leading-tight whitespace-pre-wrap break-words">
+                <p className="min-w-62.5 w-62.5 hidden lg:block font-mono text-sm leading-tight whitespace-pre-wrap break-words">
                     {userProfile.mood}
                 </p>
             </div>

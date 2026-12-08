@@ -48,7 +48,7 @@ export default async function Home() {
           <div className="flex flex-wrap gap-4 max-w-[min(100%,1200px)] overflow-x-auto">
             {featuredUsers.map((u) => (
               <Link href={`/users/${encodeURIComponent(u.username)}`} key={u.username} className="flex flex-col items-center gap-2">
-                <div className="relative min-w-25 min-h-25 size-25 rounded-full overflow-hidden">
+                <div className="relative min-w-15 min-h-15 size-15 md:min-w-25 md:min-h-25 md:size-25 rounded-full overflow-hidden">
                   {u.image ? 
                     <Image 
                       src={u.image}
@@ -62,7 +62,7 @@ export default async function Home() {
                     </div>
                   }
                 </div>
-                <p className="font-bold text-lg">
+                <p className="font-bold text-base md:text-lg">
                   {u.username}
                 </p>
               </Link>

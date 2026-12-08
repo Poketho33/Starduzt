@@ -5,6 +5,7 @@ import { uploadAvatar } from "../actions/avatar";
 import { useCallback, useEffect, useId, useState, type ChangeEvent, type DragEvent } from "react";
 import Cropper, { type Area } from "react-easy-crop";
 import "react-easy-crop/react-easy-crop.css";
+import { authClient } from "@/lib/auth/client";
 
 type Props = {
     goBack: () => void;
@@ -82,6 +83,12 @@ export default function AvatarUploader({ goBack, outputSize = 512 }: Props) {
             const formData = new FormData();
             formData.append("avatar", new File([blob], `avatar.${ext}`, { type: blob.type }));
             await uploadAvatar(formData);
+
+            // await authClient.updateUser({ name: "hi" })
+            // tell all client sessions to refetch
+            await authClient.getSession({ query: { disableCookieCache: true } });
+            authClient.$store.notify("$sessionSignal");
+            
             clear();
             goBack();
         } catch {

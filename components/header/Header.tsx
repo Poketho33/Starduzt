@@ -11,6 +11,7 @@ import { slugifyMovie } from '@/lib/tmdb/slugifyMovie';
 import type { MovieByIdPartial } from '@/lib/types/movie';
 import { HamburgerSVG, IconSVG, ProfileSVG, SettingsSVG, SignOutSVG } from '../commonSVG';
 import Drawer from './Drawer';
+import Session from './Session';
 
 export default function Header() {
   const {
@@ -45,7 +46,7 @@ export default function Header() {
     }, 200);
   };
 
-  const hasSession = Boolean(session?.user?.name);
+  const hasSession = Boolean(session?.user?.id);
 
   const cols = search
     ? hasSession ? "grid-cols-[0px_60px_60px] md:grid-cols-[400px_60px_60px]" : "grid-cols-[0px_60px_100px] md:grid-cols-[400px_60px_100px]"
@@ -190,33 +191,7 @@ export default function Header() {
                 </svg>
               </button>
 
-              {isPending ?
-                (
-                  <div className="size-12 bg-gray-700 animate-pulse rounded-full"></div>
-                ) :
-                (session ? (
-                  <>
-                    <div className="flex items-center">
-                      <button popoverTarget="headerProfileItemsPopover" type="button" className='[anchor-name:--anchor-header-profile]'>
-                        {session.user?.image &&
-                          <Image
-                            src={session.user?.image}
-                            width={48}
-                            height={48}
-                            alt="user profile icon"
-                            className='rounded-full'
-                            unoptimized
-                          />
-                        }
-                      </button>
-                    </div>
-                  </>
-                ) : (
-                  <Link href="/login" className=" border border-foreground text-white px-3 py-2 rounded-xl hover:bg-tertiary transition-all duration-300">
-                    Sign In
-                  </Link>
-                )
-              )}
+              <Session />
             </div>
 
             {/* sorted results */}
