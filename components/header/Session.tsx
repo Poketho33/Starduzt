@@ -4,6 +4,9 @@ import { authClient } from "@/lib/auth/client";
 import { trpc } from "@/trpc/client";
 import Image from "next/image";
 import Link from "next/link";
+import { useRef, useState } from "react";
+
+import { ProfileSVG, SettingsSVG, SignOutSVG } from "../commonSVG";
 
 export default function Session(){
     const { data: session, isPending: sessionPending } = authClient.useSession();
@@ -11,6 +14,10 @@ export default function Session(){
         undefined,
         { enabled: !!session?.user?.id }
     );
+
+    // profile items
+    const profileItemsPopoverRef = useRef<HTMLDivElement | null>(null);
+    const [showProfileItems, setShowProfileItems] = useState(false);
 
     const isPending = sessionPending || profilePending;
 
@@ -44,15 +51,14 @@ export default function Session(){
                 }
             </button>
 
-            {/* Profile items popover
-            {session?.user?.name &&
-                <div className="min-w-50 py-2 p-1 rounded-xl bg-background border-2 border-gray-600 pointer-events-auto
+            {/* Profile items popover */}
+            <div className="min-w-50 py-2 p-1 rounded-xl bg-background border-2 border-gray-600 pointer-events-auto
                 [position-anchor:--anchor-header-profile] [position-area:block-end_span-inline-end] [position-try-fallbacks:flip-block,flip-inline] inset-auto m-0 mt-0.5" 
                 popover="auto" id="headerProfileItemsPopover" ref={profileItemsPopoverRef} onToggle={(e) => setShowProfileItems(e.newState === "open")}
-                >
+            >
                 {showProfileItems && (
                     <div className="text-foreground flex flex-col items-start text-sm">
-                    <Link href={`/users/${encodeURIComponent(session.user.name)}`} 
+                    <Link href={`/users/${encodeURIComponent(profile.username)}`} 
                         onClick={() => profileItemsPopoverRef.current?.hidePopover()}
                         className='w-full px-2 py-1.5 flex flex-row justify-items-center items-center space-x-2 hover:bg-white/10 transition-colors duration-150 rounded-md' 
                     >
@@ -63,7 +69,7 @@ export default function Session(){
                         Profile
                         </p>
                     </Link>
-    
+
                     <Link href="/settings" 
                         onClick={() => profileItemsPopoverRef.current?.hidePopover()} 
                         className='w-full px-2 py-1.5 flex flex-row justify-items-center items-center space-x-2 hover:bg-white/10 transition-colors duration-150 rounded-md'
@@ -74,20 +80,19 @@ export default function Session(){
                     
                         <p>Settings</p>
                     </Link>
-    
+
                     <button onClick={() => {authClient.signOut(); profileItemsPopoverRef.current?.hidePopover();}} 
                         className='w-full px-2 py-1.5 flex flex-row justify-items-center items-center space-x-2 hover:bg-white/10 transition-colors duration-150 rounded-md'
                     >
                         <div className='size-4 stroke-foreground fill-none stroke-[15]'>
                         <SignOutSVG />
                         </div>
-    
+
                         <p>Sign out</p>
                     </button>
                     </div>
                 )}
-                </div>
-            } */}
+            </div>
         </div>
     )
 }

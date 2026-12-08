@@ -2,14 +2,14 @@
 
 import { trpc } from '@/trpc/client';
 import { authClient } from "@/lib/auth/client";
-import { useRef, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import useDebounce from '../debounce';
 import { slugifyMovie } from '@/lib/tmdb/slugifyMovie';
 
 import type { MovieByIdPartial } from '@/lib/types/movie';
-import { HamburgerSVG, IconSVG, ProfileSVG, SettingsSVG, SignOutSVG } from '../commonSVG';
+import { HamburgerSVG, IconSVG } from '../commonSVG';
 import Drawer from './Drawer';
 import Session from './Session';
 
@@ -21,12 +21,8 @@ export default function Header() {
 
   const [search, setSearch] = useState(false);
   const [movieName, setMovieName] = useState("");
-  const [debouncedName, setDebouncedNameNow] = useDebounce(movieName.trim(), 500)
+  const [debouncedName, setDebouncedNameNow] = useDebounce(movieName.trim(), 500);
   const [searching, setSearching] = useState(false);
-
-  // profile items
-  const profileItemsPopoverRef = useRef<HTMLDivElement | null>(null);
-  const [showProfileItems, setShowProfileItems] = useState(false);
 
   // drawer
   const [showDrawer, setShowDrawer] = useState(false);
@@ -58,7 +54,7 @@ export default function Header() {
         id="movie-search-header"
         value={movieName}
         autoFocus
-        onFocus={() => {setSearching(true); setShowProfileItems(false);}}
+        onFocus={() => setSearching(true)}
         onBlur={() => handleBlur()}
         onChange={(e) => setMovieName(e.target.value)}
         placeholder="Movie Name"
@@ -210,52 +206,6 @@ export default function Header() {
         <div className="md:hidden pointer-events-auto">
           {searchResults}
         </div>
-
-
-        {/* Profile items popover */}
-        {session?.user?.name &&
-          <div className="min-w-50 py-2 p-1 rounded-xl bg-background border-2 border-gray-600 pointer-events-auto
-            [position-anchor:--anchor-header-profile] [position-area:block-end_span-inline-end] [position-try-fallbacks:flip-block,flip-inline] inset-auto m-0 mt-0.5" 
-            popover="auto" id="headerProfileItemsPopover" ref={profileItemsPopoverRef} onToggle={(e) => setShowProfileItems(e.newState === "open")}
-          >
-            {showProfileItems && (
-              <div className="text-foreground flex flex-col items-start text-sm">
-                <Link href={`/users/${encodeURIComponent(session.user.name)}`} 
-                  onClick={() => profileItemsPopoverRef.current?.hidePopover()}
-                  className='w-full px-2 py-1.5 flex flex-row justify-items-center items-center space-x-2 hover:bg-white/10 transition-colors duration-150 rounded-md' 
-                >
-                  <div className="size-4 stroke-foreground stroke-[1.2] fill-none">
-                    <ProfileSVG />
-                  </div>
-                  <p>
-                    Profile
-                  </p>
-                </Link>
-
-                <Link href="/settings" 
-                  onClick={() => profileItemsPopoverRef.current?.hidePopover()} 
-                  className='w-full px-2 py-1.5 flex flex-row justify-items-center items-center space-x-2 hover:bg-white/10 transition-colors duration-150 rounded-md'
-                >
-                  <div className='size-4 fill-foreground'>
-                    <SettingsSVG />
-                  </div>
-                
-                  <p>Settings</p>
-                </Link>
-
-                <button onClick={() => {authClient.signOut(); profileItemsPopoverRef.current?.hidePopover();}} 
-                  className='w-full px-2 py-1.5 flex flex-row justify-items-center items-center space-x-2 hover:bg-white/10 transition-colors duration-150 rounded-md'
-                >
-                  <div className='size-4 stroke-foreground fill-none stroke-[15]'>
-                    <SignOutSVG />
-                  </div>
-
-                  <p>Sign out</p>
-                </button>
-              </div>
-            )}
-          </div>
-        }
       </nav>
 
       {showDrawer &&
