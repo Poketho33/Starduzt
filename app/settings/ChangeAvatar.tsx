@@ -5,7 +5,7 @@ import { uploadAvatar } from "../actions/avatar";
 import { useCallback, useEffect, useId, useState, type ChangeEvent, type DragEvent } from "react";
 import Cropper, { type Area } from "react-easy-crop";
 import "react-easy-crop/react-easy-crop.css";
-import { authClient } from "@/lib/auth/client";
+import { trpc } from "@/trpc/client";
 
 type Props = {
     goBack: () => void;
@@ -28,6 +28,9 @@ export default function AvatarUploader({ goBack, outputSize = 512 }: Props) {
 
     const [pending, setPending] = useState(false);
     const [error, setError] = useState<string | null>(null);
+
+    // trpc
+    const utils = trpc.useUtils();
 
     // free the preview URL when it changes or the component unmounts
     useEffect(() => {
@@ -84,10 +87,8 @@ export default function AvatarUploader({ goBack, outputSize = 512 }: Props) {
             formData.append("avatar", new File([blob], `avatar.${ext}`, { type: blob.type }));
             await uploadAvatar(formData);
 
-            // await authClient.updateUser({ name: "hi" })
             // tell all client sessions to refetch
-            await authClient.getSession({ query: { disableCookieCache: true } });
-            authClient.$store.notify("$sessionSignal");
+            utils.user.getUser.invalidate();
             
             clear();
             goBack();

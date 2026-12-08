@@ -10,7 +10,6 @@ import SearchMovie from '@/components/SearchMovie';
 import ChangeAvatar from "./ChangeAvatar";
 import { CrossSVG, EditSVG } from '@/components/commonSVG';
 import { Movie } from '@/lib/types/movie';
-import { authClient } from '@/lib/auth/client';
 
 type ProfileFormProps = {
     username: string;
@@ -44,10 +43,10 @@ function getErrorMessage(error: { message: string } | null | undefined) {
 }
 
 export default function SettingsPage({ profile }: {profile: ProfileFormProps}) { 
-    // const { refetch } = authClient.getSession({ query: { disableCookieCache: true } });
+    const utils = trpc.useUtils();
 
     const TRPC_UPDATE_SETTINGS = trpc.user.updateSettings.useMutation({
-        onSuccess: async () => await authClient.getSession({ query: { disableCookieCache: true } }),
+        onSuccess: () => utils.user.getUser.invalidate(),
     });
     
     // username
