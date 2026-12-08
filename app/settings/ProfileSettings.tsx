@@ -43,8 +43,11 @@ function getErrorMessage(error: { message: string } | null | undefined) {
 }
 
 export default function SettingsPage({ profile }: {profile: ProfileFormProps}) { 
+    const utils = trpc.useUtils();
 
-    const TRPC_UPDATE_SETTINGS = trpc.user.updateSettings.useMutation();
+    const TRPC_UPDATE_SETTINGS = trpc.user.updateSettings.useMutation({
+        onSuccess: () => utils.user.getUser.invalidate(),
+    });
     
     // username
     const [name, setName] = useState(profile.username);

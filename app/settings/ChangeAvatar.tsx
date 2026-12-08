@@ -5,6 +5,7 @@ import { uploadAvatar } from "../actions/avatar";
 import { useCallback, useEffect, useId, useState, type ChangeEvent, type DragEvent } from "react";
 import Cropper, { type Area } from "react-easy-crop";
 import "react-easy-crop/react-easy-crop.css";
+import { trpc } from "@/trpc/client";
 
 type Props = {
     goBack: () => void;
@@ -27,6 +28,9 @@ export default function AvatarUploader({ goBack, outputSize = 512 }: Props) {
 
     const [pending, setPending] = useState(false);
     const [error, setError] = useState<string | null>(null);
+
+    // trpc
+    const utils = trpc.useUtils();
 
     // free the preview URL when it changes or the component unmounts
     useEffect(() => {
@@ -82,6 +86,10 @@ export default function AvatarUploader({ goBack, outputSize = 512 }: Props) {
             const formData = new FormData();
             formData.append("avatar", new File([blob], `avatar.${ext}`, { type: blob.type }));
             await uploadAvatar(formData);
+
+            // tell all client sessions to refetch
+            utils.user.getUser.invalidate();
+            
             clear();
             goBack();
         } catch {

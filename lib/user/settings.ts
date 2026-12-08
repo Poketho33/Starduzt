@@ -1,6 +1,5 @@
 import { db } from "@/prisma";
 import { TRPCError } from "@trpc/server";
-import { auth } from '@/lib/auth/server';
 import { revalidateTag } from "next/cache";
 
 export async function UpdateSettings({
@@ -52,12 +51,6 @@ export async function UpdateSettings({
                 }
             });
         }
-
-        const { error } = await auth.updateUser({
-            name: username,
-        });
-
-        if (error) throw error;
 
         const updated = await db.orm.public.UserProfile
             .where({ userId })

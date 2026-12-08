@@ -14,6 +14,7 @@ import { zodMovieSortingOrderTypes, zodMovieSortingSelectTypes } from "@/lib/typ
 import { getMovieDetails } from "@/lib/tmdb/getMovie";
 import { searchUserByName } from "@/lib/user/search";
 import { getFeaturedUsers } from "@/lib/user/featured";
+import { GetUser } from "@/lib/user/user";
 
 export const userRouter = createTRPCRouter({
 
@@ -262,4 +263,10 @@ export const userRouter = createTRPCRouter({
   getFeatured: baseProcedure.query(async () => {
       return getFeaturedUsers();
     }),
+
+  getUser: protectedProcedure
+    .query(async ({ ctx }) => {
+      return await GetUser({ userId: ctx.user.id });
+    }),
+
 });

@@ -22,12 +22,14 @@ SECURITY DEFINER
 SET search_path = public, pg_temp
 AS $$
 BEGIN
-    INSERT INTO public."UserProfile" ("id", "userId", "username", "image")
+    INSERT INTO public."UserProfile" ("id", "userId", "username", "image", "createdAt", "updatedAt")
     VALUES (
         gen_random_uuid()::uuid,
         NEW.id::uuid,
         NEW.name,
-        NEW.image
+        NEW.image,
+        now(),
+        now()
     )
     ON CONFLICT ("userId") DO NOTHING;
 
