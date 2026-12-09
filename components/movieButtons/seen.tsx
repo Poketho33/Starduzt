@@ -17,8 +17,6 @@ M0 16q0.064 0.128 0.16 0.352t0.48 0.928 0.832 1.344 1.248 1.536 1.664 1.696 2.14
 `;
 
 type HeaderProps = {
-    isLoggedIn: boolean;
-
     seen: boolean;
     seenCount: number;
 
@@ -26,7 +24,7 @@ type HeaderProps = {
     onLongPress: () => void; // add rewatch in parent
 };
 
-export default function SeenButton({ isLoggedIn, seen, seenCount, onToggle, onLongPress } : HeaderProps) {
+export default function SeenButton({ seen, seenCount, onToggle, onLongPress } : HeaderProps) {
     const [rewatchAnimation, setRewatchAnimation] = useState<AnimState>("idle");
 
     const seenPathRef = useRef<SVGPathElement | null>(null);
@@ -49,7 +47,7 @@ export default function SeenButton({ isLoggedIn, seen, seenCount, onToggle, onLo
     const bind = useLongPress(
         () => {
             longPressFired.current = true;
-            if (isLoggedIn && seen) {
+            if (seen) {
                 setRewatchAnimation("enter");
                 onLongPress();
             }
@@ -67,20 +65,12 @@ export default function SeenButton({ isLoggedIn, seen, seenCount, onToggle, onLo
             return;
         }
 
-        if (!isLoggedIn) return;
-
         onToggle();
     }
 
 
     return (
         <div className="relative group">
-            {!isLoggedIn && (
-                <div className="pointer-events-none absolute -top-10 left-1/2 -translate-x-1/2 whitespace-nowrap rounded bg-black px-2 py-1 text-xs text-white opacity-0 transition group-hover:opacity-100">
-                    Log in to set movie as seen
-                </div>
-            )}
-
             <button 
                 className="
                     relative size-11 flex justify-center items-center group fill-foreground

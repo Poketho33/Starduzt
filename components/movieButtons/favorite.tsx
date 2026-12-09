@@ -15,14 +15,12 @@ M20.8849 12.8724L21.5191 11.8854C27.0907 4.37843 29.8265 0.692288 33.1258 0.0891
 `;
 
 type HeaderProps = {
-    isLoggedIn: boolean;
-
     favorite: boolean;
     onToggle: () => void; // toggle favorite in parent
 };
 
 
-export default function FavoriteButton({ isLoggedIn, favorite, onToggle } : HeaderProps) {
+export default function FavoriteButton({ favorite, onToggle } : HeaderProps) {
     const [favoriteAnimation, setFavoriteAnimation] = useState<AnimState>("idle");
     const moviePathRef = useRef<SVGPathElement | null>(null);
 
@@ -63,21 +61,13 @@ export default function FavoriteButton({ isLoggedIn, favorite, onToggle } : Head
 
     return (
         <div className="relative group">
-            {!isLoggedIn && (
-                <div className="pointer-events-none absolute -top-10 left-[70px] -translate-x-1/2 whitespace-nowrap rounded bg-black px-2 py-1 text-xs text-white opacity-0 transition group-hover:opacity-100">
-                    Log in to favorite movie
-                </div>
-            )}
-
             <button 
                 className={`size-11 aspect-square stroke-1 
                     ${favorite ? "fill-red-400 stroke-red-400 " : "fill-none stroke-foreground"}
                     hover:scale-[1.1] transition-scale duration-300 cursor-pointer
                     ${favoriteAnimation === "enter" ? "animate-favoritePop" : ""}  
                 `}
-                onClick={() => {
-                    if (!isLoggedIn) return;
-                    
+                onClick={() => {                    
                     // toggle favorite
                     onToggle();
 
