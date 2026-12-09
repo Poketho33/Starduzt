@@ -21,24 +21,18 @@ export async function UpdateSettings({
 }) {
 
     try {
-
-        const conflict = await db.orm.public.UserProfile
-            .where((p) => p.username.ilike(username))
-            .where((p) => p.userId.neq(userId)) // users may choose to change their own username from userX to UserX
-            .select("id")
+        const old = await db.orm.public.UserProfile
+            .where({ userId })
+            .select("id", "username")
             .first();
 
-        if (conflict) {
-            throw new TRPCError({
-                code: "CONFLICT",
-                message: "Username is already taken",
-            });
+        if (!old) {
+            throw new TRPCError({ code: "NOT_FOUND", message: "User profile not found" });
         }
 
-        let movie = null;
-
+        let obsessionMovie = null;
         if(obsession){
-            movie = await db.orm.public.Movie.upsert({
+            obsessionMovie = await db.orm.public.Movie.upsert({
                 conflictOn: { tmdbId: obsession.tmdbId },
                 update: { 
                     imgURL: obsession.imgUrl,
@@ -52,23 +46,23 @@ export async function UpdateSettings({
             });
         }
 
-        const updated = await db.orm.public.UserProfile
+        await db.orm.public.UserProfile
             .where({ userId })
             .update({
                 username,
                 bio,
                 mood,
-                movieId: movie ? movie.id : null,
+                movieId: obsessionMovie ? obsessionMovie.id : null,
             })
-        
-        if (!updated) {
-            throw new TRPCError({
-                code: "NOT_FOUND",
-                message: "User profile not found",
+            .catch((e: any) => {
+                if (e?.code === "23505" || e?.cause?.code === "23505") {
+                    throw new TRPCError({ code: "CONFLICT", message: "Username is already taken" });
+                }
+                throw e;
             });
-        }
 
         revalidateTag(`profile-${username}`, { expire: 0 });
+        revalidateTag(`profile-${old.username}`, { expire: 0 });
 
         return { success: true };
     } catch (error: unknown) {

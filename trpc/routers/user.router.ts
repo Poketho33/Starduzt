@@ -101,8 +101,8 @@ export const userRouter = createTRPCRouter({
       ),
     )
     .mutation(async ({ input, ctx }) => {
-      console.log(input.obsession);
-      console.log(input.personalSelection);
+      // console.log(input.obsession);
+      // console.log(input.personalSelection);
 
       const deleteSelection: number[] = [];
       const fetchTargets: { order: number; tmdbId: number }[] = [];
