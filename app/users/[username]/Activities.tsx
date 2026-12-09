@@ -33,7 +33,7 @@ export default function Activities({ username, activities }: activityProps) {
                     </div>
 
                     {item.type === "rating" &&
-                        <p className="text-sm text-gray-400">
+                        <div className="text-sm text-gray-400">
                             {`${username} rated `}
                             <Link href={`/movies/${slugifyMovie(item.movie.title, item.movie.tmdbId)}`} className="font-semibold  text-foreground">
                                 {item.movie.title} 
@@ -42,7 +42,7 @@ export default function Activities({ username, activities }: activityProps) {
                             <span className="inline-flex items-center select-none">
                                 <IconsListSVG rating={item.rating ?? 0} size="sm" />
                             </span>
-                        </p>
+                        </div>
                     }
 
                     {item.type !== "rating" && 
