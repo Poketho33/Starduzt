@@ -108,6 +108,12 @@ type VideosProps = {
 export function Videos({ movieVideosPromise }: VideosProps) {
     const videos = use(movieVideosPromise);
 
+    // add nonce so yt embed iframe is always fresh, otherwise a low res image was shown on back click
+    const [nonce, setNonce] = useState(0);
+    useEffect(() => {
+        setNonce((n) => n + 1);
+    }, []);
+
     const trailer =
         videos.find(
             (vid: TMDBVideo) =>
@@ -119,13 +125,9 @@ export function Videos({ movieVideosPromise }: VideosProps) {
                 vid.type === "Trailer"
         );
 
-    const [selected, setSelected] = useState<TMDBVideo | null>(null);
-
-    useEffect(() => {
-        if (trailer) {
-            setSelected(trailer);
-        }
-    }, [trailer]);
+    const [selectedKey, setSelectedKey] = useState<string | null>(null);
+    const selected =
+        videos.find((v: TMDBVideo) => v.key === selectedKey) ?? trailer ?? null;
 
     if(videos.length === 0) return (
         <div className='h-50 w-full flex items-center justify-center'>
@@ -137,11 +139,12 @@ export function Videos({ movieVideosPromise }: VideosProps) {
         <div className="p-6 md:p-8">
             {!trailer && <p>No trailer found.</p>}
 
-            {selected && (
-                <div className="grid grid-rows-[1fr_14rem] sm:grid-rows-[1fr] sm:grid-cols-[1fr_8rem] md:grid-cols-[1fr_10rem] lg:grid-cols-[1fr_14remx] xl:grid-cols-[1fr_18rem] gap-y-6 gap-x-8 lg:gap-x-12">
+
+            <div className="grid grid-rows-[1fr_14rem] sm:grid-rows-[1fr] sm:grid-cols-[1fr_8rem] md:grid-cols-[1fr_10rem] lg:grid-cols-[1fr_14remx] xl:grid-cols-[1fr_18rem] 2xl:grid-cols-[1fr_20rem] gap-y-6 gap-x-8 lg:gap-x-12">
+                {selected ?
                     <div className="aspect-video w-full min-w-0">
                         <iframe
-                            key={selected.key}
+                            key={`${selected.key}-${nonce}`}
                             className="h-full w-full rounded-xl"
                             src={`https://www.youtube-nocookie.com/embed/${selected.key}?autoplay=0&playsinline=1`}
                             title={selected.name}
@@ -150,34 +153,37 @@ export function Videos({ movieVideosPromise }: VideosProps) {
 
                         <h2 className="mt-1 line-clamp-1 text-base md:text-xl font-bold">{selected.name}</h2>
                     </div>
+                :
+                    <div className="aspect-video w-full min-w-0">select a video</div>
+                }
 
-                    <div className="relative">
-                        <div className="absolute inset-0 flex flex-col gap-2 lg:gap-4 overflow-y-auto">
-                            {videos.map((video: TMDBVideo) => (
-                                <button key={video.key} className="flex flex-row sm:flex-col gap-x-4">
-                                    <div className="min-w-30 w-30 sm:w-full aspect-video relative" onClick={() => setSelected(video)}>
-                                        <Image
-                                            fill
-                                            sizes="18rem"
-                                            title={video.name}
-                                            src={`https://img.youtube.com/vi/${video.key}/mqdefault.jpg`}
-                                            alt={video.name}
-                                            className={
-                                                video === selected
-                                                    ? "cursor-pointer rounded-xl border-4 border-white"
-                                                    : "cursor-pointer rounded-xl"
-                                            }
-                                            unoptimized
-                                        />
-                                    </div>
-                                    <p className="mt-1 line-clamp-2 text-sm font-semibold text-start">{video.name}</p>
-                                </button>
-                            ))}
-                        </div>
+                <div className="relative">
+                    <div className="absolute inset-0 flex flex-col gap-2 lg:gap-4 overflow-y-auto">
+                        {videos.map((video: TMDBVideo) => (
+                            <button key={video.key} className="flex flex-row sm:flex-col gap-x-4">
+                                <div className="min-w-30 w-30 sm:w-full aspect-video relative" onClick={() => setSelectedKey(video.key)}>
+                                    <Image
+                                        fill
+                                        sizes="18rem"
+                                        title={video.name}
+                                        src={`https://img.youtube.com/vi/${video.key}/mqdefault.jpg`}
+                                        alt={video.name}
+                                        className={
+                                            video === selected
+                                                ? "cursor-pointer rounded-xl border-4 border-white"
+                                                : "cursor-pointer rounded-xl"
+                                        }
+                                        unoptimized
+                                    />
+                                </div>
+                                <p className="mt-1 line-clamp-2 text-sm font-semibold text-start">{video.name}</p>
+                            </button>
+                        ))}
                     </div>
-
                 </div>
-            )}
+
+            </div>
+
         </div>
     );
 }
@@ -245,7 +251,7 @@ export function Collection({ movieCollectionPromise } : CollectionProps ){
     return (
         <div className="px-4 sm:px-8 md:px-12 py-10 flex flex-col items-center gap-y-4 md:gap-y-8 w-full">
             <h2 className="font-notable text-lg md:text-2xl">{collection.name}</h2>
-            <div className="w-full flex items-center justify-center md:justify-start gap-x-4 md:gap-x-6 overflow-x-auto custom-scrollbar pb-3">
+            <div className="w-full flex items-center justify-center-safe md:justify-start gap-x-4 md:gap-x-6 overflow-x-auto custom-scrollbar pb-3">
                 {collection.parts.map((part) => (
                     <MovieCard
                         key={part.id}

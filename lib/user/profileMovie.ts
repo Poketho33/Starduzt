@@ -1,6 +1,7 @@
 import { db } from "@/prisma";
 import { TRPCError } from "@trpc/server";
 import type { activityTypes } from "../types/activities";
+import { revalidateTag } from "next/cache";
 
 export async function SetStatusInProfileMovie({
     userId,
@@ -36,12 +37,14 @@ export async function SetStatusInProfileMovie({
         // maybe the profile doesnt have to be fetched and the favorite insert can be one call? or one only one userprofile update call?
         const profile = await db.orm.public.UserProfile
             .where({ userId })
-            .select("id")
+            .select("id", "username")
             .first();
 
-        if(!profile){
+        if(!profile?.username){
             throw new TRPCError({ code: "NOT_FOUND", message: "User not found" });
         }
+
+        revalidateTag(`profile-${profile.username}`, "max");
 
         return await db.transaction(async (tx) => {
 
@@ -210,17 +213,19 @@ export async function RemoveStatusFromProfileMovie({
 }) {
     try {
         const [profile, movie] = await Promise.all([
-            db.orm.public.UserProfile.where({ userId }).select("id").first(),
+            db.orm.public.UserProfile.where({ userId }).select("id", "username").first(),
             db.orm.public.Movie.where({ tmdbId: movieTMDBId }).select("id").first(),
         ]);
 
-        if (!profile) {
+        if (!profile?.username) {
             throw new TRPCError({ code: "NOT_FOUND", message: "User not found" });
         }
 
         if (!movie) {
             throw new TRPCError({ code: "NOT_FOUND", message: "Movie not found" });
         }
+
+        revalidateTag(`profile-${profile.username}`, "max");
 
         return await db.transaction(async (tx) => {
 
