@@ -1,11 +1,20 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { authClient } from "@/lib/auth/client";
 
 export default function ClientSide() {
   const [isLoading, setIsLoading] = useState(-1);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    const resetLoadingState = () => {
+      setIsLoading(-1);
+    };
+
+    window.addEventListener("pageshow", resetLoadingState);
+    return () => window.removeEventListener("pageshow", resetLoadingState);
+  }, []);
 
   const handleGitHubSignIn = async () => {
     setIsLoading(0);
@@ -22,15 +31,18 @@ export default function ClientSide() {
     setIsLoading(1);
     setError(null);
 
-    const { error } = await authClient.signIn.social({ provider: "google", callbackURL: '/me', });
+    const { data, error } = await authClient.signIn.social({ provider: "google", callbackURL: '/me', });
     if (error) {
         setError(error.message ?? "Google sign-in failed");
         setIsLoading(-1);
     }
+    if(data){
+      console.log(data);
+    }
   };
 
   return (
-    <div className="pt-[300px] pb-[100px] flex items-center justify-center bg-background px-4">
+    <div className="min-h-[80vh] flex items-center justify-center bg-background px-4">
       <div className="max-w-md w-full space-y-8 text-center">
         <h2 className="text-2xl font-extrabold text-foreground">
           Sign in to Starduzt
