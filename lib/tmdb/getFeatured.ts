@@ -2,7 +2,7 @@ import 'server-only';
 
 import { cacheLife } from "next/cache";
 import { SearchByUrl } from "./search";
-import { MovieByIdPartial } from '../types/movie';
+import { Movie, MovieByIdPartial } from '../types/movie';
 // import { sleep } from './getMovie';
 
 export async function getTrending(){
@@ -19,6 +19,6 @@ export async function getTrending(){
         tmdbId: m.id,
         imgURL: m.poster_path,
         title: m.title,
-      })),
+      }) as Movie),
   };
 }

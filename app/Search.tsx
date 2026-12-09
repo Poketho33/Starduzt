@@ -177,11 +177,11 @@ export default function ClientSide(){
             <div className="flex flex-col items-center gap-2">
                 <p className="text-gray-400 pt-2 text-sm md:text-base">Or go directly to</p>
                 <div className="flex flex-row justify-center gap-2 md:gap-4 flex-wrap">
-                    <button className="p-2 bg-gray-600 rounded-xl text-sm md:text-base font-bold">Movies</button>
-                    <button className="p-2 bg-gray-600 rounded-xl text-sm md:text-base font-bold">Shows</button>
-                    <button className="p-2 bg-gray-600 rounded-xl text-sm md:text-base font-bold">People</button>
-                    <button className="p-2 bg-gray-600 rounded-xl text-sm md:text-base font-bold">Community</button>
-                    <button className="p-2 bg-gray-600 rounded-xl text-sm md:text-base font-bold">Lists</button>
+                    <button className="p-2 bg-gray-600 rounded-xl text-sm md:text-base font-semibold md:font-bold">Movies</button>
+                    <button className="p-2 bg-gray-600 rounded-xl text-sm md:text-base font-semibold md:font-bold">Shows</button>
+                    <button className="p-2 bg-gray-600 rounded-xl text-sm md:text-base font-semibold md:font-bold">People</button>
+                    <button className="p-2 bg-gray-600 rounded-xl text-sm md:text-base font-semibold md:font-bold">Community</button>
+                    <button className="p-2 bg-gray-600 rounded-xl text-sm md:text-base font-semibold md:font-bold">Lists</button>
                 </div>
             </div>
 
