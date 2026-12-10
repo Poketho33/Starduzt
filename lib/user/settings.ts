@@ -3,188 +3,145 @@ import "server-only"
 import { db } from "@/prisma";
 import { TRPCError } from "@trpc/server";
 import { revalidateTag } from "next/cache";
+import { Movie } from "../types/movie";
 
-export async function UpdateSettings({
+export async function UpdateSettingsProfile({
     userId,
     username,
     bio,
     mood,
-    obsession,
 }: {
     userId: string;
     username: string;
     bio: string;
     mood: string;
-    obsession: {
-        tmdbId: number,
-        title: string,
-        imgUrl: string | null,
-    } | null;
 }) {
+    const old = await db.orm.public.UserProfile
+        .where({ userId })
+        .select("id", "username")
+        .first();
 
-    try {
-        const old = await db.orm.public.UserProfile
-            .where({ userId })
-            .select("id", "username")
-            .first();
+    if (!old) {
+        throw new TRPCError({ code: "NOT_FOUND", message: "User profile not found" });
+    }
 
-        if (!old) {
-            throw new TRPCError({ code: "NOT_FOUND", message: "User profile not found" });
-        }
+    await db.orm.public.UserProfile
+        .where({ userId })
+        .update({
+            username,
+            bio,
+            mood,
+        })
+        .catch((e: any) => {
+            if (e?.code === "23505" || e?.cause?.code === "23505") {
+                throw new TRPCError({ code: "CONFLICT", message: "Username is already taken" });
+            }
+            throw e;
+        });
 
+    revalidateTag(`profile-${username}`, { expire: 0 });
+    revalidateTag(`profile-${old.username}`, { expire: 0 });
+}
+
+export async function UpdateSettingsMovies({
+    userId,
+    obsession,
+    deleteSelection,
+    personalSelection,
+}: {
+    userId: string;
+    obsession: Movie | null;
+    deleteSelection?: number[] | null;
+    personalSelection?: {
+        order: number;
+        movie: Movie;
+    }[] | null;
+}) {
+    
+    return await db.transaction(async (tx) => {
         let obsessionMovie = null;
         if(obsession){
-            obsessionMovie = await db.orm.public.Movie.upsert({
+            obsessionMovie = await tx.orm.public.Movie.upsert({
                 conflictOn: { tmdbId: obsession.tmdbId },
                 update: { 
-                    imgURL: obsession.imgUrl,
+                    imgURL: obsession.imgURL,
                     title: obsession.title,
                 },
                 create: {
                     tmdbId: obsession.tmdbId,
                     title: obsession.title,
-                    imgURL: obsession.imgUrl
+                    imgURL: obsession.imgURL
                 }
             });
         }
-
-        await db.orm.public.UserProfile
+    
+        const profile = await tx.orm.public.UserProfile
             .where({ userId })
+            .select("id", "username")
             .update({
-                username,
-                bio,
-                mood,
                 movieId: obsessionMovie ? obsessionMovie.id : null,
             })
-            .catch((e: any) => {
-                if (e?.code === "23505" || e?.cause?.code === "23505") {
-                    throw new TRPCError({ code: "CONFLICT", message: "Username is already taken" });
-                }
-                throw e;
+    
+        if(!profile?.username){
+            throw new TRPCError({
+                code: "BAD_REQUEST",
+                message: "User profile not found",
             });
-
-        revalidateTag(`profile-${username}`, { expire: 0 });
-        revalidateTag(`profile-${old.username}`, { expire: 0 });
-
-        return { success: true };
-    } catch (error: unknown) {
-        if (error instanceof TRPCError) {
-            throw error;
         }
 
-        throw new TRPCError({
-            code: "INTERNAL_SERVER_ERROR",
-            message:
-                error instanceof Error
-                    ? error.message
-                    : "Unexpected server error",
-        });
-    }
-}
-
-
-export async function updatePersonalSelection({
-    userId,
-    deleteSelection,
-    personalSelection,
-}: {
-    userId: string;
-    deleteSelection?: number[] | null;
-    personalSelection?: {
-        order: number;
-        movie: {
-            tmdbId: number;
-            title: string;
-            imgURL?: string | null;
-        };
-    }[] | null;
-}) {
-    if (personalSelection && personalSelection.length > 5) {
-        throw new TRPCError({
-            code: "BAD_REQUEST",
-            message: "Personal selection cannot exceed 5 items.",
-        });
-    }
-
-    try {
-        return await db.transaction(async (tx) => {
-            const profile = await tx.orm.public.UserProfile
-                .where({ userId })
-                .select("id")
-                .first();
-
-            if (!profile) {
-                throw new TRPCError({
-                    code: "BAD_REQUEST",
-                    message: "User profile not found",
-                });
-            }
-
-            // remove voided movies from personal selection
-            if (deleteSelection && deleteSelection.length > 0) {
-                await tx.orm.public.UserMovieSelection
-                    .where({ userProfileId: profile.id })
-                    .where((s) => s.order.in(deleteSelection))
-                    .deleteAll();
-            }
-
-            if (!personalSelection || personalSelection.length === 0) {
-                return { success: true };
-            }
-
-            // upsert movies (sequential: one connection per transaction anyway)
-            const movieMap = new Map<number, string>();
-            for (const item of personalSelection) {
-                const movie = await tx.orm.public.Movie.upsert({
-                    conflictOn: { tmdbId: item.movie.tmdbId },
-                    update: {
-                        title: item.movie.title,
-                        imgURL: item.movie.imgURL,
-                    },
-                    create: {
-                        tmdbId: item.movie.tmdbId,
-                        title: item.movie.title,
-                        imgURL: item.movie.imgURL,
-                    },
-                });
-                movieMap.set(movie.tmdbId, movie.id);
-            }
-
-            // upsert user movie selections
-            for (const item of personalSelection) {
-                const movieId = movieMap.get(item.movie.tmdbId);
-                if (!movieId) {
-                    throw new Error(
-                        `Failed to resolve database ID for tmdbId: ${item.movie.tmdbId}`
-                    );
-                }
-
-                await tx.orm.public.UserMovieSelection.upsert({
-                    conflictOn: { userProfileId: profile.id, order: item.order },
-                    update: { movieId },
-                    create: {
-                        userProfileId: profile.id,
-                        order: item.order,
-                        movieId,
-                    },
-                });
-            }
-
-            return { success: true };
-        });
-    } catch (error: unknown) {
-        if (error instanceof TRPCError) {
-            throw error;
+        // remove voided movies from personal selection
+        if (deleteSelection && deleteSelection.length > 0) {
+            await tx.orm.public.UserMovieSelection
+                .where({ userProfileId: profile.id })
+                .where((s) => s.order.in(deleteSelection))
+                .deleteAll();
         }
 
-        throw new TRPCError({
-            code: "INTERNAL_SERVER_ERROR",
-            message:
-                error instanceof Error
-                    ? error.message
-                    : "Unexpected server error",
-        });
-    }
+        if (!personalSelection || personalSelection.length === 0) {
+            return;
+        }
+
+        // upsert movies, maybe instead of sequential find a different way?
+        const movieMap = new Map<number, string>();
+        for (const item of personalSelection) {
+            const movie = await tx.orm.public.Movie.upsert({
+                conflictOn: { tmdbId: item.movie.tmdbId },
+                update: {
+                    title: item.movie.title,
+                    imgURL: item.movie.imgURL,
+                },
+                create: {
+                    tmdbId: item.movie.tmdbId,
+                    title: item.movie.title,
+                    imgURL: item.movie.imgURL,
+                },
+            });
+            movieMap.set(movie.tmdbId, movie.id);
+        }
+
+        // upsert user movie selections
+        for (const item of personalSelection) {
+            const movieId = movieMap.get(item.movie.tmdbId);
+            if (!movieId) {
+                throw new Error(
+                    `Failed to resolve database ID for tmdbId: ${item.movie.tmdbId}`
+                );
+            }
+
+            await tx.orm.public.UserMovieSelection.upsert({
+                conflictOn: { userProfileId: profile.id, order: item.order },
+                update: { movieId },
+                create: {
+                    userProfileId: profile.id,
+                    order: item.order,
+                    movieId,
+                },
+            });
+        }
+
+        revalidateTag(`profile-${profile.username}`, { expire: 0 });
+    });
+
 }
 
 
@@ -200,49 +157,35 @@ export async function GetSettings({
 }: {
     userId: string;
 }) {
-    try {
-        const profile = await db.orm.public.UserProfile
-            .where((p) => p.userId.eq(userId))
-            .select("id", "userId", "username", "image", "bio", "mood")
-            .include("obsession", (o) =>
-                o.select("tmdbId", "title", "imgURL")
+    const profile = await db.orm.public.UserProfile
+        .where((p) => p.userId.eq(userId))
+        .select("id", "userId", "username", "image", "bio", "mood")
+        .include("obsession", (o) =>
+            o.select("tmdbId", "title", "imgURL")
+        )
+        .include("personalSelection", (ps) => 
+            ps
+            .orderBy((p) => p.order.asc())
+            .select("order")
+            .include("movie", (m) => 
+                m.select("tmdbId", "title", "imgURL")
             )
-            .include("personalSelection", (ps) => 
-                ps
-                .orderBy((p) => p.order.asc())
-                .select("order")
-                .include("movie", (m) => 
-                    m.select("tmdbId", "title", "imgURL")
-                )
-                .limit(5)
-            )
-            .first();
+            .limit(5)
+        )
+        .first();
 
-        if (!profile) {
-            throw new TRPCError({
-                code: "NOT_FOUND",
-                message: "User not found",
-            });
-        }
-
-        return { 
-            success: true,
-            userProfile: {
-                ...profile,
-                personalSelection: profile.personalSelection.filter(hasMovie),
-            },
-        };
-    } catch (error: unknown) {
-        if (error instanceof TRPCError) {
-            throw error;
-        }
-
+    if (!profile) {
         throw new TRPCError({
-            code: "INTERNAL_SERVER_ERROR",
-            message:
-                error instanceof Error
-                    ? error.message
-                    : "Unexpected server error",
+            code: "NOT_FOUND",
+            message: "User not found",
         });
     }
+
+    return { 
+        success: true,
+        userProfile: {
+            ...profile,
+            personalSelection: profile.personalSelection.filter(hasMovie),
+        },
+    };
 }

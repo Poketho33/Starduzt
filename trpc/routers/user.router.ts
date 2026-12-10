@@ -4,7 +4,7 @@ import { protectedProcedure, createTRPCRouter, baseProcedure } from '@/trpc/init
 import { zodActivityTypes } from "@/lib/types/activities";
 import { usernameSchema } from "@/lib/validation/username";
 
-import { GetSettings, UpdateSettings, updatePersonalSelection } from "@/lib/user/settings";
+import { GetSettings, UpdateSettingsMovies, UpdateSettingsProfile } from "@/lib/user/settings";
 import { GetUserProfile, GetUserProfileMovies } from "@/lib/user/profile";
 import { SearchByUrl } from '@/lib/tmdb/search';
 import { GetProfileMovie, RemoveStatusFromProfileMovie, SetStatusInProfileMovie } from "@/lib/user/profileMovie";
@@ -15,6 +15,7 @@ import { getMovieDetails } from "@/lib/tmdb/getMovie";
 import { searchUserByName } from "@/lib/user/search";
 import { getFeaturedUsers } from "@/lib/user/featured";
 import { GetUser } from "@/lib/user/user";
+import { Movie } from "@/lib/types/movie";
 
 export const userRouter = createTRPCRouter({
 
@@ -79,13 +80,63 @@ export const userRouter = createTRPCRouter({
 
   
 
-  // profile items
-  updateSettings: protectedProcedure
+  // settings
+  getSettings: protectedProcedure 
+    .query(async ({ ctx }) => {
+      try {
+        return await GetSettings({
+          userId: ctx.user.id
+        });
+      } catch (error: unknown) {
+          if (error instanceof TRPCError) {
+              throw error;
+          }
+
+          throw new TRPCError({
+              code: "INTERNAL_SERVER_ERROR",
+              message:
+                  error instanceof Error
+                      ? error.message
+                      : "Unexpected server error",
+          });
+      }
+    }),
+
+  updateSettingsProfile: protectedProcedure
     .input(
       z.object({
         username: usernameSchema,
+        // maybe add optional tag?
         bio: z.string(),
         mood: z.string(),
+      })
+    )
+    .mutation(async ({ input, ctx }) => {
+      try {
+        return await UpdateSettingsProfile({
+          userId: ctx.user.id,
+          username: input.username,
+          bio: input.bio,
+          mood: input.mood,
+        })
+      } catch (error: unknown) {
+          if (error instanceof TRPCError) {
+              throw error;
+          }
+
+          throw new TRPCError({
+              code: "INTERNAL_SERVER_ERROR",
+              message:
+                  error instanceof Error
+                      ? error.message
+                      : "Unexpected server error",
+          });
+      }
+    }),    
+
+  updateSettingsMovies: protectedProcedure
+    .input(
+      z.object({
         obsession: z.number().min(-1),
         personalSelection: z.array(z.tuple([
           z.number().min(0).max(4), // order
@@ -101,13 +152,8 @@ export const userRouter = createTRPCRouter({
       ),
     )
     .mutation(async ({ input, ctx }) => {
-      // console.log(input.obsession);
-      // console.log(input.personalSelection);
-
       const deleteSelection: number[] = [];
       const fetchTargets: { order: number; tmdbId: number }[] = [];
-
-      let movieData: { tmdbId: number; title: string; imgUrl: string | null } | null = null;
 
       for (const [order, tmdbId] of input.personalSelection) {
         if (tmdbId === -1) {
@@ -116,46 +162,57 @@ export const userRouter = createTRPCRouter({
           fetchTargets.push({ order, tmdbId });
         }
       }
+      
+      try {
+        let movieData: Movie | null = null;
+        if (input.obsession !== -1) {
+          const movie = await getMovieDetails({ tmdbId: input.obsession });
 
-      if (input.obsession !== -1) {
-        const movie = await getMovieDetails({ tmdbId: input.obsession });
-
-        if (movie) {
-          movieData = {
-            tmdbId: movie.id,
-            title: movie.title,
-            imgUrl: movie.poster_path ?? null,
-          };
-        }
-      }
-
-      const personalSelection = await Promise.all(
-        fetchTargets.map(async ({ tmdbId, order }) => {
-          const movie = await getMovieDetails({ tmdbId });
-
-          return {
-            order,
-            movie: {
+          if (movie) {
+            movieData = {
               tmdbId: movie.id,
               title: movie.title,
               imgURL: movie.poster_path ?? null,
-            },
-          };
-        })
-      );
+            };
+          }
+        }
 
-      return await UpdateSettings({
-        userId: ctx.user.id,
-        username: input.username,
-        bio: input.bio,
-        mood: input.mood,
-        obsession: movieData,
-      }) && await updatePersonalSelection({
-        userId: ctx.user.id,
-        deleteSelection: deleteSelection,
-        personalSelection: personalSelection
-      });
+        const personalSelection = await Promise.all(
+          fetchTargets.map(async ({ tmdbId, order }) => {
+            const movie = await getMovieDetails({ tmdbId });
+
+            return {
+              order,
+              movie: {
+                tmdbId: movie.id,
+                title: movie.title,
+                imgURL: movie.poster_path ?? null,
+              },
+            };
+          })
+        );
+
+        return await UpdateSettingsMovies({
+          userId: ctx.user.id,
+          obsession: movieData,
+          deleteSelection: deleteSelection,
+          personalSelection: personalSelection
+        });
+      } catch (error: unknown) {
+          if (error instanceof TRPCError) {
+              throw error;
+          }
+
+          throw new TRPCError({
+              code: "INTERNAL_SERVER_ERROR",
+              message:
+                  error instanceof Error
+                      ? error.message
+                      : "Unexpected server error",
+          });
+      }
     }),
+
 
   getNameTaken: protectedProcedure
     .input(
@@ -224,13 +281,6 @@ export const userRouter = createTRPCRouter({
                     : "Unexpected server error",
         });
       }
-    }),
-
-  getSettings: protectedProcedure 
-    .query(async ({ ctx }) => {
-      return await GetSettings({
-        userId: ctx.user.id
-      });
     }),
 
   searchUserByName: baseProcedure 

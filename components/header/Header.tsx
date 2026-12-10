@@ -86,7 +86,7 @@ export default function Header() {
             return (
               <Link key={movie.id} href={`/movies/${slug}`} onClick={() => { setSearch(false); setDebouncedNameNow(""); setMovieName("") }}>
                 <div className="group flex flex-row px-2 pb-3 rounded-lg items-center gap-4 cursor-pointer">
-                  <div className="w-18 aspect-2/3 relative">
+                  <div className="min-w-15 md:min-w-20 aspect-2/3 relative">
                     {movie.poster_path ? (
                       <Image
                         src={`https://image.tmdb.org/t/p/w200${movie.poster_path}`}

@@ -2,9 +2,9 @@ import 'server-only'
 
 import { HydrateClient, trpc } from '@/trpc/server';
 import type { Metadata } from 'next';
+import { connection } from 'next/server';
 
 import ClientSide from './clientSide';
-import { connection } from 'next/server';
 
 export const metadata: Metadata = {
     title: "Settings",
@@ -17,12 +17,13 @@ export default async function UserPage({}: {}) {
     // add await connection or trpc context complains of cookies, maybe there is a better way of doing this?
     await connection();
     
+    // maybe add an error check on the prefetch for unauthorized or other
     await trpc.user.getSettings.prefetch();
     
     return (
-        <div className="py-40 px-20">
-            <div className="px-40">
-                <h1 className="w-full text-2xl text-start font-bold pb-6 font-notable">Settings</h1>
+        <div className="py-25 md:py-35 xl:py-40 px-8 md:px-12">
+            <div className="w-full flex flex-col items-center gap-6">
+                <h1 className="text-lg md:text-2xl font-bold font-notable">Settings</h1>
 
                 <HydrateClient>
                     <ClientSide />
