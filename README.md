@@ -1,8 +1,14 @@
 # Starduzt
 
-[![Website](https://img.shields.io/website?url=https://www.starduzt.dev/)](https://www.starduzt.dev/)
+<!-- [![Website](https://img.shields.io/website?url=https://www.starduzt.dev/)](https://www.starduzt.dev/) -->
+[https://www.starduzt.dev/](https://www.starduzt.dev/)
 
 Track what you've watched, share your favorites, and save what you still want to see, with Starduzt.
+
+
+Movie page             |  Profile page
+:-------------------------:|:-------------------------:
+![Movie page screenshot - Starduzt](/docs/movie_page_example.webp)  |  ![Profile page screenshot - Starduzt](/docs/profile_page_example.webp)
 
 
 > **Status:** early development. Features and documentation are still changing/missing.
@@ -14,6 +20,7 @@ Track what you've watched, share your favorites, and save what you still want to
 - ✨ **Community:** find other users and check out their profile.
 - 📈 **Trending:** the home page shows a sample of the movies trending right now.
 
+> **Coming Features:** The future will include series / tv shows, reviews, lists and more. If you have specific feature requests please open an issue.
 
 ## Tech
 
