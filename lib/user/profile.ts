@@ -40,7 +40,7 @@ export async function GetUserProfile({ username, } : { username: string; }) {
     "use cache";
     cacheLife("minutes");
     cacheTag(`profile-${username}`);
-    console.log("CACHE MISS:", `profile-${username}`);
+    // console.log("CACHE MISS:", `profile-${username}`);
 
     const profile = await db.orm.public.UserProfile
         .where((p) => p.username.ilike(username))
