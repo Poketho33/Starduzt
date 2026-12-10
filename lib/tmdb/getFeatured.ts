@@ -8,7 +8,7 @@ import { Movie, MovieByIdPartial } from '../types/movie';
 export async function getTrending(){
   "use cache";
   cacheLife("hours");
-  console.log("CACHE MISS:", "Home page - Trending");
+  // console.log("CACHE MISS:", "Home page - Trending");
   // await sleep(5000); // test home page loader
   
   const url = "https://api.themoviedb.org/3/trending/movie/week?include_adult=false&include_video=false&language=en-US&page=1&sort_by=popularity.desc";

@@ -12,13 +12,29 @@ const FALLBACK = {
 function limitBrightness(input: string, maxLuminosity = 0.1) {
   let c = Color(input);
 
-  // optional: soften only very saturated colors, leave muted ones alone
-  if (c.saturationl() > 40) c = c.saturationl(40);
-
-  for (let i = 0; i < 20 && c.luminosity() > maxLuminosity; i++) {
-    c = c.darken(0.08);
+  if (c.saturationl() > 40) {
+    c = c.saturationl(40);
   }
-  return c;
+
+  if (c.luminosity() <= maxLuminosity) {
+    return c;
+  }
+
+  let lo = 0;
+  let hi = 1;
+
+  for (let i = 0; i < 8; i++) {
+    const mid = (lo + hi) / 2;
+    const candidate = c.darken(mid);
+
+    if (candidate.luminosity() > maxLuminosity) {
+      lo = mid;
+    } else {
+      hi = mid;
+    }
+  }
+
+  return c.darken(hi);
 }
 
 export async function getMovieColors(backdropPath: string | null) {
@@ -27,7 +43,7 @@ export async function getMovieColors(backdropPath: string | null) {
   if (!backdropPath) return FALLBACK;
 
   try {
-    const res = await fetch(`https://image.tmdb.org/t/p/w780${backdropPath}`);
+    const res = await fetch(`https://image.tmdb.org/t/p/w300${backdropPath}`);
     if (!res.ok) throw new Error("image fetch failed");
 
     const palette = await Vibrant.from(Buffer.from(await res.arrayBuffer())).getPalette();
