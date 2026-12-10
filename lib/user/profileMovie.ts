@@ -1,3 +1,5 @@
+import "server-only";
+
 import { db } from "@/prisma";
 import { TRPCError } from "@trpc/server";
 import type { activityTypes } from "../types/activities";
