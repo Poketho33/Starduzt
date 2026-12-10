@@ -6,8 +6,11 @@ import { trpc } from "@/trpc/client";
 
 import ProfileSettings from "./ProfileSettings";
 import ProfileData from "./ProfileData";
+import ProfileMovies from "./ProfileMovies";
+import Preferences from "./Preferences";
+import { Loader } from "@/components/Loader";
 
-const TABS = ["profile", "data"] as const;
+const TABS = ["profile", "movies", "data", "preferences"] as const;
 type TabKey = (typeof TABS)[number];
 
 const isTabKey = (v: string | null): v is TabKey =>
@@ -35,7 +38,9 @@ export default function SettingsPage() {
 
     const tabRefs: Record<TabKey, React.RefObject<HTMLButtonElement | null>> = {
         profile: useRef<HTMLButtonElement>(null),
+        movies: useRef<HTMLButtonElement>(null),
         data: useRef<HTMLButtonElement>(null),
+        preferences: useRef<HTMLButtonElement>(null),
     };
 
     useEffect(() => {
@@ -50,17 +55,16 @@ export default function SettingsPage() {
     }, [activeTab, hoverTab]);
 
     if(isPending) return (
-        <div className='flex flex-col space-y-4 items-center justify-center xl:items-start pt-4 xl:pt-20'>                
-            <div className="h-8 w-8 animate-spin rounded-full border-2 border-neutral-600 border-t-transparent" />
+        <div className='flex flex-col space-y-4 items-center justify-center pt-4 xl:pt-12'>                
+            <Loader />
         </div>
     )
 
     if(!data?.userProfile) notFound();
 
     return (
-        <div className="relative">         
-            {/* Profile settings */}
-            <div className="flex justify-start gap-4 mt-4 mb-12 pb-2">
+        <div className="flex flex-col items-center">         
+            <div className="relative w-fit flex gap-2 md:gap-4 mt-4 mb-12 pb-2">
                 {TABS.map((key) => (
                     <button
                         key={key}
@@ -68,29 +72,38 @@ export default function SettingsPage() {
                         onClick={() => setActiveTab(key)}
                         onMouseEnter={() => setHoverTab(key)}
                         onMouseLeave={() => setHoverTab(null)}
-                        className={`pb-2 px-3 font-bold ${
+                        className={`pb-2 px-2 md:px-3 font-bold ${
                             activeTab === key ? "text-foreground" : "text-gray-400"
                         }`}
                     >
-                        {key.replace(/_/g, " ")}
+                        {key}
                     </button>
                 ))}
+
+                <span
+                    className="absolute bottom-0 h-[2px] transition-all duration-300 bg-secondary"
+                    style={{
+                        width: underlineStyle.width,
+                        left: underlineStyle.left,
+                    }}
+                />
             </div>
 
-            <span
-                className="absolute h-[2px] transition-all duration-300 -mt-12 bg-secondary"
-                style={{
-                    width: underlineStyle.width,
-                    left: underlineStyle.left,
-                }}
-            />
 
             {activeTab === "profile" && 
                 <ProfileSettings profile={data.userProfile} />
             }
 
+            {activeTab === "movies" && 
+                <ProfileMovies profile={data.userProfile} />
+            }
+
             {activeTab === "data" &&
                 <ProfileData />
+            }
+
+            {activeTab === "preferences" &&
+                <Preferences />
             }
         </div>
     )

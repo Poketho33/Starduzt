@@ -50,7 +50,7 @@ export default async function Sidebar({ usernamePromise }: paramsType) {
                     </div>                    
                 </div>
 
-                <p className="min-w-62.5 w-62.5 hidden lg:block font-mono text-sm leading-tight whitespace-pre-wrap break-words">
+                <p className="hidden lg:block font-mono text-sm leading-tight whitespace-pre-wrap break-words">
                     {userProfile.mood}
                 </p>
             </div>
