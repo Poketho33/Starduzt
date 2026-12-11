@@ -68,7 +68,7 @@ export async function GetUserProfile({ username, } : { username: string; }) {
                     .where((p) => p.seenAt.isNotNull())
                     .orderBy((p) => p.seenAt.desc())
                     .select("id", "favoritedAt", "rating", "seenCount")
-                    .include("movie", (m) => m.select("tmdbId", "title", "imgURL"))
+                    .include("movie", (m) => m.select("tmdbId", "title", "imgURL", "id"))
                     .limit(5),
 
                 favoriteCount: pm.where((p) => p.favoritedAt.isNotNull()).count(),
@@ -107,26 +107,19 @@ export async function GetUserProfile({ username, } : { username: string; }) {
 
     const mergedActivities = mergeRecentActivity(profile.activities, 6);
 
-    const rewatchedMovieIds = [
-        ...new Set(mergedActivities.filter((a) => a.type === "rewatched").map((a) => a.movieId)),
-    ];
 
-    const rewatches = rewatchedMovieIds.length
-        ? await db.orm.public.Activity
-            .where({ userProfileId: profile.id, type: "rewatched" })
-            .where((a) => a.movieId.in(rewatchedMovieIds))
-            .select("id", "movieId")
-            .all()
-        : [];
+    const rewatchesPassed = new Map<string | number, number>();
 
     const activities = mergedActivities.map((a) => {
         if (a.type !== "rewatched") return { ...a, rewatchNumber: null };
 
-        const forMovie = rewatches.filter((r) => r.movieId === a.movieId);
-        return {
-            ...a,
-            rewatchNumber: forMovie.filter((r) => r.id <= a.id).length,
-        };
+        const newer = rewatchesPassed.get(a.movieId) ?? 0;
+        rewatchesPassed.set(a.movieId, newer + 1);
+
+        const forMovie = profile.profileMovies.seen.find((m) => m.movie?.id === a.movieId);
+        if (!forMovie) return { ...a, rewatchNumber: null };
+        
+        return { ...a, rewatchNumber: forMovie.seenCount - newer - 1 };
     });
 
     return { 
@@ -161,20 +154,11 @@ type GetUserProfileMoviesProps = {
 const PAGE_SIZE = 36;
 
 export async function GetUserProfileMovies({ username, page, select, order }: GetUserProfileMoviesProps) {
-    const profile = await db.orm.public.UserProfile
-        .where((p) => p.username.ilike(username))
-        .select("id")
-        .first();
 
-    if (!profile) {
-        throw new TRPCError({
-            code: "NOT_FOUND",
-            message: "User not found",
-        });
-    }
+    // no check for profile existing, it should be impossible to not have a profile and have a session, but maybe re-add later
 
     let query = db.orm.public.ProfileMovie
-        .where((pm) => pm.userProfileId.eq(profile.id));
+        .where((pm) => pm.userProfile.some((p) => p.username.ilike(username)))
 
     select.map((s) => {
         switch(s){
@@ -236,7 +220,6 @@ export async function GetUserProfileMovies({ username, page, select, order }: Ge
     ]); 
 
     return { 
-        success: true,
         pageCount: Math.max(1, Math.ceil(total.total / PAGE_SIZE)),
         movies: movies.filter(hasMovie).map(({ seenAt, favoritedAt, ...m }) => ({
             ...m,

@@ -4,7 +4,7 @@ import { baseProcedure, createTRPCRouter } from '../init';
 import { getMovieDetails, getMovieCredits, getMovieLogo, getMovieVideos, getMovieCollection, getMovieAvailability, searchMovieByName } from '@/lib/tmdb/getMovie';
 import { getMovieColors } from "@/lib/tmdb/getColors";
 import { getTrending } from "@/lib/tmdb/getFeatured";
-import { TRPCError } from "@trpc/server";
+import { runProcedure } from "@/lib/validation/trycatch";
 
 export const tmdbRouter = createTRPCRouter({
     // Search
@@ -13,7 +13,7 @@ export const tmdbRouter = createTRPCRouter({
             query: z.string().min(1, "Movie name is required")
         }))
         .query(async ({ input }) => {
-            return await searchMovieByName({ title: input.query });
+            return await runProcedure(() => searchMovieByName({ title: input.query }));
         }),
         
     // Get
@@ -22,13 +22,15 @@ export const tmdbRouter = createTRPCRouter({
             query: z.int().positive()
         }))
         .query(async ({ input }) => {
-            const movieDetails = await getMovieDetails({ tmdbId: input.query })
-            const colors = await getMovieColors(movieDetails.backdrop_path);
-
-            return {
-                ...movieDetails,
-                colors,
-            };
+            return await runProcedure(async () => {
+                const movieDetails = await getMovieDetails({ tmdbId: input.query })
+                const colors = await getMovieColors(movieDetails.backdrop_path);
+    
+                return {
+                    ...movieDetails,
+                    colors,
+                };
+            });
         }),
 
     getCollection: baseProcedure
@@ -36,7 +38,7 @@ export const tmdbRouter = createTRPCRouter({
             query: z.int().positive()
         }))
         .query(async ({ input }) => {
-            return getMovieCollection({ collectionId: input.query })
+            return await runProcedure(() => getMovieCollection({ collectionId: input.query }));
         }),
 
     // Crew
@@ -45,7 +47,7 @@ export const tmdbRouter = createTRPCRouter({
             query: z.int().positive()
         }))
         .query(async ({ input }) => {
-            return getMovieCredits({ tmdbId: input.query })
+            return await runProcedure(() => getMovieCredits({ tmdbId: input.query }));
         }),
 
     getLogo: baseProcedure
@@ -53,12 +55,7 @@ export const tmdbRouter = createTRPCRouter({
             query: z.int().positive()
         }))
         .query(async ({ input }) => {
-            try {
-                return await getMovieLogo({ tmdbId: input.query });
-            } catch (error) {
-                console.error("getLogo failed", input.query, error);
-                return null;
-            }
+            return await runProcedure(() => getMovieLogo({ tmdbId: input.query }));
         }),
 
     getVideos: baseProcedure
@@ -66,7 +63,7 @@ export const tmdbRouter = createTRPCRouter({
             query: z.int().positive()
         }))
         .query(async ({ input }) => {
-            return getMovieVideos({ tmdbId: input.query })
+            return await runProcedure(() => getMovieVideos({ tmdbId: input.query }));
         }),
 
     // Availability
@@ -75,10 +72,10 @@ export const tmdbRouter = createTRPCRouter({
             query: z.int().positive(),
         }))
         .query(async ({ input }) => {
-            return getMovieAvailability({ tmdbId: input.query })
+            return await runProcedure(() => getMovieAvailability({ tmdbId: input.query }));
         }),
 
     getTrending: baseProcedure.query(async () => {
-        return getTrending();
+        return await runProcedure(() => getTrending());
     }),
 });

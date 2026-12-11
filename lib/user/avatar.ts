@@ -8,7 +8,7 @@ type Props = {
 }
 
 export async function updateAvatarUrl({ userId, imageUrl } : Props){
-    await db.orm.public.UserProfile
+    return await db.orm.public.UserProfile
         .where({ userId: userId, })
         .update({ image: imageUrl});
 }

@@ -3,19 +3,19 @@ import { protectedProcedure, createTRPCRouter, baseProcedure } from '@/trpc/init
 
 import { zodActivityTypes } from "@/lib/types/activities";
 import { usernameSchema } from "@/lib/validation/username";
+import { runProcedure } from "@/lib/validation/trycatch";
+
+import type { Movie } from "@/lib/types/movie";
 
 import { GetSettings, UpdateSettingsMovies, UpdateSettingsProfile } from "@/lib/user/settings";
 import { GetUserProfile, GetUserProfileMovies } from "@/lib/user/profile";
-import { SearchByUrl } from '@/lib/tmdb/search';
 import { GetProfileMovie, RemoveStatusFromProfileMovie, SetStatusInProfileMovie } from "@/lib/user/profileMovie";
 import { GetNameTaken } from "@/lib/user/name";
-import { TRPCError } from "@trpc/server";
 import { zodMovieSortingOrderTypes, zodMovieSortingSelectTypes } from "@/lib/types/movieSorting";
 import { getMovieDetails } from "@/lib/tmdb/getMovie";
 import { searchUserByName } from "@/lib/user/search";
 import { getFeaturedUsers } from "@/lib/user/featured";
 import { GetUser } from "@/lib/user/user";
-import { Movie } from "@/lib/types/movie";
 
 export const userRouter = createTRPCRouter({
 
@@ -32,12 +32,8 @@ export const userRouter = createTRPCRouter({
       )
     )
     .mutation(async ({ input, ctx }) => {
-        // get movie title and img url
-        const url = `https://api.themoviedb.org/3/movie/${encodeURIComponent(input.tmdbId)}`;
-
-        const movie = await SearchByUrl({
-          tmdbUrl: url,
-        });
+      return await runProcedure(async () => {
+        const movie = await getMovieDetails({ tmdbId: input.tmdbId });
 
         return await SetStatusInProfileMovie({
           userId: ctx.user.id,
@@ -47,9 +43,9 @@ export const userRouter = createTRPCRouter({
           updateType: input.updateType,
           rating: input.rating,
         });
+      });
     }),
 
-  // Profile Movies (favorite, watchlist, seen etc.)
   getProfileMovie: protectedProcedure
     .input(
       z.object({
@@ -57,10 +53,7 @@ export const userRouter = createTRPCRouter({
       })
     )
     .query(async ({ input, ctx }) => {
-        return await GetProfileMovie({
-          userId: ctx.user.id,
-          movieTMDBId: input.tmdbId,
-        });
+      return await runProcedure(() =>  GetProfileMovie({ userId: ctx.user.id, movieTMDBId: input.tmdbId }));
     }),
 
   removeStatusFromProfileMovie: protectedProcedure
@@ -71,11 +64,7 @@ export const userRouter = createTRPCRouter({
       })
     )
     .mutation(async ({ input, ctx }) => {
-      return await RemoveStatusFromProfileMovie({
-        userId: ctx.user.id,
-        movieTMDBId: input.tmdbId,
-        updateType: input.updateType,
-      });
+      return await runProcedure(() => RemoveStatusFromProfileMovie({ userId: ctx.user.id, movieTMDBId: input.tmdbId, updateType: input.updateType }));
     }),
 
   
@@ -83,23 +72,7 @@ export const userRouter = createTRPCRouter({
   // settings
   getSettings: protectedProcedure 
     .query(async ({ ctx }) => {
-      try {
-        return await GetSettings({
-          userId: ctx.user.id
-        });
-      } catch (error: unknown) {
-          if (error instanceof TRPCError) {
-              throw error;
-          }
-
-          throw new TRPCError({
-              code: "INTERNAL_SERVER_ERROR",
-              message:
-                  error instanceof Error
-                      ? error.message
-                      : "Unexpected server error",
-          });
-      }
+      return await runProcedure(() => GetSettings({ userId: ctx.user.id }));
     }),
 
   updateSettingsProfile: protectedProcedure
@@ -112,26 +85,7 @@ export const userRouter = createTRPCRouter({
       })
     )
     .mutation(async ({ input, ctx }) => {
-      try {
-        return await UpdateSettingsProfile({
-          userId: ctx.user.id,
-          username: input.username,
-          bio: input.bio,
-          mood: input.mood,
-        })
-      } catch (error: unknown) {
-          if (error instanceof TRPCError) {
-              throw error;
-          }
-
-          throw new TRPCError({
-              code: "INTERNAL_SERVER_ERROR",
-              message:
-                  error instanceof Error
-                      ? error.message
-                      : "Unexpected server error",
-          });
-      }
+      return await runProcedure(() => UpdateSettingsProfile({ userId: ctx.user.id, username: input.username, bio: input.bio, mood: input.mood }));
     }),    
 
   updateSettingsMovies: protectedProcedure
@@ -152,18 +106,18 @@ export const userRouter = createTRPCRouter({
       ),
     )
     .mutation(async ({ input, ctx }) => {
-      const deleteSelection: number[] = [];
-      const fetchTargets: { order: number; tmdbId: number }[] = [];
+      return await runProcedure(async () => {
+        const deleteSelection: number[] = [];
+        const fetchTargets: { order: number; tmdbId: number }[] = [];
 
-      for (const [order, tmdbId] of input.personalSelection) {
-        if (tmdbId === -1) {
-          deleteSelection.push(order);
-        } else {
-          fetchTargets.push({ order, tmdbId });
+        for (const [order, tmdbId] of input.personalSelection) {
+          if (tmdbId === -1) {
+            deleteSelection.push(order);
+          } else {
+            fetchTargets.push({ order, tmdbId });
+          }
         }
-      }
-      
-      try {
+    
         let movieData: Movie | null = null;
         if (input.obsession !== -1) {
           const movie = await getMovieDetails({ tmdbId: input.obsession });
@@ -198,19 +152,7 @@ export const userRouter = createTRPCRouter({
           deleteSelection: deleteSelection,
           personalSelection: personalSelection
         });
-      } catch (error: unknown) {
-          if (error instanceof TRPCError) {
-              throw error;
-          }
-
-          throw new TRPCError({
-              code: "INTERNAL_SERVER_ERROR",
-              message:
-                  error instanceof Error
-                      ? error.message
-                      : "Unexpected server error",
-          });
-      }
+      });
     }),
 
 
@@ -221,7 +163,7 @@ export const userRouter = createTRPCRouter({
       })
     )
     .query(async ({ input, ctx }) => {
-      return await GetNameTaken({ username: input.username, userId: ctx.user.id });
+      return await runProcedure(() => GetNameTaken({ username: input.username, userId: ctx.user.id }));
     }),
 
   
@@ -233,21 +175,7 @@ export const userRouter = createTRPCRouter({
       })
     )
     .query(async ({ input }) => {
-      try {
-        return await GetUserProfile({ username: input.username });        
-      } catch (error: unknown) {
-          if (error instanceof TRPCError) {
-              throw error;
-          }
-
-          throw new TRPCError({
-              code: "INTERNAL_SERVER_ERROR",
-              message:
-                  error instanceof Error
-                      ? error.message
-                      : "Unexpected server error",
-          });
-      }
+      return await runProcedure(() => GetUserProfile({ username: input.username }));       
     }),
 
   getUserProfileMovies: baseProcedure
@@ -261,26 +189,7 @@ export const userRouter = createTRPCRouter({
       })
     )
     .query(async ({ input }) => {
-      try {
-        return await GetUserProfileMovies({
-          username: input.username,
-          page: input.page,
-          select: input.select,
-          order: input.order,
-        }); 
-      } catch (error) {
-        if (error instanceof TRPCError) {
-            throw error;
-        }
-
-        throw new TRPCError({
-            code: "INTERNAL_SERVER_ERROR",
-            message:
-                error instanceof Error
-                    ? error.message
-                    : "Unexpected server error",
-        });
-      }
+      return await runProcedure(() => GetUserProfileMovies({ username: input.username, page: input.page, select: input.select, order: input.order }));
     }),
 
   searchUserByName: baseProcedure 
@@ -290,33 +199,17 @@ export const userRouter = createTRPCRouter({
       })
     )
     .query(async ({ input }) => {
-      try {
-        return await searchUserByName({
-          username: input.username,
-        }); 
-      } catch (error) {
-        if (error instanceof TRPCError) {
-            throw error;
-        }
-
-        throw new TRPCError({
-            code: "INTERNAL_SERVER_ERROR",
-            message:
-                error instanceof Error
-                    ? error.message
-                    : "Unexpected server error",
-        });
-      }
+      return await runProcedure(() => searchUserByName({ username: input.username }));
     }),
 
 
   getFeatured: baseProcedure.query(async () => {
-      return getFeaturedUsers();
+      return await runProcedure(() => getFeaturedUsers());
     }),
 
   getUser: protectedProcedure
     .query(async ({ ctx }) => {
-      return await GetUser({ userId: ctx.user.id });
+      return await runProcedure(() => GetUser({ userId: ctx.user.id }));
     }),
 
 });
