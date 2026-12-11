@@ -15,10 +15,10 @@ export async function getTrending(){
   const data = await SearchByUrl({ tmdbUrl: url });
 
   return {
-      results: data.results.map((m: MovieByIdPartial) => ({
-        tmdbId: m.id,
-        imgURL: m.poster_path,
-        title: m.title,
-      }) as Movie),
+    results: data.results.map((m: MovieByIdPartial) => ({
+      tmdbId: m.id,
+      imgURL: m.poster_path,
+      title: m.title,
+    }) as Movie),
   };
 }

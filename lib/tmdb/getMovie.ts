@@ -2,10 +2,10 @@ import 'server-only'
 
 import { cacheLife } from "next/cache";
 import { SearchByUrl } from "./search";
-import { Collection, Credits, MovieByIdPartial, MovieLogo, TMDBVideo } from '../types/movie';
+import { Collection, Credits, Movie, MovieByIdPartial, MovieLogo, TMDBVideo } from '../types/movie';
 
 // test suspense and cache, remove later
-export const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+// export const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 
 export async function searchMovieByName({ title } : { title: string }){

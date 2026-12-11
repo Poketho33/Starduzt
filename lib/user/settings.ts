@@ -182,7 +182,6 @@ export async function GetSettings({
     }
 
     return { 
-        success: true,
         userProfile: {
             ...profile,
             personalSelection: profile.personalSelection.filter(hasMovie),
