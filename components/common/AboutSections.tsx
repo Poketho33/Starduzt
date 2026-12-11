@@ -2,8 +2,10 @@
 
 import Image from 'next/image';
 import type { Collection, Credits, MovieLogoPartial, TMDBVideo } from "@/lib/types/movie";
-import { use, useEffect, useState } from 'react';
+import { use, useLayoutEffect, useState } from 'react';
+
 import MovieCard from '../MovieCard';
+import { ArrowSVG } from '../commonSVG';
 
 
 type LogoProps = {
@@ -108,12 +110,6 @@ type VideosProps = {
 export function Videos({ movieVideosPromise }: VideosProps) {
     const videos = use(movieVideosPromise);
 
-    // add nonce so yt embed iframe is always fresh, otherwise a low res image was shown on back click
-    const [nonce, setNonce] = useState(0);
-    useEffect(() => {
-        setNonce((n) => n + 1);
-    }, []);
-
     const trailer =
         videos.find(
             (vid: TMDBVideo) =>
@@ -125,9 +121,14 @@ export function Videos({ movieVideosPromise }: VideosProps) {
                 vid.type === "Trailer"
         );
 
+    const [hasClicked, setHasClicked] = useState(false);
     const [selectedKey, setSelectedKey] = useState<string | null>(null);
     const selected =
         videos.find((v: TMDBVideo) => v.key === selectedKey) ?? trailer ?? null;
+
+    useLayoutEffect(() => {
+        return () => setHasClicked(false);
+    }, [])
 
     if(videos.length === 0) return (
         <div className='h-50 w-full flex items-center justify-center'>
@@ -143,13 +144,31 @@ export function Videos({ movieVideosPromise }: VideosProps) {
             <div className="grid grid-rows-[1fr_14rem] sm:grid-rows-[1fr] sm:grid-cols-[1fr_8rem] md:grid-cols-[1fr_10rem] lg:grid-cols-[1fr_14remx] xl:grid-cols-[1fr_18rem] 2xl:grid-cols-[1fr_20rem] gap-y-6 gap-x-8 lg:gap-x-12">
                 {selected ?
                     <div className="aspect-video w-full min-w-0">
-                        <iframe
-                            key={`${selected.key}-${nonce}`}
-                            className="h-full w-full rounded-xl"
-                            src={`https://www.youtube-nocookie.com/embed/${selected.key}?autoplay=0&playsinline=1`}
-                            title={selected.name}
-                            allowFullScreen
-                        />
+                        {hasClicked &&
+                            <iframe
+                                key={selected.key}
+                                className="size-full rounded-xl"
+                                src={`https://www.youtube-nocookie.com/embed/${selected.key}?autoplay=1&playsinline=1`}
+                                title={selected.name}
+                                allowFullScreen
+                            />
+                        }
+                        {!hasClicked &&
+                            <button className="relative size-full rounded-xl overflow-hidden" onClick={() => setHasClicked(true)}>
+                                <Image
+                                    fill
+                                    sizes="18rem"
+                                    title={selected.name}
+                                    src={`https://img.youtube.com/vi/${selected.key}/maxresdefault.jpg`}
+                                    alt={selected.name}
+                                    unoptimized
+                                />
+                                <div className="absolute top-1/2 left-1/2 -translate-1/2 size-20 bg-black/20 rounded-full p-4 fill-foreground">
+                                    <ArrowSVG />
+                                </div>
+                            </button>
+
+                        }
 
                         <h2 className="mt-1 line-clamp-1 text-base md:text-xl font-bold">{selected.name}</h2>
                     </div>
