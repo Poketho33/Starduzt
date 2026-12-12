@@ -29,7 +29,7 @@ export function Logo({ movieLogoPromise, movieTitle }: LogoProps) {
             }}
         >
             <Image
-                src={`https://image.tmdb.org/t/p/w400${logo.file_path}`}
+                src={`https://image.tmdb.org/t/p/w500${logo.file_path}`}
                 alt={`${movieTitle} logo`}
                 fill
                 sizes="350px"
@@ -141,7 +141,7 @@ export function Videos({ movieVideosPromise }: VideosProps) {
             {!trailer && <p>No trailer found.</p>}
 
 
-            <div className="grid grid-rows-[1fr_14rem] sm:grid-rows-[1fr] sm:grid-cols-[1fr_8rem] md:grid-cols-[1fr_10rem] lg:grid-cols-[1fr_14remx] xl:grid-cols-[1fr_18rem] 2xl:grid-cols-[1fr_20rem] gap-y-6 gap-x-8 lg:gap-x-12">
+            <div className="grid grid-rows-[1fr_14rem] sm:grid-rows-[1fr] sm:grid-cols-[1fr_8rem] md:grid-cols-[1fr_10rem] lg:grid-cols-[1fr_14rem] xl:grid-cols-[1fr_18rem] 2xl:grid-cols-[1fr_20rem] gap-y-6 gap-x-8 lg:gap-x-12">
                 {selected ?
                     <div className="aspect-video w-full min-w-0">
                         {hasClicked &&
@@ -157,7 +157,7 @@ export function Videos({ movieVideosPromise }: VideosProps) {
                             <button className="relative size-full rounded-xl overflow-hidden" onClick={() => setHasClicked(true)}>
                                 <Image
                                     fill
-                                    sizes="18rem"
+                                    sizes="(max-width: 639px) 100vw, (max-width: 767px) calc(100vw - 8rem - 2rem), (max-width: 1023px) calc(100vw - 10rem - 2rem), (max-width: 1279px) calc(100vw - 14rem - 3rem), (max-width: 1535px) calc(100vw - 18rem - 2rem), calc(100vw - 20rem - 2rem)"
                                     title={selected.name}
                                     src={`https://img.youtube.com/vi/${selected.key}/maxresdefault.jpg`}
                                     alt={selected.name}
@@ -183,7 +183,7 @@ export function Videos({ movieVideosPromise }: VideosProps) {
                                 <div className="min-w-30 w-30 sm:w-full aspect-video relative" onClick={() => setSelectedKey(video.key)}>
                                     <Image
                                         fill
-                                        sizes="18rem"
+                                        sizes="(max-width: 639px) 120px, (max-width: 767px) 128px, (max-width: 1023px) 160px, (max-width: 1279px) 224px, (max-width: 1535px) 288px, 320px"
                                         title={video.name}
                                         src={`https://img.youtube.com/vi/${video.key}/mqdefault.jpg`}
                                         alt={video.name}
@@ -192,6 +192,7 @@ export function Videos({ movieVideosPromise }: VideosProps) {
                                                 ? "cursor-pointer rounded-xl border-4 border-white"
                                                 : "cursor-pointer rounded-xl"
                                         }
+                                        fetchPriority="low"
                                         unoptimized
                                     />
                                 </div>
@@ -216,7 +217,7 @@ export function CoreCast({ movieCreditsPromise } : CreditsProps ) {
 
     if(cast.length === 0) {
         return (
-            <div className="h-[100px] flex items-center justify-center">
+            <div className="h-25 flex items-center justify-center">
                 <p className="-mt-6">Seems like this movie doesn't feature a cast...</p>
             </div>
         )
@@ -228,18 +229,16 @@ export function CoreCast({ movieCreditsPromise } : CreditsProps ) {
                 .slice(0, 5)
                 .map(c => (
                     <div key={c.credit_id} className='flex items-center flex-col gap-2 max-w-20 lg:max-w-30'>
-                        <div className="size-20 lg:size-30 overflow-hidden rounded-full inset-0 flex items-center justify-center">
+                        <div className="relative size-20 lg:size-30 overflow-hidden rounded-full">
                             {c.profile_path ? (
-                                <div className="relative size-[125px]">
-                                    <Image
-                                        src={`https://image.tmdb.org/t/p/w200${c.profile_path}`}
-                                        alt={c.name}
-                                        fill
-                                        sizes='125px'
-                                        className='object-cover object-[0_20%]'
-                                        unoptimized
-                                    />
-                                </div>
+                                <Image
+                                    src={`https://image.tmdb.org/t/p/w185${c.profile_path}`}
+                                    alt={c.name}
+                                    fill
+                                    sizes="(max-width: 1023px) 100px, 120px"
+                                    className='object-cover object-[0_20%]'
+                                    unoptimized
+                                />
                             ) : (
                                 <div className="w-full h-full flex items-center justify-center bg-gray-600 text-black text-xs select-none">
                                     No Image

@@ -18,7 +18,7 @@ export default async function UserPage({}: {}) {
     await connection();
     
     // maybe add an error check on the prefetch for unauthorized or other
-    await trpc.user.getSettings.prefetch();
+    await trpc.settings.getSettings.prefetch();
     
     return (
         <div className="py-25 md:py-35 xl:py-40 px-8 md:px-12">

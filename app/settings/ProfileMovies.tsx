@@ -28,7 +28,7 @@ type ProfileFormProps = {
 
 
 export default function ProfileMovies({ profile }: {profile: ProfileFormProps}) { 
-    const TRPC_UPDATE_SETTINGS = trpc.user.updateSettingsMovies.useMutation();
+    const TRPC_UPDATE_SETTINGS = trpc.settings.updateSettingsMovies.useMutation();
 
     const canSubmit = !TRPC_UPDATE_SETTINGS.isPending;
     

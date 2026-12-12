@@ -90,7 +90,7 @@ export default function SeenButton({ seen, seenCount, onToggle, onLongPress } : 
                 {seen && seenCount > 1 &&
                     <div className="absolute -bottom-2 -right-2 size-7">
                         <div 
-                            className={`fill-secondary ${rewatchAnimation === "enter" ? "animate-rewatchRotate" : "group-hover:rotate-45 group-hover:scale-105 duration-300 transition-all"}`}
+                            className={`fill-secondary stroke-foreground ${rewatchAnimation === "enter" ? "animate-rewatchRotate" : "group-hover:rotate-45 group-hover:scale-105 duration-300 transition-all"}`}
                             onAnimationEnd={() => {
                                 if (rewatchAnimation === "enter") {
                                     setRewatchAnimation("idle");

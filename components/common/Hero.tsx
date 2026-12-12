@@ -5,6 +5,7 @@ import Image from "next/image";
 
 import UserMovieButtons from "./UserMovieButtons";
 import { useEffect } from "react";
+import { imageLoaderBackdrop, imageLoaderPoster } from "@/lib/tmdb/imageLoader";
 
 export function formatRuntime(minutes?: number) {
     if (!minutes || minutes <= 0) return null;
@@ -38,13 +39,15 @@ export default function Collection({ movie }: Props) {
             {movie.backdrop_path && (
                 <div className="relative h-[35vh] w-full select-none overflow-hidden md:absolute md:inset-0 md:h-full after:absolute after:inset-0 after:bg-linear-to-t md:after:bg-linear-to-r after:from-background after:from-0% md:after:from-20% after:to-transparent after:to-60%">
                     <Image
-                        src={`https://image.tmdb.org/t/p/w1920${movie.backdrop_path}`}
+                        loader={imageLoaderBackdrop}
+                        src={movie.backdrop_path}
                         alt={`${movie.title} backdrop`}
                         fill
+                        sizes="100vw"
                         className='object-cover'
                         priority
                         fetchPriority='high'
-                        unoptimized
+                        
                     />
                     
                 </div>
@@ -74,17 +77,18 @@ export default function Collection({ movie }: Props) {
                 </div>
                 
                 {movie.poster_path ? (
-                    <div className="relative min-w-25 w-42 aspect-2/3 rounded-xl -mt-3 overflow-hidden md:hidden shadow-[6px_6px_30px_4px] shadow-secondary/35">
+                    <div className="relative min-w-25 w-42 aspect-2/3 rounded-xl -mt-3 overflow-hidden md:hidden shadow-[0px_0px_20px_6px] shadow-secondary/35">
                         <Image
-                            src={`https://image.tmdb.org/t/p/w300${movie.poster_path}`}
+                            loader={imageLoaderPoster}
+                            src={movie.poster_path}
                             alt={`${movie.title} poster`}
                             fill
+                            sizes="168px"
                             className='object-contain'
-                            unoptimized
                         />
                     </div>
                 ) : (
-                    <div className="w-75 aspect-2/3 flex items-center justify-center text-gray-400 text-xs select-none absolute top-0 left-0">
+                    <div className="min-w-25 w-42 aspect-2/3 flex items-center justify-center text-gray-400 text-xs select-none absolute top-0 left-0">
                         No Image
                     </div>
                 )}

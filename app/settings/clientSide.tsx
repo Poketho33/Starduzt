@@ -18,7 +18,7 @@ const isTabKey = (v: string | null): v is TabKey =>
 
 
 export default function SettingsPage() { 
-    const { data, isPending } = trpc.user.getSettings.useQuery();
+    const { data, isPending } = trpc.settings.getSettings.useQuery();
 
     const pathname = usePathname();
     const searchParams = useSearchParams();
