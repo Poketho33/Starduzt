@@ -18,7 +18,7 @@ type Props = {
     movie: MovieByIdPartial;
 };
 
-export default function Collection({ movie }: Props) {
+export default function Hero({ movie }: Props) {
     const year = movie.release_date ? movie.release_date.split("-")[0] : "N/A";
     const runtimeFormatted = formatRuntime(movie.runtime);
 

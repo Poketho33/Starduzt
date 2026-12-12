@@ -39,7 +39,7 @@ export async function generateMetadata({ params }: Props, ): Promise<Metadata> {
   };
 }
 
-const getMovie = cache(async (id: number) => {
+export const getMovie = cache(async (id: number) => {
     try {
         return (await trpc.tmdb.getMovieDetails({ query: id })) as MovieByIdPartial;
     } catch (e) {
