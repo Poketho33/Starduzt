@@ -9,7 +9,7 @@ import type { Movie } from "@/lib/types/movie";
 import { GetSettings, UpdateSettingsMovies, UpdateSettingsProfile } from "@/lib/user/settings";
 import { GetNameTaken } from "@/lib/user/name";
 import { getMovieDetails } from "@/lib/tmdb/getMovie";
-import { DeleteUser } from "@/lib/user/profileData";
+// import { DeleteUser } from "@/lib/user/profileData";
 
 
 export const settingsRouter = createTRPCRouter({
