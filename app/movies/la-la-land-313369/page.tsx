@@ -3,10 +3,19 @@ import 'server-only';
 import { getMovie } from '../[slug]/page';
 import { trpc } from "@/trpc/server";
 
-import MovieTabs from '@/components/common/MovieTabs';
+import { Limelight } from 'next/font/google';
 
+import CustomMovieTabs from './MovieTabs';
 import CustomHero from './Hero';
+import Starfield from './StarField';
+import MadeBy from './MadeBy';
 
+
+const limelight = Limelight({
+    variable: "--font-limelight",
+    subsets: ["latin"],
+    weight: ["400"]
+});
 
 export default async function MoviePage() {
     const id = 313369; // TMDBId
@@ -14,24 +23,21 @@ export default async function MoviePage() {
 
     // promises
     const movieCreditsPromise = trpc.tmdb.getCredits({ query: id });
-    const movieLogoPromise = trpc.tmdb.getLogo({ query: id });
     const movieVideosPromise = trpc.tmdb.getVideos({ query: id });
-    
-    let movieCollectionPromise = null;
-    if (movieDetails.belongs_to_collection != null) {
-        movieCollectionPromise = trpc.tmdb.getCollection({ 
-            query: movieDetails.belongs_to_collection.id 
-        });
-    }
 
     return (
-        <div className="relative">
+        <div className={`relative ${limelight.variable}`}>
+            <Starfield count={50} />
+        
+
             <CustomHero movie={movieDetails} />
 
-            <MovieTabs movieDetails={movieDetails} 
-                movieCreditsPromise={movieCreditsPromise} movieLogoPromise={movieLogoPromise} 
-                movieVideosPromise={movieVideosPromise} movieCollectionPromise={movieCollectionPromise}
+            <CustomMovieTabs movieDetails={movieDetails} 
+                movieCreditsPromise={movieCreditsPromise}
+                movieVideosPromise={movieVideosPromise}
             />
+
+            <MadeBy />
         </div>
     );
 }

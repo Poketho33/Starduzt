@@ -4,20 +4,11 @@ import { useEffect } from "react";
 
 import type { Genre, MovieByIdPartial } from "@/lib/types/movie";
 
-// custom font
-import { Limelight } from "next/font/google";
-
 import { StarSVG } from "@/components/commonSVG";
 import { formatRuntime } from "@/components/common/Hero";
 
 import { HeroCharactersSVG, HeroLamppostSVG } from "./HeroSVG";
 import UserMovieButtons from "./UserMovieButtons";
-
-const limelight = Limelight({
-    variable: "--font-limelight",
-    subsets: ["latin"],
-    weight: ["400"]
-});
 
 
 
@@ -33,36 +24,47 @@ export default function Hero({ movie }: Props) {
     useEffect(() => {
         document.documentElement.style.setProperty(
             "--secondary",
-            "#4a3c77"
+            "#6d52a4"
         );
         document.documentElement.style.setProperty(
             "--tertiary",
-            "#656565"
+            "#3C3938"
         );
     }, []);
     
     return (
         <div className="">
-            <div className="md:h-[65vh] pt-15 md:pt-0 md:flex md:flex-col md:justify-end bg-secondary">
+            <div className="md:h-[65vh] pt-15 md:pt-0 md:flex md:flex-col md:justify-end">
 
                 <div className="size-full flex justify-between items-start md:items-end px-12 overflow-hidden">
-                    <div className="w-2/5 relative flex flex-col justify-end text-[#F0E5C9]">
+                    <div className="w-2/5 relative flex flex-col justify-end text-foreground">
                         <h2 className="pb-2">{movie.tagline}</h2>
-                        <h1 className={`${limelight.className} text-xl sm:text-2xl md:text-3xl xl:text-8xl line-clamp-3 mb-4 pb-1 overflow-hidden`}>{movie.title}</h1>
+                        <h1 style={{ fontFamily: "var(--font-limelight)" }} className={`text-xl sm:text-2xl md:text-3xl xl:text-8xl line-clamp-3 mb-4 pb-1 overflow-hidden`}>{movie.title}</h1>
                     </div>
                     
                     <div className="w-3/5 h-full relative">
-                        <div className="w-9/10 aspect-square absolute bg-[#F0E5C9] right-30 -bottom-50 rounded-full z-10"></div>
-                        <div className="w-14 aspect-319/39 absolute z-20 right-70 -bottom-1 fill-[#3C3938]">
+                        <div className="w-9/10 aspect-square absolute bg-secondary brightness-75 right-30 -bottom-50 rounded-full z-10"></div>
+
+
+                        <div className="w-14 aspect-319/39 absolute z-20 right-70 -bottom-1 fill-foreground">
                             <HeroLamppostSVG />
                         </div>
-                        <div className="w-50 aspect-square absolute z-19 right-53 bottom-80 bg-secondary/10 rounded-full animate-pulse"></div>
+                        <div className="w-50 aspect-square absolute z-19 right-53 bottom-80 bg-foreground/10 rounded-full animate-pulse"></div>
 
-                        <div className="w-80 aspect-square absolute z-21 right-110 -bottom-1 fill-[#3C3938]">
+                        <div className="w-80 aspect-square absolute z-21 right-110 -bottom-1 fill-foreground">
                             <HeroCharactersSVG />
                         </div>
 
-                        <div className="w-10 items-end absolute fill-[#F0E5C9] right-26 bottom-8 z-9 flex flex-col gap-2">
+                        <div className="w-12 items-end absolute fill-foreground left-23 bottom-124 z-12 flex flex-col">
+                            <div className="w-6 aspect-square rounded-full">
+                                <StarSVG />
+                            </div>
+                            <div className="w-6 aspect-square rounded-full mr-5">
+                                <StarSVG />
+                            </div>
+                        </div>
+
+                        <div className="w-10 items-end absolute fill-foreground right-26 bottom-8 z-9 flex flex-col gap-2">
                             <div className="w-7 aspect-square rounded-full">
                                 <StarSVG />
                             </div>
@@ -71,7 +73,7 @@ export default function Hero({ movie }: Props) {
                             </div>
                         </div>
 
-                        <div className="w-10 aspect-140/58 absolute stroke-8 stroke-[#3C3938] fill-none right-80 bottom-135 z-22">
+                        <div className="w-10 aspect-140/58 absolute stroke-8 stroke-foreground fill-none right-80 bottom-135 z-22">
                             <svg viewBox="0 0 58 140" xmlns="http://www.w3.org/2000/svg">
                                 <path 
                                     d="M31.8759 87.526C-23.5732 118.934 18.7248 167.302 51.9018 100.992C52.3759 100.045 52.6375 98.9495 52.6375 97.8899L52.6375 12C52.6375 8.13401 49.5035 5 45.6375 5H43.5514C39.7193 5 36.5995 8.08127 36.5519 11.9131L35.6902 81.2804C35.658 83.8759 34.1344 86.2467 31.8759 87.526Z"
@@ -80,21 +82,20 @@ export default function Hero({ movie }: Props) {
                         </div>
                     </div>
                 </div>
-
-
             </div>
 
-            <div className="py-15 px-12 md:flex md:flex-col gap-6 bg-[#F0E5C9] text-[#3C3938]">
+            <div className="py-15 px-12 md:flex md:flex-col gap-6 text-foreground relative">
+
                 <div className="flex justify-between">
-                    <p className={`${limelight.className} text-2xl`}>
+                    <p style={{ fontFamily: "var(--font-limelight)" }} className={` text-2xl`}>
                         / {year}
                         {runtimeFormatted ? ` • ${runtimeFormatted}` : ""}
                     </p>
                     <div className="flex">
-                        <div className="w-10 h-1/2 bg-yellow-400"></div>
-                        <div className="w-10 h-1/2 bg-red-400"></div>
-                        <div className="w-10 h-1/2 bg-blue-400"></div>
-                        <div className="w-10 h-1/2 bg-green-400"></div>
+                        <div className="w-10 h-1/3 bg-yellow-400"></div>
+                        <div className="w-10 h-1/3 bg-red-400"></div>
+                        <div className="w-10 h-1/3 bg-blue-400"></div>
+                        <div className="w-10 h-1/3 bg-green-400"></div>
                     </div>
                 </div>
 

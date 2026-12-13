@@ -81,25 +81,25 @@ export default function FavoriteButton({ favorite, onToggle } : HeaderProps) {
 
 
             {/* Small Stars */}
-            <div className={`w-4 aspect-52/55 absolute -top-2 -left-4 fill-[#FED7AA] z-30
+            <div className={`w-4 aspect-52/55 absolute -top-2 -left-4 fill-yellow-400 z-30
                 ${favoriteAnimation === "enter" ? "animate-favoritePopStar_4" : "scale-0"}
             `}>
                 <StarSVG />
             </div>
 
-            <div className={`w-3 aspect-52/55 absolute -top-3 left-7 fill-[#FED7AA] z-30
+            <div className={`w-3 aspect-52/55 absolute -top-3 left-7 fill-red-400 z-30
                 ${favoriteAnimation === "enter" ? "animate-favoritePopStar_3" : "scale-0"}
             `}>
                 <StarSVG />
             </div>
 
-            <div className={`w-3 aspect-52/55 absolute top-10 -left-4 fill-[#FED7AA] z-30
+            <div className={`w-3 aspect-52/55 absolute top-10 -left-4 fill-blue-400 z-30
                 ${favoriteAnimation === "enter" ? "animate-favoritePopStar_2" : "scale-0"}
             `}>
                 <StarSVG />
             </div>
 
-            <div className={`w-4 aspect-52/55 absolute top-11 left-7 fill-[#FED7AA] z-30
+            <div className={`w-4 aspect-52/55 absolute top-11 left-7 fill-green-400 z-30
                 ${favoriteAnimation === "enter" ? "animate-favoritePopStar_1" : "scale-0"}
             `}>
                 <StarSVG />

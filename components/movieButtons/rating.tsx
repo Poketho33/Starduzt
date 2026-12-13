@@ -6,9 +6,11 @@ import { IconSVG } from "../commonSVG";
 type FunctionProps = {
   rating: number;
   onRate: (next: number) => void;
+
+  dark?: boolean;
 };
 
-export default function RatingButton({ rating, onRate }: FunctionProps) {
+export default function RatingButton({ rating, onRate, dark = false }: FunctionProps) {
   const [hoverValue, setHoverValue] = useState<number | null>(null);
   const activeValue = hoverValue ?? rating;
 
@@ -55,7 +57,7 @@ export default function RatingButton({ rating, onRate }: FunctionProps) {
             onClick={(e) => handleClick(e, starIndex)}
             className="relative size-8"
           >
-            <div className="fill-gray-700">
+            <div className={dark ? "fill-gray-400" : "fill-gray-700"}>
               <IconSVG />
             </div>
 
@@ -64,7 +66,7 @@ export default function RatingButton({ rating, onRate }: FunctionProps) {
               className="absolute inset-0 overflow-hidden pointer-events-none transition-width duration-100"
               style={{ width: `${fillPercent}%` }}
             >
-              <div className="size-8 fill-foreground">
+              <div className={`size-8 ${dark ? "fill-gray-700" : "fill-foreground"}`}>
                 <IconSVG />
               </div>
             </div>

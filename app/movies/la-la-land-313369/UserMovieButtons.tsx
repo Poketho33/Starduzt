@@ -161,7 +161,7 @@ export default function UserMovieButtons({ movieId } : HeaderProps) {
     }
 
     return (
-        <div className="my-5 relative flex flex-col sm:flex-row items-center gap-4">
+        <div className=" relative flex flex-col sm:flex-row items-center gap-4">
             <div className="flex items-center gap-x-4">
                 {/* Favorite */}
                 <div className="relative group">
