@@ -1,98 +1,84 @@
 'use client'
 
-import type { Genre, MovieByIdPartial } from "@/lib/types/movie";
-import Image from "next/image";
-
 import { useEffect } from "react";
-import { imageLoaderBackdrop, imageLoaderPoster } from "@/lib/tmdb/imageLoader";
-import { formatRuntime } from "@/components/common/Hero";
 
-import UserMovieButtons from "@/components/common/UserMovieButtons";
+import type { MovieByIdPartial } from "@/lib/types/movie";
+
+// custom font
+import { Limelight } from "next/font/google";
+
+import HeroSVG from "./HeroSVG";
+import { StarSVG } from "@/components/commonSVG";
+
+const limelight = Limelight({
+    variable: "--font-limelight",
+    subsets: ["latin"],
+    weight: ["400"]
+});
+
+
 
 type Props = {
     movie: MovieByIdPartial;
 };
 
 export default function Hero({ movie }: Props) {
-    const year = movie.release_date ? movie.release_date.split("-")[0] : "N/A";
-    const runtimeFormatted = formatRuntime(movie.runtime);
-
     // change colors globally
     useEffect(() => {
         document.documentElement.style.setProperty(
             "--secondary",
-            movie.colors.vibrant
+            "#564784"
         );
         document.documentElement.style.setProperty(
             "--tertiary",
-            movie.colors.darkMuted
+            "#656565"
         );
-    }, [movie.colors]);
+    }, []);
     
     return (
-        <div className="relative md:h-[65vh] pt-15 md:pt-0 md:flex md:flex-col md:justify-end">
-            {movie.backdrop_path && (
-                <div className="relative h-[35vh] w-full select-none overflow-hidden md:absolute md:inset-0 md:h-full after:absolute after:inset-0 after:bg-linear-to-t md:after:bg-linear-to-r after:from-background after:from-0% md:after:from-20% after:to-transparent after:to-60%">
-                    <Image
-                        loader={imageLoaderBackdrop}
-                        src={movie.backdrop_path}
-                        alt={`${movie.title} backdrop`}
-                        fill
-                        sizes="100vw"
-                        className='object-cover'
-                        priority
-                        fetchPriority='high'
-                        
-                    />
-                    
-                </div>
-            )}
+        <div className="">
+            <div className="md:h-[65vh] pt-15 md:pt-0 md:flex md:flex-col md:justify-end bg-secondary">
 
-            <div className="w-full flex justify-between items-start md:items-end gap-4 -mt-10 px-4 sm:px-8 md:pt-8">
-                <div className="w-full relative flex flex-col justify-end text-foreground">
-                    <h1 className='font-bold text-xl sm:text-2xl md:text-3xl xl:text-4xl lg:max-w-[50%] line-clamp-3 mb-4 pb-1 overflow-hidden text-pretty font-notable'>{movie.title}</h1>
+                <div className="size-full flex justify-between items-start md:items-end px-12 overflow-hidden">
+                    <div className="w-2/5 relative flex flex-col justify-end text-[#F0E5C9]">
+                        <h2 className="pb-2">{movie.tagline}</h2>
+                        <h1 className={`${limelight.className} text-xl sm:text-2xl md:text-3xl xl:text-8xl line-clamp-3 mb-4 pb-1 overflow-hidden`}>{movie.title}</h1>
+                    </div>
                     
-                    <div className="flex flex-col md:flex-row gap-2 md:items-center">
-                        <p className="mr-3 text-sm md:text-base">
-                            {year}
-                            {runtimeFormatted ? ` • ${runtimeFormatted}` : ""}
-                        </p>
-                        <div className="flex flex-row flex-wrap gap-2 items-center">
-                            {movie.genres && movie.genres.map((genre: Genre) => (
-                                <p
-                                    key={genre.id}
-                                    className="bg-secondary inline-block text-gray-100 p-[6px] rounded-lg text-xs sm:text-sm md:text-base font-medium bg-opacity-0"
-                                >
-                                    {genre.name}
-                                </p>
-                            ))}
+                    <div className="w-3/5 h-full relative">
+                        <div className="w-9/10 aspect-square absolute bg-[#F0E5C9] right-30 -bottom-50 rounded-full z-10"></div>
+                        <div className="w-14 aspect-319/39 absolute z-20 right-70 -bottom-1 fill-[#3C3938]">
+                            <svg
+                                viewBox="0 0 39.030506 318.88687"
+                                xmlns="http://www.w3.org/2000/svg"
+                            >
+                                <g
+                                    transform="translate(-0.04236943,-0.07863619)">
+                                    <path
+                                        d="m 14.56,318.82322 c -15.14454784,-0.75541 -18.1427611,-5.87473 -7.239206,-12.36063 3.705068,-2.20394 4.741162,-4.38582 3.041723,-6.40549 -0.7576442,-0.90041 -0.6837904,-1.75243 0.199204,-2.29816 0.823371,-0.50887 0.374763,-10.31537 -0.481721,-10.53034 -1.3645855,-0.34249 -1.2208243,-5.57286 0.183381,-6.67182 1.07604,-0.84213 1.016811,3.68738 2.179004,-166.63678 0.289602,-42.442378 0.275952,-43.199998 -0.778341,-43.199998 -0.910815,0 -1.7440438,-1.63283 -1.7440438,-3.4177 0,-1.785271 0.1861968,-2.100639 2.1840298,-3.699168 0.895824,-0.716778 1.041256,-3.763132 0.17965,-3.763132 -0.416051,0 -0.471947,-0.201967 -0.287828,-1.04 0.853204,-3.883442 0.57743,-6.000001 -0.781763,-6.000001 -1.6602993,0 -3.2983199,-0.675204 -3.9722672,-1.637399 -0.778703,-1.111754 -0.6507474,-1.562601 0.4434849,-1.562601 0.9653065,0 0.9653065,0 -0.1917576,-1.68 C 0.74092794,38.115528 -2.2814697,20.102027 2.0825244,15.670274 2.8571476,14.883624 3.497471,14.060415 3.5054652,13.840922 3.5522324,12.556857 7.201077,9.8717849 9.5330828,9.4053837 10.271436,9.257713 10.611339,8.9531333 10.871895,8.2057006 c 0.55556,-1.5936794 1.863911,-3.2703482 3.050653,-3.9094509 0.602309,-0.3243648 1.269529,-1.010847 1.482712,-1.5255159 1.454159,-3.51064997 3.642073,-3.59548983 5.389195,-0.2089747 0.318297,0.6169675 1.241306,1.5975909 2.051131,2.1791632 1.632602,1.1724461 2.144285,1.9261493 2.415718,3.5583267 0.161702,0.9723409 0.311029,1.1138911 1.293438,1.226076 2.776065,0.317009 4.91486,2.01354 6.364576,5.048498 0.552208,1.156039 1.126208,2.026369 1.275556,1.934067 1.720578,-1.063375 1.54478,6.673847 -0.314453,13.839696 -0.532622,2.052828 -0.993607,3.948415 -1.024412,4.212415 -0.0308,0.264 -0.142775,0.552 -0.248822,0.64 -0.224238,0.186076 -1.395502,3.526642 -1.402473,4 -0.0026,0.176 -0.0843,0.392 -0.181567,0.48 -0.09727,0.088 -0.507166,0.952 -0.910883,1.92 -0.403717,0.968 -1.429233,3.092 -2.278925,4.72 -1.356639,2.599303 -1.469858,2.96 -0.929117,2.96 0.736088,0 0.787589,0.659537 0.148072,1.896227 -0.462925,0.895198 -2.435043,1.943773 -3.655772,1.943773 -0.795401,0 -1.203618,4.334444 -0.484573,5.145198 0.701326,0.790774 0.581846,2.214803 -0.185827,2.214803 -0.96267,0 -0.5301,2.693797 0.65135,4.05623 1.672984,1.929265 1.593476,4.381208 -0.195194,6.019566 -0.84969,0.778286 2.431648,206.194032 3.359746,210.324212 0.0099,0.044 0.223691,0.08 0.475119,0.08 1.566024,0 2.224995,5.63786 0.822858,7.04 -0.848489,0.84849 -0.975542,9.43041 -0.158085,10.67801 0.383175,0.5848 0.41013,0.94142 0.131557,1.74054 -0.827914,2.37495 0.52668,4.37889 5.466528,8.08698 9.406691,7.06112 7.708233,9.3208 -7.68,10.21769 -5.064011,0.29515 -6.810352,0.31097 -11.040001,0.1 z"
+                                    />
+                                </g>
+                            </svg>
+                        </div>
+                        <div className="w-40 aspect-square absolute z-19 right-58 bottom-85 bg-secondary/20 rounded-full"></div>
+                        <div className="w-80 aspect-square absolute z-21 right-120 -bottom-1 fill-[#3C3938]">
+                            <HeroSVG />
+                        </div>
+
+                        <div className="w-10 items-end absolute fill-[#F0E5C9] right-26 bottom-8 z-9 flex flex-col gap-2">
+                            <div className="w-7 aspect-square rounded-full">
+                                <StarSVG />
+                            </div>
+                            <div className="w-7 aspect-square rounded-full mr-3">
+                                <StarSVG />
+                            </div>
                         </div>
                     </div>
-                    <p className='md:max-w-[40%] lg:max-w-[30%] text-sm md:text-base font-semibold text-gray-400 mt-2  md:mt-4'>{movie.tagline}</p>
-                    <p className="text-xs text-gray-400 pt-2">*This is an example of a custom movie page</p>
                 </div>
-                
-                {movie.poster_path ? (
-                    <div className="relative min-w-25 w-42 aspect-2/3 rounded-xl -mt-3 overflow-hidden md:hidden shadow-[0px_0px_20px_6px] shadow-secondary/35">
-                        <Image
-                            loader={imageLoaderPoster}
-                            src={movie.poster_path}
-                            alt={`${movie.title} poster`}
-                            fill
-                            sizes="168px"
-                            className='object-contain'
-                        />
-                    </div>
-                ) : (
-                    <div className="min-w-25 w-42 aspect-2/3 flex items-center justify-center text-gray-400 text-xs select-none absolute top-0 left-0">
-                        No Image
-                    </div>
-                )}
+
+
             </div>
 
-            <div className="w-full flex sm:justify-start justify-center px-4 sm:px-8 pt-3 sm:pt-0 md:pb-3" >
-                <UserMovieButtons movieId={movie.id}/>
-            </div>
         </div>
     );
 }
