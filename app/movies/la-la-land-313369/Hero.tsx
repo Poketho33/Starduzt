@@ -2,13 +2,16 @@
 
 import { useEffect } from "react";
 
-import type { MovieByIdPartial } from "@/lib/types/movie";
+import type { Genre, MovieByIdPartial } from "@/lib/types/movie";
 
 // custom font
 import { Limelight } from "next/font/google";
 
-import HeroSVG from "./HeroSVG";
 import { StarSVG } from "@/components/commonSVG";
+import { formatRuntime } from "@/components/common/Hero";
+
+import { HeroCharactersSVG, HeroLamppostSVG } from "./HeroSVG";
+import UserMovieButtons from "./UserMovieButtons";
 
 const limelight = Limelight({
     variable: "--font-limelight",
@@ -23,11 +26,14 @@ type Props = {
 };
 
 export default function Hero({ movie }: Props) {
+    const year = movie.release_date ? movie.release_date.split("-")[0] : "N/A";
+    const runtimeFormatted = formatRuntime(movie.runtime);
+
     // change colors globally
     useEffect(() => {
         document.documentElement.style.setProperty(
             "--secondary",
-            "#564784"
+            "#4a3c77"
         );
         document.documentElement.style.setProperty(
             "--tertiary",
@@ -48,21 +54,12 @@ export default function Hero({ movie }: Props) {
                     <div className="w-3/5 h-full relative">
                         <div className="w-9/10 aspect-square absolute bg-[#F0E5C9] right-30 -bottom-50 rounded-full z-10"></div>
                         <div className="w-14 aspect-319/39 absolute z-20 right-70 -bottom-1 fill-[#3C3938]">
-                            <svg
-                                viewBox="0 0 39.030506 318.88687"
-                                xmlns="http://www.w3.org/2000/svg"
-                            >
-                                <g
-                                    transform="translate(-0.04236943,-0.07863619)">
-                                    <path
-                                        d="m 14.56,318.82322 c -15.14454784,-0.75541 -18.1427611,-5.87473 -7.239206,-12.36063 3.705068,-2.20394 4.741162,-4.38582 3.041723,-6.40549 -0.7576442,-0.90041 -0.6837904,-1.75243 0.199204,-2.29816 0.823371,-0.50887 0.374763,-10.31537 -0.481721,-10.53034 -1.3645855,-0.34249 -1.2208243,-5.57286 0.183381,-6.67182 1.07604,-0.84213 1.016811,3.68738 2.179004,-166.63678 0.289602,-42.442378 0.275952,-43.199998 -0.778341,-43.199998 -0.910815,0 -1.7440438,-1.63283 -1.7440438,-3.4177 0,-1.785271 0.1861968,-2.100639 2.1840298,-3.699168 0.895824,-0.716778 1.041256,-3.763132 0.17965,-3.763132 -0.416051,0 -0.471947,-0.201967 -0.287828,-1.04 0.853204,-3.883442 0.57743,-6.000001 -0.781763,-6.000001 -1.6602993,0 -3.2983199,-0.675204 -3.9722672,-1.637399 -0.778703,-1.111754 -0.6507474,-1.562601 0.4434849,-1.562601 0.9653065,0 0.9653065,0 -0.1917576,-1.68 C 0.74092794,38.115528 -2.2814697,20.102027 2.0825244,15.670274 2.8571476,14.883624 3.497471,14.060415 3.5054652,13.840922 3.5522324,12.556857 7.201077,9.8717849 9.5330828,9.4053837 10.271436,9.257713 10.611339,8.9531333 10.871895,8.2057006 c 0.55556,-1.5936794 1.863911,-3.2703482 3.050653,-3.9094509 0.602309,-0.3243648 1.269529,-1.010847 1.482712,-1.5255159 1.454159,-3.51064997 3.642073,-3.59548983 5.389195,-0.2089747 0.318297,0.6169675 1.241306,1.5975909 2.051131,2.1791632 1.632602,1.1724461 2.144285,1.9261493 2.415718,3.5583267 0.161702,0.9723409 0.311029,1.1138911 1.293438,1.226076 2.776065,0.317009 4.91486,2.01354 6.364576,5.048498 0.552208,1.156039 1.126208,2.026369 1.275556,1.934067 1.720578,-1.063375 1.54478,6.673847 -0.314453,13.839696 -0.532622,2.052828 -0.993607,3.948415 -1.024412,4.212415 -0.0308,0.264 -0.142775,0.552 -0.248822,0.64 -0.224238,0.186076 -1.395502,3.526642 -1.402473,4 -0.0026,0.176 -0.0843,0.392 -0.181567,0.48 -0.09727,0.088 -0.507166,0.952 -0.910883,1.92 -0.403717,0.968 -1.429233,3.092 -2.278925,4.72 -1.356639,2.599303 -1.469858,2.96 -0.929117,2.96 0.736088,0 0.787589,0.659537 0.148072,1.896227 -0.462925,0.895198 -2.435043,1.943773 -3.655772,1.943773 -0.795401,0 -1.203618,4.334444 -0.484573,5.145198 0.701326,0.790774 0.581846,2.214803 -0.185827,2.214803 -0.96267,0 -0.5301,2.693797 0.65135,4.05623 1.672984,1.929265 1.593476,4.381208 -0.195194,6.019566 -0.84969,0.778286 2.431648,206.194032 3.359746,210.324212 0.0099,0.044 0.223691,0.08 0.475119,0.08 1.566024,0 2.224995,5.63786 0.822858,7.04 -0.848489,0.84849 -0.975542,9.43041 -0.158085,10.67801 0.383175,0.5848 0.41013,0.94142 0.131557,1.74054 -0.827914,2.37495 0.52668,4.37889 5.466528,8.08698 9.406691,7.06112 7.708233,9.3208 -7.68,10.21769 -5.064011,0.29515 -6.810352,0.31097 -11.040001,0.1 z"
-                                    />
-                                </g>
-                            </svg>
+                            <HeroLamppostSVG />
                         </div>
-                        <div className="w-40 aspect-square absolute z-19 right-58 bottom-85 bg-secondary/20 rounded-full"></div>
-                        <div className="w-80 aspect-square absolute z-21 right-120 -bottom-1 fill-[#3C3938]">
-                            <HeroSVG />
+                        <div className="w-50 aspect-square absolute z-19 right-53 bottom-80 bg-secondary/10 rounded-full animate-pulse"></div>
+
+                        <div className="w-80 aspect-square absolute z-21 right-110 -bottom-1 fill-[#3C3938]">
+                            <HeroCharactersSVG />
                         </div>
 
                         <div className="w-10 items-end absolute fill-[#F0E5C9] right-26 bottom-8 z-9 flex flex-col gap-2">
@@ -73,12 +70,47 @@ export default function Hero({ movie }: Props) {
                                 <StarSVG />
                             </div>
                         </div>
+
+                        <div className="w-10 aspect-140/58 absolute stroke-8 stroke-[#3C3938] fill-none right-80 bottom-135 z-22">
+                            <svg viewBox="0 0 58 140" xmlns="http://www.w3.org/2000/svg">
+                                <path 
+                                    d="M31.8759 87.526C-23.5732 118.934 18.7248 167.302 51.9018 100.992C52.3759 100.045 52.6375 98.9495 52.6375 97.8899L52.6375 12C52.6375 8.13401 49.5035 5 45.6375 5H43.5514C39.7193 5 36.5995 8.08127 36.5519 11.9131L35.6902 81.2804C35.658 83.8759 34.1344 86.2467 31.8759 87.526Z"
+                                />
+                            </svg>
+                        </div>
                     </div>
                 </div>
 
 
             </div>
 
+            <div className="py-15 px-12 md:flex md:flex-col gap-6 bg-[#F0E5C9] text-[#3C3938]">
+                <div className="flex justify-between">
+                    <p className={`${limelight.className} text-2xl`}>
+                        / {year}
+                        {runtimeFormatted ? ` • ${runtimeFormatted}` : ""}
+                    </p>
+                    <div className="flex">
+                        <div className="w-10 h-1/2 bg-yellow-400"></div>
+                        <div className="w-10 h-1/2 bg-red-400"></div>
+                        <div className="w-10 h-1/2 bg-blue-400"></div>
+                        <div className="w-10 h-1/2 bg-green-400"></div>
+                    </div>
+                </div>
+
+                <div className="flex flex-col text-sm md:text-base">
+                    {movie.genres && movie.genres.map((genre: Genre) => (
+                        <p
+                            key={genre.id}
+                            className="w-fit font-medium"
+                        >
+                            {genre.name}
+                        </p>
+                    ))}
+                </div>
+
+                <UserMovieButtons movieId={movie.id} />
+            </div>
         </div>
     );
 }
