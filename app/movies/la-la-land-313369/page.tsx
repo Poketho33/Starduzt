@@ -27,7 +27,7 @@ export default async function MoviePage() {
 
     return (
         <div className={`relative ${limelight.variable}`}>
-            <Starfield count={50} />
+            {/* <Starfield count={50} /> */}
         
 
             <CustomHero movie={movieDetails} />
@@ -37,7 +37,6 @@ export default async function MoviePage() {
                 movieVideosPromise={movieVideosPromise}
             />
 
-            <MadeBy />
         </div>
     );
 }

@@ -52,7 +52,7 @@ export default function MovieTabs({ movieDetails, movieCreditsPromise, movieVide
     }, [activeTab, hoverTab]);
 
     return (
-        <div className="relative w-full px-30 flex py-10 gap-30 text-foreground">
+        <div className="relative w-full px-30 flex py-10 gap-30 text-foreground ">
             <div className="flex flex-col items-start min-w-fit">
                 {TABS.map((key) => (
                     <button

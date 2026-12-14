@@ -8,8 +8,10 @@ type Tile = {
 };
 
 
+const pianoTiles = [true, true, true, false, true, true, false];
+
 export default function MadeBy(){
-    const count = 26;
+    const count = 58;
 
     const tiles = useMemo<Tile[]>(() => {
         return Array.from({ length: count }, (_, i) => {
@@ -27,14 +29,13 @@ export default function MadeBy(){
     }, [count]);
 
     return (
-        <div className="flex items-end gap-4 pt-10">
+        <div className="flex items-end gap-4 pt-10 -scale-y-100 w-full overflow-hidden">
             <div className="flex items-end gap-1">
                 {tiles.map((_, index) => (
-                    <>
+                    <div key={index}>
                         {index + 1 < tiles.length &&
-                            <span className="flex items-end">
+                            <div className="flex items-end">
                                 <span
-                                    key={tiles[index].id}
                                     style={
                                         {
                                             height: `${tiles[index].height}px`,
@@ -44,7 +45,6 @@ export default function MadeBy(){
                                 />
                                 
                                 <span
-                                    key={tiles[index + 1].id}
                                     style={
                                         {
                                             height: `${tiles[index + 1].height}px`,
@@ -52,18 +52,13 @@ export default function MadeBy(){
                                     }
                                     className="bg-white w-3.5"
                                 />
-                            </span>
+                            </div>
                         }                    
-                    </>
+                    </div>
 
                 ))
 
                 }
-            </div>
-
-            <h2 className="text-sm font-bold">Made By: </h2>
-            <div className="flex flex-wrap">
-                <p className="">Poketho33</p>
             </div>
         </div>
     )

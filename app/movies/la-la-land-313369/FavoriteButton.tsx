@@ -63,7 +63,7 @@ export default function FavoriteButton({ favorite, onToggle } : HeaderProps) {
         <div className="relative group">
             <button 
                 className={`size-11 aspect-square stroke-1 
-                    ${favorite ? "fill-secondary stroke-secondary " : "fill-none stroke-secondary"}
+                    ${favorite ? "fill-red-400 stroke-red-400 " : "fill-none stroke-red-400"}
                     hover:scale-[1.1] transition-scale duration-300 cursor-pointer
                     ${favoriteAnimation === "enter" ? "animate-favoritePop" : ""}  
                 `}
