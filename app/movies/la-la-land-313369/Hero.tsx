@@ -40,8 +40,8 @@ export default function Hero({ movie }: Props) {
 
                 <div className="size-full flex justify-center items-end px-12 overflow-hidden">
                     <div className="relative flex flex-col justify-center items-center text-foreground gap-4">
-                        <h2 className="pb-2">{movie.tagline}</h2>
-                        <h1 style={{ fontFamily: "var(--font-limelight)" }} className={`text-xl sm:text-3xl md:text-5xl lg:text-6xl xl:text-7xl 2xl:text-8xl line-clamp-3 mb-4 pb-1 overflow-hidden`}>{movie.title}</h1>
+                        <h2 className="text-xs sm:text-sm md:text-base pb-2">{movie.tagline}</h2>
+                        <h1 style={{ fontFamily: "var(--font-limelight)" }} className={`text-4xl sm:text-5xl md:text-6xl lg:text-7xl 2xl:text-8xl line-clamp-3 mb-4 pb-1 overflow-hidden`}>{movie.title}</h1>
                     
                         <div className="flex">
                             <div className="w-10 h-2 bg-yellow-400"></div>
@@ -59,7 +59,7 @@ export default function Hero({ movie }: Props) {
                             {movie.genres && movie.genres.map((genre: Genre) => (
                                 <p
                                     key={genre.id}
-                                    className="w-fit font-medium"
+                                    className="text-xs sm:text-sm md:text-base w-fit font-medium"
                                 >
                                     {genre.name}
                                 </p>
@@ -70,38 +70,38 @@ export default function Hero({ movie }: Props) {
                             <UserMovieButtons movieId={movie.id} />
                         </div>
 
-                        <div className="w-40 mt-15 aspect-square fill-foreground">
+                        <div className="w-20 sm:w-25 md:w-30 lg:w-35 xl:w-40 mt-10 sm:mt-15 md:mt-20 aspect-square fill-foreground">
                             <HeroCharactersSVG />
                         </div>
                     </div>
 
                     {/* background items - all flashing in sync maybe add randomizer later */}
                     {/* right */}
-                    <div className="w-10 aspect-319/39 absolute right-1/5 -bottom-1 fill-foreground">
+                    <div className="w-3/110 aspect-319/39 absolute right-1/5 -bottom-1 fill-foreground">
                         <HeroLamppostSVG />
-                        <div className="w-40 aspect-square absolute -right-14 -top-15 bg-foreground/10 rounded-full animate-pulse"></div>
+                        <div className="w-4/1 aspect-square absolute -right-7/5 -top-2/11 bg-foreground/10 rounded-full animate-pulse"></div>
                     </div>
-                    <div className="w-6 aspect-319/39 absolute right-3/10 -bottom-1 fill-foreground">
+                    <div className="w-2/110 aspect-319/39 absolute right-3/10 -bottom-1 fill-foreground">
                         <HeroLamppostSVG />
-                        <div className="w-24 aspect-square absolute -right-9 -top-9 bg-foreground/10 rounded-full animate-pulse"></div>
+                        <div className="w-4/1 aspect-square absolute -right-7/5 -top-2/11 bg-foreground/10 rounded-full animate-pulse"></div>
                     </div>
-                    <div className="w-3 aspect-319/39 absolute right-2/5 -bottom-1 fill-foreground">
+                    <div className="w-1/110 aspect-319/39 absolute right-2/5 -bottom-1 fill-foreground">
                         <HeroLamppostSVG />
-                        <div className="w-14 aspect-square absolute -right-5.5 -top-6 bg-foreground/10 rounded-full animate-pulse"></div>
+                        <div className="w-4/1 aspect-square absolute -right-7/5 -top-2/11 bg-foreground/10 rounded-full animate-pulse"></div>
                     </div>
                     
                     {/* left */}
-                    <div className="w-10 aspect-319/39 absolute left-1/5 -bottom-1 fill-foreground">
+                    <div className="w-3/110 aspect-319/39 absolute left-1/5 -bottom-1 fill-foreground">
                         <HeroLamppostSVG />
-                        <div className="w-40 aspect-square absolute -right-14 -top-15 bg-foreground/10 rounded-full animate-pulse"></div>
+                        <div className="w-4/1 aspect-square absolute -right-7/5 -top-2/11 bg-foreground/10 rounded-full animate-pulse"></div>
                     </div>
-                    <div className="w-6 aspect-319/39 absolute left-3/10 -bottom-1 fill-foreground">
+                    <div className="w-2/110 aspect-319/39 absolute left-3/10 -bottom-1 fill-foreground">
                         <HeroLamppostSVG />
-                        <div className="w-24 aspect-square absolute -right-9 -top-9 bg-foreground/10 rounded-full animate-pulse"></div>
+                        <div className="w-4/1 aspect-square absolute -right-7/5 -top-2/11 bg-foreground/10 rounded-full animate-pulse"></div>
                     </div>
-                    <div className="w-3 aspect-319/39 absolute left-2/5 -bottom-1 fill-foreground">
+                    <div className="w-1/110 aspect-319/39 absolute left-2/5 -bottom-1 fill-foreground">
                         <HeroLamppostSVG />
-                        <div className="w-14 aspect-square absolute -right-5.5 -top-6 bg-foreground/10 rounded-full animate-pulse"></div>
+                        <div className="w-4/1 aspect-square absolute -right-7/5 -top-2/11 bg-foreground/10 rounded-full animate-pulse"></div>
                     </div>
 
 
