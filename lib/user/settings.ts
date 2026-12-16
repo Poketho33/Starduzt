@@ -268,12 +268,12 @@ export async function UpdateSettingsSeries({
             const movie = await tx.orm.public.Series.upsert({
                 conflictOn: { tmdbId: item.series.tmdbId },
                 update: {
-                    title: item.series.name,
+                    title: item.series.title,
                     imgURL: item.series.imgURL,
                 },
                 create: {
                     tmdbId: item.series.tmdbId,
-                    title: item.series.name,
+                    title: item.series.title,
                     imgURL: item.series.imgURL,
                 },
             });

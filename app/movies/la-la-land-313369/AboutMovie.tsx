@@ -67,7 +67,7 @@ export default function AboutMovie({ setActiveTab, movieDetails, movieCreditsPro
             </div>
 
             {/* Main Cast */}
-            <div className="p-6 md:p-8 flex flex-col items-center gap-4 relative">
+            <div className="flex flex-col items-center gap-4 relative">
                 <h2 className="text-lg md:text-3xl" style={{ fontFamily: "var(--font-limelight)" }} >Core Cast</h2>
                 <Suspense fallback={
                     <div>

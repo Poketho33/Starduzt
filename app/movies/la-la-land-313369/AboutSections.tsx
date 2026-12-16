@@ -90,7 +90,7 @@ export function Videos({ movieVideosPromise }: VideosProps) {
                 <div className="relative">
                     <div className="absolute inset-0 flex flex-col gap-2 lg:gap-4 overflow-y-auto">
                         {videos.map((video: TMDBVideo) => (
-                            <button key={video.key} className="flex flex-row sm:flex-col gap-x-4 min-w-30 w-30 sm:w-full">
+                            <button key={video.key} className="flex flex-row sm:flex-col gap-x-4">
                                 <div className="min-w-30 w-30 sm:w-full aspect-video relative" onClick={() => setSelectedKey(video.key)}>
                                     <Image
                                         fill

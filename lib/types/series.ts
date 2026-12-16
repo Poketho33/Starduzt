@@ -1,6 +1,6 @@
 export type Series = {
     tmdbId: number;
-    name: string;
+    title: string;
     imgURL?: string | null;
 };
 

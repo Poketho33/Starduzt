@@ -25,7 +25,7 @@ export default function Hero({ movie }: Props) {
     useEffect(() => {
         document.documentElement.style.setProperty(
             "--secondary",
-            "#412C4D"
+            "#43386B"
         );
         document.documentElement.style.setProperty(
             "--tertiary",

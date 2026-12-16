@@ -52,8 +52,8 @@ export default function MovieTabs({ movieDetails, movieCreditsPromise, movieVide
     }, [activeTab, hoverTab]);
 
     return (
-        <div className="relative w-full px-30 flex py-10 gap-30 text-foreground ">
-            <div className="flex flex-col items-start min-w-fit">
+        <div className="relative w-full px-8 md:px-12 lg:px-20 xl:px-30 flex flex-col lg:flex-row py-10 gap-8 md:gap-15 xl:gap-30 text-foreground ">
+            <div className="flex flex-row lg:flex-col justify-center lg:justify-start items-center lg:items-start min-w-fit gap-2 lg:gap-0 flex-wrap">
                 {TABS.map((key) => (
                     <button
                         key={key}
@@ -61,8 +61,8 @@ export default function MovieTabs({ movieDetails, movieCreditsPromise, movieVide
                         onClick={() => setActiveTab(key)}
                         onMouseEnter={() => setHoverTab(key)}
                         onMouseLeave={() => setHoverTab(null)}
-                        className={`text-sm py-1 md:text-lg font-medium text-start
-                            ${activeTab === key ? "text-foreground" : "text-gray-400"}
+                        className={`text-sm py-1 md:text-lg font-medium text-start px-3 lg:px-0 rounded-full
+                            ${activeTab === key ? "text-foreground bg-secondary lg:bg-transparent" : "text-gray-400"}
                         `}
                     >
                         {key.replace(/_/g, " ")}
@@ -71,7 +71,7 @@ export default function MovieTabs({ movieDetails, movieCreditsPromise, movieVide
             </div>
 
             <span
-                className="hidden md:flex absolute left-22 size-0 transition-position duration-300 mt-2
+                className="hidden lg:flex absolute left-12 xl:left-22 size-0 transition-position duration-300 mt-2
                     border-t-10 border-t-transparent
                     border-b-10 border-b-transparent
                     border-l-15 border-l-secondary

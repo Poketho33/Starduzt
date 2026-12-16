@@ -168,7 +168,7 @@ export const settingsRouter = createTRPCRouter({
               order,
               series: {
                 tmdbId: series.id,
-                name: series.name,
+                title: series.name,
                 imgURL: series.poster_path ?? null,
               },
             };

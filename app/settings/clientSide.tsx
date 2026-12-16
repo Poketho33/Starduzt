@@ -19,7 +19,7 @@ const isTabKey = (v: string | null): v is TabKey =>
 
 
 export default function SettingsPage() { 
-    const { data, isPending } = trpc.settings.getSettings.useQuery();
+    const { data, isLoading } = trpc.settings.getSettings.useQuery();
 
     const pathname = usePathname();
     const searchParams = useSearchParams();
@@ -56,7 +56,7 @@ export default function SettingsPage() {
         }
     }, [activeTab, hoverTab]);
 
-    if(isPending) return (
+    if(isLoading) return (
         <div className='flex flex-col space-y-4 items-center justify-center pt-4 xl:pt-12'>                
             <Loader />
         </div>
