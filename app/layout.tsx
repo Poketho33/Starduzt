@@ -10,6 +10,7 @@ import type { ReactNode } from 'react';
 
 // fonts
 import { Notable } from 'next/font/google';
+import { connection } from 'next/server';
 
 const notable = Notable({
   variable: "--font-notable",
@@ -31,9 +32,9 @@ export const metadata: Metadata = {
   },
 };
 
-
+export const instant = false
 export default async function RootLayout({ children }: { children: ReactNode }) {
-
+  await connection();
 
   return (
     <html lang="en">
