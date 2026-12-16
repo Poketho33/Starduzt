@@ -8,6 +8,7 @@ import Awards from './Awards';
 import { Logo, CoreCrew, Videos, CoreCast, Collection } from './AboutSections';
 
 import type { TabKey } from './MovieTabs';
+import { imageLoaderPoster } from '@/lib/tmdb/imageLoader';
 
 type MovieTabsProps = {
     setActiveTab: (tab: TabKey) => void;
@@ -27,15 +28,16 @@ export default function AboutMovie({ setActiveTab, movieDetails, movieLogoPromis
                 {movieDetails.poster_path ? (
                     <div className="relative min-w-40 w-75 aspect-2/3 hidden md:block">
                         <Image
-                            src={`https://image.tmdb.org/t/p/w300${movieDetails.poster_path}`}
+                            loader={imageLoaderPoster}
+                            src={movieDetails.poster_path}
                             alt={`${movieDetails.title} poster`}
+                            sizes="300px"
                             fill
-                            className='object-contain'
-                            unoptimized
+                            className='object-cover'
                         />
                     </div>
                 ) : (
-                    <div className="w-75 aspect-2/3 flex items-center justify-center text-gray-400 text-xs select-none absolute top-0 left-0">
+                    <div className="min-w-40 w-75 aspect-2/3 flex items-center justify-center text-gray-400 text-xs select-none absolute top-0 left-0">
                         No Image
                     </div>
                 )}

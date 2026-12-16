@@ -122,6 +122,7 @@ export default function MovieList({ username }: Props) {
                             rating={item.rating ?? 0}
                             favorited={item.favorite}
                             seenCount={item.seenCount}
+                            size="sm"
                         />
                     )}
                 </div>

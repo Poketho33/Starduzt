@@ -22,9 +22,11 @@ type HeaderProps = {
 
     onToggle: () => void; // toggle seen / remove rewatch in parent
     onLongPress: () => void; // add rewatch in parent
+
+    dark?: boolean;
 };
 
-export default function SeenButton({ seen, seenCount, onToggle, onLongPress } : HeaderProps) {
+export default function SeenButton({ seen, seenCount, onToggle, onLongPress, dark = false } : HeaderProps) {
     const [rewatchAnimation, setRewatchAnimation] = useState<AnimState>("idle");
 
     const seenPathRef = useRef<SVGPathElement | null>(null);
@@ -72,10 +74,11 @@ export default function SeenButton({ seen, seenCount, onToggle, onLongPress } : 
     return (
         <div className="relative group">
             <button 
-                className="
-                    relative size-11 flex justify-center items-center group fill-foreground
+                className={`
+                    relative size-11 flex justify-center items-center group 
                     hover:scale-[1.1] transition-scale duration-300
-                "
+                    ${dark ? "fill-gray-700" : "fill-foreground"}
+                `}
 
                 {...bind()}
                 onPointerDown={(e) => { longPressFired.current = false; bind().onPointerDown?.(e); }}
@@ -88,9 +91,9 @@ export default function SeenButton({ seen, seenCount, onToggle, onLongPress } : 
                     />
                 </svg>
                 {seen && seenCount > 1 &&
-                    <div className="absolute -bottom-2 -right-2 size-7">
+                    <div className="absolute -bottom-2 -right-2 size-7 text-foreground">
                         <div 
-                            className={`fill-secondary ${rewatchAnimation === "enter" ? "animate-rewatchRotate" : "group-hover:rotate-45 group-hover:scale-105 duration-300 transition-all"}`}
+                            className={`fill-secondary stroke-foreground ${rewatchAnimation === "enter" ? "animate-rewatchRotate" : "group-hover:rotate-45 group-hover:scale-105 duration-300 transition-all"}`}
                             onAnimationEnd={() => {
                                 if (rewatchAnimation === "enter") {
                                     setRewatchAnimation("idle");

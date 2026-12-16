@@ -9,10 +9,10 @@ import Availability from "./Availability";
 import CreditsSection from "./Credits";
 
 // all available tabs
-const TABS = ["about", "availability", "credits", "more_like_this"] as const;
+export const TABS = ["about", "availability", "credits", "more_like_this"] as const;
 export type TabKey = (typeof TABS)[number];
 
-const isTabKey = (v: string | null): v is TabKey =>
+export const isTabKey = (v: string | null): v is TabKey =>
     TABS.includes(v as TabKey);
 
 type MovieTabsProps = {

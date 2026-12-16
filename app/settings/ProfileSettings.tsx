@@ -20,7 +20,7 @@ type ProfileFormProps = {
 export default function SettingsPage({ profile }: {profile: ProfileFormProps}) { 
     const utils = trpc.useUtils();
 
-    const TRPC_UPDATE_SETTINGS = trpc.user.updateSettingsProfile.useMutation({
+    const TRPC_UPDATE_SETTINGS = trpc.settings.updateSettingsProfile.useMutation({
         onSuccess: () => utils.user.getUser.invalidate(),
     });
     
@@ -36,7 +36,7 @@ export default function SettingsPage({ profile }: {profile: ProfileFormProps}) {
         debouncedParsed.success &&
         debouncedParsed.data.toLowerCase() === profile.username.toLowerCase();
 
-    const TRPC_IS_NAME_TAKEN = trpc.user.getNameTaken.useQuery(
+    const TRPC_IS_NAME_TAKEN = trpc.settings.getNameTaken.useQuery(
         { username: debouncedName },
         { enabled: debouncedParsed.success && !isOwnName, retry: false }
     );

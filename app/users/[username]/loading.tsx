@@ -1,26 +1,65 @@
 
-// update skeleton
+
 export default function Loading() {
     return (
-        <div className="pt-[150px] px-[125px] space-x-[100px] flex flex-row">
-            {/* Right side items */}
-            <div className="flex flex-col space-y-8 w-full">
-                <div className="flex flex-row justify-between items-end">
-                    <div className="flex flex-row space-x-8 mt-4 text-gray-300">
-                        <p className=""><span className="text-4xl font-bold">-</span> movies</p>
-                        <p className=""><span className="text-4xl font-bold">-</span> series</p>
-                    </div>
+        <div className="flex flex-col gap-6 md:gap-8 items-center xl:items-start pt-4 xl:pt-0">
+            <div className="flex flex-col md:flex-row items-center md:items-end justify-between w-full gap-6">
+                <div className="flex flex-row space-x-8 mt-4 text-gray-300">
+                    <div className="w-10 h-6 bg-gray-700 md:w-15 md:h-10 animate-pulse"></div>
+                    <div className="w-10 h-6 bg-gray-700 md:w-15 md:h-10 animate-pulse"></div>
+
                 </div>
 
-                {/* <PersonalSelection movies={userProfile.personalSelection ?? []} />
-                <Favorite favoriteMovies={userProfile.profileMovies.favorites ?? []} personalSelection={userProfile.personalSelection ?? []} />
-                <WatchList movies={userProfile.profileMovies.watchlist ?? []} />
-                <RecentActivity movies={[]}/> */}
-
+                {/* obsession sizing */}
+                <div className="min-w-10 w-10 md:min-w-15 md:w-15 aspect-2/3"></div>
             </div>
 
-            <div className="">
+            {/* personal selection */}
+            <div>
+                <p className="font-notable pb-4 text-lg md:text-2xl">Personal selection</p>
+                <div className="max-w-[90vw] overflow-auto flex flex-row gap-3 md:gap-4">
+                    <div className="w-25 md:w-30 lg:w-45 aspect-2/3 rounded-md bg-gray-700 animate-pulse"></div>
+                    <div className="w-25 md:w-30 lg:w-45 aspect-2/3 rounded-md bg-gray-700 animate-pulse"></div>
+                    <div className="w-25 md:w-30 lg:w-45 aspect-2/3 rounded-md bg-gray-700 animate-pulse"></div>
+                    <div className="w-25 md:w-30 lg:w-45 aspect-2/3 rounded-md bg-gray-700 animate-pulse"></div>
+                    <div className="w-25 md:w-30 lg:w-45 aspect-2/3 rounded-md bg-gray-700 animate-pulse"></div>
+                </div>
+            </div>
 
+            {/* favorites */}
+            <div>
+                <p className="font-notable pb-4 text-lg md:text-2xl">Favorites</p>
+                <div className="max-w-[90vw] overflow-auto flex flex-row gap-3 md:gap-4">
+                    <div className="w-25 md:w-30 lg:w-45 aspect-2/3 rounded-md bg-gray-700 animate-pulse"></div>
+                    <div className="w-25 md:w-30 lg:w-45 aspect-2/3 rounded-md bg-gray-700 animate-pulse"></div>
+                    <div className="w-25 md:w-30 lg:w-45 aspect-2/3 rounded-md bg-gray-700 animate-pulse"></div>
+                    <div className="w-25 md:w-30 lg:w-45 aspect-2/3 rounded-md bg-gray-700 animate-pulse"></div>
+                    <div className="w-25 md:w-30 lg:w-45 aspect-2/3 rounded-md bg-gray-700 animate-pulse"></div>
+                </div>
+            </div>
+
+            {/* watchlist */}
+            <div>
+                <p className="font-notable pb-4 text-lg md:text-2xl">Watchlist</p>
+                <div className="max-w-[90vw] overflow-auto flex flex-row gap-3 md:gap-4">
+                    <div className="w-25 md:w-30 lg:w-45 aspect-2/3 rounded-md bg-gray-700 animate-pulse"></div>
+                    <div className="w-25 md:w-30 lg:w-45 aspect-2/3 rounded-md bg-gray-700 animate-pulse"></div>
+                    <div className="w-25 md:w-30 lg:w-45 aspect-2/3 rounded-md bg-gray-700 animate-pulse"></div>
+                    <div className="w-25 md:w-30 lg:w-45 aspect-2/3 rounded-md bg-gray-700 animate-pulse"></div>
+                    <div className="w-25 md:w-30 lg:w-45 aspect-2/3 rounded-md bg-gray-700 animate-pulse"></div>
+                </div>
+            </div>
+
+            {/* recent */}
+            <div>
+                <p className="font-notable pb-4 text-lg md:text-2xl">Recently watched</p>
+                <div className="max-w-[90vw] overflow-auto flex flex-row gap-3 md:gap-4">
+                    <div className="w-25 md:w-30 lg:w-45 aspect-2/3 rounded-md bg-gray-700 animate-pulse"></div>
+                    <div className="w-25 md:w-30 lg:w-45 aspect-2/3 rounded-md bg-gray-700 animate-pulse"></div>
+                    <div className="w-25 md:w-30 lg:w-45 aspect-2/3 rounded-md bg-gray-700 animate-pulse"></div>
+                    <div className="w-25 md:w-30 lg:w-45 aspect-2/3 rounded-md bg-gray-700 animate-pulse"></div>
+                    <div className="w-25 md:w-30 lg:w-45 aspect-2/3 rounded-md bg-gray-700 animate-pulse"></div>
+                </div>
             </div>
         </div>
     )

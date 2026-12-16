@@ -27,7 +27,7 @@ export default function Credits({ movieCreditsPromise }: MovieTabsProps) {
                                     <div className="relative w-full aspect-4/5 overflow-hidden rounded-md inset-0 flex items-center justify-center mb-2">
                                         {c.profile_path ? (
                                             <Image
-                                                src={`https://image.tmdb.org/t/p/w200${c.profile_path}`}
+                                                src={`https://image.tmdb.org/t/p/w185${c.profile_path}`}
                                                 alt={c.name}
                                                 fill
                                                 sizes="120"

@@ -132,7 +132,7 @@ const sizeClasses: Record<sizeTypes, string> = {
     xxs: "size-3",
     xs: "size-3",
     sm: "size-3.5",
-    md: "size-4 md:size-5",
+    md: "size-3 sm:size-4 md:size-5",
     lg: "size-4 md:size-5",
 };
 

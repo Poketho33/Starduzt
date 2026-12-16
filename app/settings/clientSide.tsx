@@ -9,8 +9,9 @@ import ProfileData from "./ProfileData";
 import ProfileMovies from "./ProfileMovies";
 import Preferences from "./Preferences";
 import { Loader } from "@/components/Loader";
+import ProfileSeries from "./ProfileSeries";
 
-const TABS = ["profile", "movies", "data", "preferences"] as const;
+const TABS = ["profile", "movies", "series", "data", "preferences"] as const;
 type TabKey = (typeof TABS)[number];
 
 const isTabKey = (v: string | null): v is TabKey =>
@@ -18,7 +19,7 @@ const isTabKey = (v: string | null): v is TabKey =>
 
 
 export default function SettingsPage() { 
-    const { data, isPending } = trpc.user.getSettings.useQuery();
+    const { data, isLoading } = trpc.settings.getSettings.useQuery();
 
     const pathname = usePathname();
     const searchParams = useSearchParams();
@@ -39,6 +40,7 @@ export default function SettingsPage() {
     const tabRefs: Record<TabKey, React.RefObject<HTMLButtonElement | null>> = {
         profile: useRef<HTMLButtonElement>(null),
         movies: useRef<HTMLButtonElement>(null),
+        series: useRef<HTMLButtonElement>(null),
         data: useRef<HTMLButtonElement>(null),
         preferences: useRef<HTMLButtonElement>(null),
     };
@@ -54,7 +56,7 @@ export default function SettingsPage() {
         }
     }, [activeTab, hoverTab]);
 
-    if(isPending) return (
+    if(isLoading) return (
         <div className='flex flex-col space-y-4 items-center justify-center pt-4 xl:pt-12'>                
             <Loader />
         </div>
@@ -96,6 +98,10 @@ export default function SettingsPage() {
 
             {activeTab === "movies" && 
                 <ProfileMovies profile={data.userProfile} />
+            }
+
+            {activeTab === "series" && 
+                <ProfileSeries profile={data.userProfile} />
             }
 
             {activeTab === "data" &&

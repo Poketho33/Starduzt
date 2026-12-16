@@ -36,6 +36,12 @@ function hasMovie<T extends { movie: unknown }>(
   return item.movie != null;
 }
 
+function hasSeries<T extends { series: unknown }>(
+  item: T
+): item is T & { series: NonNullable<T["series"]> } {
+  return item.series != null;
+}
+
 export async function GetUserProfile({ username, } : { username: string; }) {
     "use cache";
     cacheLife("minutes");
@@ -87,6 +93,14 @@ export async function GetUserProfile({ username, } : { username: string; }) {
             .limit(5)
             
         )
+        .include("personalSelectionSeries", (pss) =>
+            pss
+            .orderBy((p) => p.order.asc())
+            .select("order")
+            .include("series", (s) =>
+                s.select("tmdbId", "title", "imgURL")
+            )
+        )
         .include("activities", (al) => 
             al
             .orderBy((a) => a.createdAt.desc())
@@ -127,6 +141,7 @@ export async function GetUserProfile({ username, } : { username: string; }) {
         userProfile: {
             ...profile,
             personalSelection: profile.personalSelection.filter(hasMovie),
+            personalSelectionSeries: profile.personalSelectionSeries.filter(hasSeries),
             profileMovies: {
                 ...profile.profileMovies,
                 favorites: profile.profileMovies.favorites.filter(hasMovie),

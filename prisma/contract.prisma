@@ -1,29 +1,36 @@
 // use prisma-8
 
 model UserProfile {
-  id                  String                @id(map: "UserProfile_pkey") @onCreate(uuid())
-  userId              Uuid                  @unique(map: "UserProfile_userId_key")
-  username            citext.Citext         @unique(map: "UserProfile_username_key")
+  id                        String                @id(map: "UserProfile_pkey") @onCreate(uuid())
+  userId                    Uuid                  @unique(map: "UserProfile_userId_key")
+  username                  citext.Citext         @unique(map: "UserProfile_username_key")
 
-  createdAt           DateTime              @onCreate(now())
-  updatedAt           DateTime              @onCreate(now()) @onUpdate(now())
+  createdAt                 DateTime              @onCreate(now())
+  updatedAt                 DateTime              @onCreate(now()) @onUpdate(now())
 
-  image               String?
-  bio                 String?
-  mood                String?
-  movieId             String?
+  image                     String?
+  bio                       String?
+  mood                      String?
+  movieId                   String?
 
-  personalSelection   UserMovieSelection[]
-  obsession           Movie?                @relation("Obsession", fields: [movieId], references: [id], onDelete: SetNull, onUpdate: Cascade, map: "UserProfile_movieId_fkey", index: false)
-  profileMovies       ProfileMovie[]
+  // movies
+  personalSelection         UserMovieSelection[]
+  obsession                 Movie?                @relation("Obsession", fields: [movieId], references: [id], onDelete: SetNull, onUpdate: Cascade, map: "UserProfile_movieId_fkey", index: false)
+  profileMovies             ProfileMovie[]
 
-  activities          Activity[]
+  // series
+  personalSelectionSeries   UserSeriesSelection[]
 
-  canBeFeatured       Boolean               @default(false)
+
+  activities                Activity[]
+
+  canBeFeatured             Boolean               @default(false)
 
   @@map("UserProfile")
 }
 
+
+// movies
 model Movie {
   id                  String               @id(map: "Movie_pkey") @onCreate(cuid(2))
   tmdbId              Int                  @unique(map: "Movie_tmdbId_key")
@@ -80,6 +87,69 @@ model UserMovieSelection {
   @@unique([userProfileId, order], map: "UserMovieSelection_userProfileId_order_key")
   @@map("UserMovieSelection")
 }
+
+
+
+// series
+model Series {
+  id                  String               @id(map: "Series_pkey") @onCreate(cuid(2))
+  tmdbId              Int                  @unique(map: "Series_tmdbId_key")
+  title               String               
+  imgURL              String?
+
+  selectedBy          UserSeriesSelection[]
+  // obsessionBy         UserProfile[]        @relation("Obsession")
+  profileSeries       ProfileSeries[]
+  
+  // activityBy          Activity[]
+
+  @@map("Series")
+}
+
+
+model ProfileSeries {
+  id                String            @id(map: "ProfileSeries_pkey") @onCreate(cuid(2))
+  userProfileId     String
+  seriesId          String
+
+  // favoritedAt       DateTime?   
+  // watchlistedAt     DateTime?
+  // seenAt            DateTime?
+  // seenCount         Int               @default(0)
+  
+  // rating            Int2?              // 1-10, so dont need more bytes (prisma doesnt seem to have Int1)       
+
+  series            Series            @relation(fields: [seriesId], references: [id], onDelete: Cascade, onUpdate: Cascade, map: "ProfileSeries_seriesId_fkey", index: false)
+  userProfile       UserProfile       @relation(fields: [userProfileId], references: [id], onDelete: Cascade, onUpdate: Cascade, map: "ProfileSeries_userProfileId_fkey", index: false)
+
+  @@unique([userProfileId, seriesId], map: "ProfileSeries_userProfileId_movieId_key")
+
+  // @@index([userProfileId, favoritedAt])
+  // @@index([userProfileId, watchlistedAt])
+  // @@index([userProfileId, seenAt])
+  // @@index([userProfileId, rating])
+
+  // @@index([movieId, favoritedAt])
+  // @@index([movieId, watchlistedAt])
+  // @@index([movieId, seenAt])
+  // @@index([movieId, rating])
+
+  @@map("ProfileSeries")
+}
+
+model UserSeriesSelection {
+  id            String      @id(map: "UserSeriesSelection_pkey") @onCreate(cuid(2))
+  userProfileId String
+  seriesId      String
+  order         Int2
+  series        Series      @relation(fields: [seriesId], references: [id], onDelete: Cascade, onUpdate: Cascade, map: "UserSeriesSelection_seriesId_fkey", index: false)
+  userProfile   UserProfile @relation(fields: [userProfileId], references: [id], onDelete: Cascade, onUpdate: Cascade, map: "UserSeriesSelection_userProfileId_fkey", index: false)
+
+  @@unique([userProfileId, order], map: "UserSeriesSelection_userProfileId_order_key")
+  @@map("UserSeriesSelection")
+}
+
+
 
 enum activityType {
   @@type("pg/text@1")

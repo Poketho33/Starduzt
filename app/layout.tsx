@@ -7,7 +7,6 @@ import Providers from "./providers";
 import type { Metadata } from 'next';
 import "./globals.css";
 import type { ReactNode } from 'react';
-import { connection } from 'next/server'
 
 // fonts
 import { Notable } from 'next/font/google';
@@ -32,10 +31,9 @@ export const metadata: Metadata = {
   },
 };
 
-export const instant = false;
+
 export default async function RootLayout({ children }: { children: ReactNode }) {
-  // force all pages to be dynamic for csp to work
-  await connection();
+
 
   return (
     <html lang="en">

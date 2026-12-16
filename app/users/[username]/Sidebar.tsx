@@ -28,6 +28,7 @@ export default async function Sidebar({ usernamePromise }: paramsType) {
                                 <Image
                                     src={userProfile.image}
                                     fill
+                                    sizes="(max-width: 1279px) 120px, (max-width: 1535px) 240px, 260px"
                                     alt="user profile icon"
                                     className='rounded-full object-cover'
                                     unoptimized

@@ -39,12 +39,20 @@ export async function getMovieLogo({ tmdbId } : { tmdbId: number }){
   const imgs = await SearchByUrl({ tmdbUrl: url });
 
   const logos: MovieLogo[] = imgs.logos ?? [];
+
+  if(logos.length === 0) return null;
+
   const logo =
     logos
       .filter((l) => l.iso_639_1 === "en")
-      .sort((a, b) => b.vote_average - a.vote_average)[0] ?? logos[0];
+      .reduce<MovieLogo | null>(
+        (best, current) =>
+          !best || current.vote_average > best.vote_average ? current : best,
+        null
+      );
 
-  if(!logo) return null;
+  if(!logo) return logos[0];
+  
   return {
     file_path: logo.file_path,
     aspect_ratio: logo.aspect_ratio,

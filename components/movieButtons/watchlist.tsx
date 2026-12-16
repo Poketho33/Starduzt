@@ -15,9 +15,11 @@ M12.16,28a3,3,0,0,1-2.35-1.13L3.22,18.62a1,1,0,0,1,1.56-1.24l6.59,8.24A1,1,0,0,0
 type HeaderProps = {
     watchlist: boolean;
     onToggle: () => void; // toggle watchlist in parent
+
+    dark?: boolean;
 };
 
-export default function WatchlistButton({ watchlist, onToggle } : HeaderProps) {
+export default function WatchlistButton({ watchlist, onToggle, dark = false } : HeaderProps) {
     const watchListPathRef = useRef<SVGPathElement | null>(null);
 
     useEffect(() => {
@@ -35,8 +37,9 @@ export default function WatchlistButton({ watchlist, onToggle } : HeaderProps) {
 
     return (
         <div className="relative group">
-            <button className={`size-11 fill-foreground
+            <button className={`size-11 
                     hover:scale-[1.1] transition-scale duration-300 cursor-pointer
+                    ${dark ? "fill-gray-700" : "fill-foreground"}
                 `}
 
                 onClick={() => {                    
