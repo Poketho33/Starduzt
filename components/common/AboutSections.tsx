@@ -94,7 +94,7 @@ export function CoreCrew({ movieCreditsPromise } : CreditsProps ) {
                 <div key={index} className="inline-block px-4 lg:text-base md:text-sm text-xs">
                     <p className="inline-block pr-2">{person.name}</p>
                     <div className="h-[2px] bg-secondary w-full"></div>
-                    <p className="opacity-50 pr-2">{person.role}</p>
+                    <p className="opacity-60 pr-2">{person.role}</p>
                 </div>
             ))}
         </div>

@@ -1,10 +1,12 @@
 import { z } from "zod";
 import { baseProcedure, createTRPCRouter } from '../init';
 
-import { getMovieDetails, getMovieCredits, getMovieLogo, getMovieVideos, getMovieCollection, getMovieAvailability, searchMovieByName } from '@/lib/tmdb/getMovie';
 import { getMovieColors } from "@/lib/tmdb/getColors";
 import { getTrending } from "@/lib/tmdb/getFeatured";
 import { runProcedure } from "@/lib/validation/trycatch";
+
+import { getMovieDetails, getMovieCredits, getMovieLogo, getMovieVideos, getMovieCollection, getMovieAvailability, searchMovieByName } from '@/lib/tmdb/getMovie';
+import { searchSeriesByName } from "@/lib/tmdb/getSeries";
 
 export const tmdbRouter = createTRPCRouter({
     // Search
@@ -78,4 +80,14 @@ export const tmdbRouter = createTRPCRouter({
     getTrending: baseProcedure.query(async () => {
         return await runProcedure(() => getTrending());
     }),
+
+
+    ///// Series /////
+    searchSeriesByName: baseProcedure
+        .input(z.object({
+            query: z.string().min(1, "Series name is required")
+        }))
+        .query(async ({ input }) => {
+            return await runProcedure(() => searchSeriesByName({ title: input.query }));
+        }),
 });

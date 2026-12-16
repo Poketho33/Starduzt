@@ -1,0 +1,501 @@
+[
+  {
+    "id": "table.ProfileSeries",
+    "label": "Create table \"ProfileSeries\"",
+    "summary": "Creates table \"ProfileSeries\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "ProfileSeries"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"ProfileSeries\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ProfileSeries\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"ProfileSeries\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"ProfileSeries\"",
+        "sql": "CREATE TABLE \"public\".\"ProfileSeries\" (\n  \"id\" text NOT NULL,\n  \"seriesId\" text NOT NULL,\n  \"userProfileId\" text NOT NULL,\n  CONSTRAINT \"ProfileSeries_pkey\" PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"ProfileSeries\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"ProfileSeries\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"ProfileSeries\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.Series",
+    "label": "Create table \"Series\"",
+    "summary": "Creates table \"Series\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "Series"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"Series\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Series\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"Series\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"Series\"",
+        "sql": "CREATE TABLE \"public\".\"Series\" (\n  \"id\" text NOT NULL,\n  \"imgURL\" text,\n  \"title\" text NOT NULL,\n  \"tmdbId\" int4 NOT NULL,\n  CONSTRAINT \"Series_pkey\" PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"Series\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"Series\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"Series\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.UserSeriesSelection",
+    "label": "Create table \"UserSeriesSelection\"",
+    "summary": "Creates table \"UserSeriesSelection\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "UserSeriesSelection"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"UserSeriesSelection\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"UserSeriesSelection\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"UserSeriesSelection\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"UserSeriesSelection\"",
+        "sql": "CREATE TABLE \"public\".\"UserSeriesSelection\" (\n  \"id\" text NOT NULL,\n  \"order\" int2 NOT NULL,\n  \"seriesId\" text NOT NULL,\n  \"userProfileId\" text NOT NULL,\n  CONSTRAINT \"UserSeriesSelection_pkey\" PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"UserSeriesSelection\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"UserSeriesSelection\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"UserSeriesSelection\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "unique.ProfileSeries.ProfileSeries_userProfileId_movieId_key",
+    "label": "Add unique constraint on \"ProfileSeries\" (userProfileId, seriesId)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "ProfileSeries_userProfileId_movieId_key",
+        "table": "ProfileSeries"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"ProfileSeries_userProfileId_movieId_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "ProfileSeries_userProfileId_movieId_key",
+          "public",
+          "\"public\".\"ProfileSeries\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"ProfileSeries_userProfileId_movieId_key\" on \"ProfileSeries\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"ProfileSeries_userProfileId_movieId_key\"",
+        "sql": "ALTER TABLE \"public\".\"ProfileSeries\" ADD CONSTRAINT \"ProfileSeries_userProfileId_movieId_key\" UNIQUE (\"userProfileId\", \"seriesId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"ProfileSeries_userProfileId_movieId_key\" exists on (userProfileId, seriesId)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "ProfileSeries_userProfileId_movieId_key",
+          "public",
+          "\"public\".\"ProfileSeries\"",
+          "u",
+          "[\"userProfileId\",\"seriesId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.Series.Series_tmdbId_key",
+    "label": "Add unique constraint on \"Series\" (tmdbId)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "Series_tmdbId_key",
+        "table": "Series"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"Series_tmdbId_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Series_tmdbId_key",
+          "public",
+          "\"public\".\"Series\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"Series_tmdbId_key\" on \"Series\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"Series_tmdbId_key\"",
+        "sql": "ALTER TABLE \"public\".\"Series\" ADD CONSTRAINT \"Series_tmdbId_key\" UNIQUE (\"tmdbId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"Series_tmdbId_key\" exists on (tmdbId)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "Series_tmdbId_key",
+          "public",
+          "\"public\".\"Series\"",
+          "u",
+          "[\"tmdbId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.UserSeriesSelection.UserSeriesSelection_userProfileId_order_key",
+    "label": "Add unique constraint on \"UserSeriesSelection\" (userProfileId, order)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "UserSeriesSelection_userProfileId_order_key",
+        "table": "UserSeriesSelection"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"UserSeriesSelection_userProfileId_order_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "UserSeriesSelection_userProfileId_order_key",
+          "public",
+          "\"public\".\"UserSeriesSelection\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"UserSeriesSelection_userProfileId_order_key\" on \"UserSeriesSelection\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"UserSeriesSelection_userProfileId_order_key\"",
+        "sql": "ALTER TABLE \"public\".\"UserSeriesSelection\" ADD CONSTRAINT \"UserSeriesSelection_userProfileId_order_key\" UNIQUE (\"userProfileId\", \"order\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"UserSeriesSelection_userProfileId_order_key\" exists on (userProfileId, order)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "UserSeriesSelection_userProfileId_order_key",
+          "public",
+          "\"public\".\"UserSeriesSelection\"",
+          "u",
+          "[\"userProfileId\",\"order\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.ProfileSeries.ProfileSeries_seriesId_fkey",
+    "label": "Add foreign key \"ProfileSeries_seriesId_fkey\" on \"ProfileSeries\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "ProfileSeries_seriesId_fkey",
+        "table": "ProfileSeries"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"ProfileSeries_seriesId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "ProfileSeries_seriesId_fkey",
+          "public",
+          "\"public\".\"ProfileSeries\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"ProfileSeries_seriesId_fkey\" on \"ProfileSeries\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"ProfileSeries_seriesId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"ProfileSeries\"\nADD CONSTRAINT \"ProfileSeries_seriesId_fkey\"\nFOREIGN KEY (\"seriesId\")\nREFERENCES \"public\".\"Series\" (\"id\")\nON DELETE CASCADE\nON UPDATE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"ProfileSeries_seriesId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "ProfileSeries_seriesId_fkey",
+          "public",
+          "\"public\".\"ProfileSeries\"",
+          "f",
+          "[\"seriesId\"]",
+          "\"public\".\"Series\"",
+          "[\"id\"]",
+          "c",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.ProfileSeries.ProfileSeries_userProfileId_fkey",
+    "label": "Add foreign key \"ProfileSeries_userProfileId_fkey\" on \"ProfileSeries\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "ProfileSeries_userProfileId_fkey",
+        "table": "ProfileSeries"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"ProfileSeries_userProfileId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "ProfileSeries_userProfileId_fkey",
+          "public",
+          "\"public\".\"ProfileSeries\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"ProfileSeries_userProfileId_fkey\" on \"ProfileSeries\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"ProfileSeries_userProfileId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"ProfileSeries\"\nADD CONSTRAINT \"ProfileSeries_userProfileId_fkey\"\nFOREIGN KEY (\"userProfileId\")\nREFERENCES \"public\".\"UserProfile\" (\"id\")\nON DELETE CASCADE\nON UPDATE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"ProfileSeries_userProfileId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "ProfileSeries_userProfileId_fkey",
+          "public",
+          "\"public\".\"ProfileSeries\"",
+          "f",
+          "[\"userProfileId\"]",
+          "\"public\".\"UserProfile\"",
+          "[\"id\"]",
+          "c",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.UserSeriesSelection.UserSeriesSelection_seriesId_fkey",
+    "label": "Add foreign key \"UserSeriesSelection_seriesId_fkey\" on \"UserSeriesSelection\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "UserSeriesSelection_seriesId_fkey",
+        "table": "UserSeriesSelection"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"UserSeriesSelection_seriesId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "UserSeriesSelection_seriesId_fkey",
+          "public",
+          "\"public\".\"UserSeriesSelection\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"UserSeriesSelection_seriesId_fkey\" on \"UserSeriesSelection\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"UserSeriesSelection_seriesId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"UserSeriesSelection\"\nADD CONSTRAINT \"UserSeriesSelection_seriesId_fkey\"\nFOREIGN KEY (\"seriesId\")\nREFERENCES \"public\".\"Series\" (\"id\")\nON DELETE CASCADE\nON UPDATE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"UserSeriesSelection_seriesId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "UserSeriesSelection_seriesId_fkey",
+          "public",
+          "\"public\".\"UserSeriesSelection\"",
+          "f",
+          "[\"seriesId\"]",
+          "\"public\".\"Series\"",
+          "[\"id\"]",
+          "c",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.UserSeriesSelection.UserSeriesSelection_userProfileId_fkey",
+    "label": "Add foreign key \"UserSeriesSelection_userProfileId_fkey\" on \"UserSeriesSelection\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "UserSeriesSelection_userProfileId_fkey",
+        "table": "UserSeriesSelection"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"UserSeriesSelection_userProfileId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "UserSeriesSelection_userProfileId_fkey",
+          "public",
+          "\"public\".\"UserSeriesSelection\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"UserSeriesSelection_userProfileId_fkey\" on \"UserSeriesSelection\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"UserSeriesSelection_userProfileId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"UserSeriesSelection\"\nADD CONSTRAINT \"UserSeriesSelection_userProfileId_fkey\"\nFOREIGN KEY (\"userProfileId\")\nREFERENCES \"public\".\"UserProfile\" (\"id\")\nON DELETE CASCADE\nON UPDATE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"UserSeriesSelection_userProfileId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "UserSeriesSelection_userProfileId_fkey",
+          "public",
+          "\"public\".\"UserSeriesSelection\"",
+          "f",
+          "[\"userProfileId\"]",
+          "\"public\".\"UserProfile\"",
+          "[\"id\"]",
+          "c",
+          "c"
+        ]
+      }
+    ]
+  }
+]

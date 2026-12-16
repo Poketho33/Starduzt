@@ -11,6 +11,7 @@ const ALLOWED_PREFIXES = [
   '/sign-up',
   '/sign-out',
   '/callback',
+  '/error',
 ];
 
 function guard<T extends (req: Request, ctx: any) => Promise<Response>>(handler: T) {

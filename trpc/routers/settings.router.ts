@@ -6,9 +6,10 @@ import { runProcedure } from "@/lib/validation/trycatch";
 
 import type { Movie } from "@/lib/types/movie";
 
-import { GetSettings, UpdateSettingsMovies, UpdateSettingsProfile } from "@/lib/user/settings";
+import { GetSettings, UpdateSettingsMovies, UpdateSettingsProfile, UpdateSettingsSeries } from "@/lib/user/settings";
 import { GetNameTaken } from "@/lib/user/name";
 import { getMovieDetails } from "@/lib/tmdb/getMovie";
+import { getSeriesDetails } from "@/lib/tmdb/getSeries";
 // import { DeleteUser } from "@/lib/user/profileData";
 
 
@@ -113,5 +114,74 @@ export const settingsRouter = createTRPCRouter({
 //     .mutation(async ({ ctx }) => {
 //         return await runProcedure(() => DeleteUser({ userId: ctx.user.id }));
 //     }),
+
+
+  ///// Series /////
+  updateSettingsSeries: protectedProcedure
+    .input(
+      z.object({
+        // obsession: z.number().min(-1),
+        personalSelection: z.array(z.tuple([
+          z.number().min(0).max(4), // order
+          z.number().min(-1),       // tmdbId
+        ])).min(5).max(5, "Personal selection cannot exceed 5 items"),
+      })
+      .refine(
+        (data) => {
+          const orders = data.personalSelection.map(([order, _]) => order);
+          return new Set(orders).size === orders.length;
+        },
+        { message: "Duplicate slot position found in selection." }
+      ),
+    )
+    .mutation(async ({ input, ctx }) => {
+      return await runProcedure(async () => {
+        const deleteSelection: number[] = [];
+        const fetchTargets: { order: number; tmdbId: number }[] = [];
+
+        for (const [order, tmdbId] of input.personalSelection) {
+          if (tmdbId === -1) {
+            deleteSelection.push(order);
+          } else {
+            fetchTargets.push({ order, tmdbId });
+          }
+        }
+    
+        // let movieData: Movie | null = null;
+        // if (input.obsession !== -1) {
+        //   const movie = await getMovieDetails({ tmdbId: input.obsession });
+
+        //   if (movie) {
+        //     movieData = {
+        //       tmdbId: movie.id,
+        //       title: movie.title,
+        //       imgURL: movie.poster_path ?? null,
+        //     };
+        //   }
+        // }
+
+        const personalSelection = await Promise.all(
+          fetchTargets.map(async ({ tmdbId, order }) => {
+            const series = await getSeriesDetails({ tmdbId });
+
+            return {
+              order,
+              series: {
+                tmdbId: series.id,
+                title: series.name,
+                imgURL: series.poster_path ?? null,
+              },
+            };
+          })
+        );
+
+        return await UpdateSettingsSeries({
+          userId: ctx.user.id,
+          // obsession: movieData,
+          deleteSelection: deleteSelection,
+          personalSelection: personalSelection
+        });
+      });
+    }),
 
 });

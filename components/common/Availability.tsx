@@ -176,7 +176,7 @@ export default function Availability({ movie }: MovieTabsProps) {
                     </div>
                 </div>
 
-                <button className="self-start bg-secondary p-2 md:p-3 h-auto rounded-full text-sm md:text-base font-semibold md:my-8" onClick={() => setSelected([])}>Deselect all</button>
+                <button className="self-start bg-secondary p-2 md:p-3 min-w-fit h-auto rounded-full text-sm md:text-base font-semibold md:my-8" onClick={() => setSelected([])}>Deselect all</button>
             </div>
 
             {selected.length === 0 && (

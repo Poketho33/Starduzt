@@ -16,12 +16,24 @@
       "model": "ProfileMovie",
       "namespace": "public"
     },
+    "ProfileSeries": {
+      "model": "ProfileSeries",
+      "namespace": "public"
+    },
+    "Series": {
+      "model": "Series",
+      "namespace": "public"
+    },
     "UserMovieSelection": {
       "model": "UserMovieSelection",
       "namespace": "public"
     },
     "UserProfile": {
       "model": "UserProfile",
+      "namespace": "public"
+    },
+    "UserSeriesSelection": {
+      "model": "UserSeriesSelection",
       "namespace": "public"
     }
   },
@@ -414,6 +426,162 @@
               "table": "ProfileMovie"
             }
           },
+          "ProfileSeries": {
+            "fields": {
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "seriesId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "userProfileId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "series": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "seriesId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Series",
+                  "namespace": "public"
+                }
+              },
+              "userProfile": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "userProfileId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "UserProfile",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "id": {
+                  "column": "id"
+                },
+                "seriesId": {
+                  "column": "seriesId"
+                },
+                "userProfileId": {
+                  "column": "userProfileId"
+                }
+              },
+              "namespaceId": "public",
+              "table": "ProfileSeries"
+            }
+          },
+          "Series": {
+            "fields": {
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "imgURL": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "title": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "tmdbId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "profileSeries": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "seriesId"
+                  ]
+                },
+                "to": {
+                  "model": "ProfileSeries",
+                  "namespace": "public"
+                }
+              },
+              "selectedBy": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "seriesId"
+                  ]
+                },
+                "to": {
+                  "model": "UserSeriesSelection",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "id": {
+                  "column": "id"
+                },
+                "imgURL": {
+                  "column": "imgURL"
+                },
+                "title": {
+                  "column": "title"
+                },
+                "tmdbId": {
+                  "column": "tmdbId"
+                }
+              },
+              "namespaceId": "public",
+              "table": "Series"
+            }
+          },
           "UserMovieSelection": {
             "fields": {
               "id": {
@@ -624,6 +792,21 @@
                   "namespace": "public"
                 }
               },
+              "personalSelectionSeries": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "userProfileId"
+                  ]
+                },
+                "to": {
+                  "model": "UserSeriesSelection",
+                  "namespace": "public"
+                }
+              },
               "profileMovies": {
                 "cardinality": "1:N",
                 "on": {
@@ -675,6 +858,90 @@
               },
               "namespaceId": "public",
               "table": "UserProfile"
+            }
+          },
+          "UserSeriesSelection": {
+            "fields": {
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "order": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int2@1",
+                  "kind": "scalar"
+                }
+              },
+              "seriesId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "userProfileId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "series": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "seriesId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Series",
+                  "namespace": "public"
+                }
+              },
+              "userProfile": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "userProfileId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "UserProfile",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "id": {
+                  "column": "id"
+                },
+                "order": {
+                  "column": "order"
+                },
+                "seriesId": {
+                  "column": "seriesId"
+                },
+                "userProfileId": {
+                  "column": "userProfileId"
+                }
+              },
+              "namespaceId": "public",
+              "table": "UserSeriesSelection"
             }
           }
         }
@@ -1038,6 +1305,121 @@
                 }
               ]
             },
+            "ProfileSeries": {
+              "columns": {
+                "id": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "seriesId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "userProfileId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "name": "ProfileSeries_seriesId_fkey",
+                  "onDelete": "cascade",
+                  "onUpdate": "cascade",
+                  "source": {
+                    "columns": [
+                      "seriesId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "ProfileSeries"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Series"
+                  }
+                },
+                {
+                  "name": "ProfileSeries_userProfileId_fkey",
+                  "onDelete": "cascade",
+                  "onUpdate": "cascade",
+                  "source": {
+                    "columns": [
+                      "userProfileId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "ProfileSeries"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "UserProfile"
+                  }
+                }
+              ],
+              "indexes": [],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ],
+                "name": "ProfileSeries_pkey"
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "userProfileId",
+                    "seriesId"
+                  ],
+                  "name": "ProfileSeries_userProfileId_movieId_key"
+                }
+              ]
+            },
+            "Series": {
+              "columns": {
+                "id": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "imgURL": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "title": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "tmdbId": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [],
+              "indexes": [],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ],
+                "name": "Series_pkey"
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "tmdbId"
+                  ],
+                  "name": "Series_tmdbId_key"
+                }
+              ]
+            },
             "UserMovieSelection": {
               "columns": {
                 "id": {
@@ -1223,6 +1605,86 @@
                   "name": "UserProfile_username_key"
                 }
               ]
+            },
+            "UserSeriesSelection": {
+              "columns": {
+                "id": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "order": {
+                  "codecId": "pg/int2@1",
+                  "dataType": "pg/int2",
+                  "nullable": false
+                },
+                "seriesId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "userProfileId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "name": "UserSeriesSelection_seriesId_fkey",
+                  "onDelete": "cascade",
+                  "onUpdate": "cascade",
+                  "source": {
+                    "columns": [
+                      "seriesId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "UserSeriesSelection"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Series"
+                  }
+                },
+                {
+                  "name": "UserSeriesSelection_userProfileId_fkey",
+                  "onDelete": "cascade",
+                  "onUpdate": "cascade",
+                  "source": {
+                    "columns": [
+                      "userProfileId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "UserSeriesSelection"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "UserProfile"
+                  }
+                }
+              ],
+              "indexes": [],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ],
+                "name": "UserSeriesSelection_pkey"
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "userProfileId",
+                    "order"
+                  ],
+                  "name": "UserSeriesSelection_userProfileId_order_key"
+                }
+              ]
             }
           },
           "valueSet": {
@@ -1242,10 +1704,10 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "5666954c5e9672fa7aaade1fb0f48bb2f0d2603c34a31a2f5fb0c9cc1d6323a9"
+    "storageHash": "abf71be821a0d8ef5eb93637003240ef85cec8d69ecc729e79432743b944a815"
   },
   "execution": {
-    "executionHash": "6a546b5c1381cbbc6d528cf30b0dcb61aa80c27274b3cffcdae601c33b6fdbcd",
+    "executionHash": "a08eabab3b9db6bf3b14a356bc405c39fd2876b92ec254cf69f8cfa62573fec5",
     "mutations": {
       "defaults": [
         {
@@ -1291,6 +1753,28 @@
           },
           "ref": {
             "entry": "ProfileMovie",
+            "field": "id",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "cuid2",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "ProfileSeries",
+            "field": "id",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "cuid2",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "Series",
             "field": "id",
             "namespace": "public"
           }
@@ -1349,6 +1833,17 @@
           "ref": {
             "entry": "UserProfile",
             "field": "updatedAt",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "cuid2",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "UserSeriesSelection",
+            "field": "id",
             "namespace": "public"
           }
         }
