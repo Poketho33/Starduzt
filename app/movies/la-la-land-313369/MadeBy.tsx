@@ -30,11 +30,11 @@ export default function MadeBy(){
     }, [count]);
 
     return (
-        <div className="flex items-end gap-1 pt-10 -scale-y-100 w-full overflow-hidden">
+        <div className="flex items-start gap-1 pb-10 w-full origin-top scale-y-60 sm:scale-y-80 md:scale-y-100 overflow-hidden">
             {tiles.map((_, index) => (
                 <div key={index} className="relative w-1/18 sm:w-1/25 md:w-1/35 lg:w-1/40 xl:w-1/50 shrink-0">
                     {index + 1 < tiles.length &&
-                        <div className="flex items-end w-full">
+                        <div className="flex items-start w-full">
                             <span
                                 style={
                                     {

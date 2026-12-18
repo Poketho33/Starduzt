@@ -45,8 +45,8 @@ export default function Header() {
   const hasSession = Boolean(session?.user?.id);
 
   const cols = search
-    ? hasSession ? "grid-cols-[0px_60px_60px] md:grid-cols-[400px_60px_60px]" : "grid-cols-[0px_60px_100px] md:grid-cols-[400px_60px_100px]"
-    : hasSession ? "grid-cols-[0px_60px_60px]" : "grid-cols-[0px_60px_100px]";
+    ? hasSession ? "grid-cols-[0px_48px_48px] md:grid-cols-[400px_60px_60px]" : "grid-cols-[0px_48px_80px] md:grid-cols-[400px_60px_100px]"
+    : hasSession ? "grid-cols-[0px_48px_48px] md:grid-cols-[0px_60px_60px]" : "grid-cols-[0px_48px_80px] md:grid-cols-[0px_60px_100px]";
 
   const searchInput = search && (
     <div className="overflow-hidden">
@@ -66,7 +66,7 @@ export default function Header() {
   );
 
   const searchResults = searching && (
-    <div className="md:max-w-[550px] min-h-0">
+    <div className="md:max-w-135 min-h-0">
       {searchQuery.isLoading && <p className="text-white">Loading...</p>}
 
       {searchQuery.error && (
@@ -102,7 +102,7 @@ export default function Header() {
                       </div>
                     )}
                   </div>
-                  <div className='max-w-[340px]'>
+                  <div className='max-w-85'>
                     {movie.release_date && (
                       <p className="inline-block text-foreground bg-secondary md:bg-background p-1 md:p-[6px] rounded-lg text-[0.8rem] font-semibold">
                         {year}
@@ -127,11 +127,11 @@ export default function Header() {
   );
 
   return (
-    <header className="w-full py-2 md:py-4 px-4 lg:px-8  bg-background md:bg-transparent fixed z-40 pointer-events-none">
+    <header className="w-full py-2 md:py-4 px-4 lg:px-8 bg-background md:bg-transparent fixed z-100 pointer-events-none">
       <nav className="flex flex-col">
         <div className="flex w-full justify-between items-start">
-          <div className="h-[60px] flex items-center justify-center gap-3 md:gap-4">
-            <button className="size-8 stroke-2 stroke-gray-400 fill-none pointer-events-auto group" onClick={() => setShowDrawer(true)}>
+          <div className="h-12 md:h-15 flex items-center justify-center gap-3 md:gap-4">
+            <button className="size-6 md:size-8 stroke-2 stroke-gray-400 fill-none pointer-events-auto group" onClick={() => setShowDrawer(true)}>
               <HamburgerSVG />
             </button>
 
@@ -149,7 +149,7 @@ export default function Header() {
 
           <div className="bg-transparent md:bg-secondary rounded-3xl shadow-[5px_5px_10px_rgba(0,0,0,0.15)] pointer-events-auto">
             {/* top items */}
-            <div className={`grid-rows-[60px] transition-[grid-template-columns] duration-500 ease-in-out items-center justify-items-center
+            <div className={`grid-rows-[48px] md:grid-rows-[60px] transition-[grid-template-columns] duration-500 ease-in-out items-center justify-items-center
               grid ${cols}
             `}>
               <div className="w-full px-4">
@@ -160,16 +160,11 @@ export default function Header() {
 
               <button
                 onClick={() => { setSearch(prev => !prev); setDebouncedNameNow(""); setMovieName(""); }}
-                className="flex items-center"
+                className="flex items-center size-6 md:size-8 fill-none stroke-2 stroke-foreground"
               >
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
                   viewBox="0 0 30 30"
-                  height="30"
-                  width="30"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2.5"
                   strokeLinecap="round"
                   strokeLinejoin="round"
                 >

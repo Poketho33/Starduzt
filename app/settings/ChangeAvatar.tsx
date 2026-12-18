@@ -88,7 +88,7 @@ export default function AvatarUploader({ goBack, outputSize = 512 }: Props) {
             await uploadAvatar(formData);
 
             // tell all client sessions to refetch
-            utils.user.getUser.invalidate();
+            await utils.user.getUser.invalidate();
             
             clear();
             goBack();

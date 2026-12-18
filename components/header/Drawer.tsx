@@ -10,7 +10,7 @@ type Props = {
 export default function Drawer({goBack} : Props){
     return (
         <div className="pointer-events-auto">
-            <aside className="fixed inset-y-0 left-0 z-100 flex h-dvh w-80 flex-col gap-4 border-r-2 border-gray-600 bg-background overflow-hidden rounded-r-xl
+            <aside className="fixed inset-y-0 left-0 z-100 flex h-dvh w-80 max-w-full flex-col gap-4 border-r-2 border-gray-600 bg-background overflow-hidden rounded-r-xl
                 starting:-translate-x-full translate-x-0 transition-position duration-300
             ">
                 <div className="p-4 flex justify-between items-center">

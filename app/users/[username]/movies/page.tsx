@@ -5,6 +5,7 @@ import { getValidPage, getValidOrder, getValidSelectValues } from '@/lib/types/m
 import type { Metadata } from 'next';
 
 import ClientSide from './clientSide';
+import { connection } from 'next/server';
 
 type Props = {
     params: Promise<{ username: string }>;
@@ -21,6 +22,8 @@ export const metadata: Metadata = {
 }
 
 export default async function UserMoviesPage({ params, searchParams, }: Props ) {
+    await connection();
+
     const { username } = await params;
     const name = decodeURIComponent(username);
     const { order, select, page } = await searchParams;
@@ -35,7 +38,7 @@ export default async function UserMoviesPage({ params, searchParams, }: Props ) 
     
     return (
         <HydrateClient>
-            <div className='flex flex-col space-y-8 items-center xl:items-start pt-4 xl:pt-0'>
+            <div className='flex-1 min-w-0 w-full flex flex-col space-y-8 pt-4 xl:pt-0'>
                 <ClientSide username={name} />
             </div>
         </HydrateClient>

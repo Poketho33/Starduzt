@@ -128,7 +128,7 @@ export default function ProfileSeries({ profile }: {profile: ProfileFormProps}) 
                                             /> 
                                         :
                                             <div className="size-full text-xs md:text-sm bg-gray-800 text-gray-400 group-hover:opacity-40 transition-opacity duration-150 flex items-center justify-center">
-                                                Select movie
+                                                Select series
                                             </div>
                                         }
                                         <EditSVG />

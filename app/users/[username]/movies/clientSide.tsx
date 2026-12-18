@@ -67,19 +67,19 @@ export default function MovieList({ username }: Props) {
 
     return (
         <div className='flex flex-col space-y-4 items-center xl:items-start pt-4 xl:pt-20'>
-            <div className="flex justify-between w-full">
+            <div className="flex justify-between w-full max-w-[90vw]">
                 {/* Chosen selection */}
                 <div className="flex items-center gap-2">
                     <AddToSelectionButton alreadySelected={select} updateOnClick={update} />
                     {select.map((s) => 
-                        <div key={s} className="h-8 px-2 bg-secondary rounded-lg flex items-center gap-2">
+                        <div key={s} className="hidden md:flex text-xs sm:text-sm md:text-base h-6 md:h-8 px-2 bg-secondary rounded-lg flex items-center gap-2">
                             <p className="font-bold">{s}</p>
                         </div>
                     )}
                 </div>
                 
                 {/* Page numbering */}
-                <div className="flex gap-2">
+                <div className="flex gap-2 text-xs sm:text-sm md:text-base">
                     {getPageItems(page, data.pageCount).map((item, i) =>
                         item === "…" ? (
                             <span key={`gap-${i}`} className="grid size-8 place-items-center text-gray-400">
@@ -91,7 +91,7 @@ export default function MovieList({ username }: Props) {
                                 aria-label={`Select page ${item}`}
                                 onClick={() => update({ page: item })}
                                 aria-current={item === page ? "page" : undefined}
-                                className={`size-8 rounded-md font-bold ${item === page ? "bg-secondary" : "bg-gray-700 hover:bg-tertiary transition-colors duration-150"}`}
+                                className={`size-6 md:size-8 rounded-md font-bold ${item === page ? "bg-secondary" : "bg-gray-700 hover:bg-tertiary transition-colors duration-150"}`}
                             >
                                 {item}
                             </button>
@@ -100,30 +100,35 @@ export default function MovieList({ username }: Props) {
                 </div>
 
                 {/* Order by */}
-                <div className="flex gap-2 items-center">
-                    <p className="">sort by:</p>
+                <div className="flex gap-2 items-center text-xs sm:text-sm md:text-base">
+                    <p className="hidden md:block">sort by:</p>
                     <ChangeOrderButton initialOrder={order} updateOnClick={update} />
                 </div>
             </div>
 
-            <div className="bg-gray-500 w-full h-[2px] min-w-[750px]"></div>
+            <div className="bg-gray-500 w-full h-[2px]"></div>
 
-            <div className="relative">
+            <div className="relative w-full">
                 <div 
                     aria-busy={isPlaceholderData}
-                    className={`grid grid-cols-6 gap-4 transition-opacity duration-150 
+                    className={`grid grid-cols-4 md:grid-cols-6 gap-2 md:gap-4 transition-opacity duration-150 
                         ${isPlaceholderData ? "opacity-50" : "opacity-100"}
                     `}
                 >
                     {data.movies.map((item) => 
-                        <ExtendedMovieCard 
+                        <div 
+                            className="min-w-0 w-full"
                             key={item.movie.tmdbId}
-                            movie={item.movie}
-                            rating={item.rating ?? 0}
-                            favorited={item.favorite}
-                            seenCount={item.seenCount}
-                            size="sm"
-                        />
+                        >
+
+                            <ExtendedMovieCard 
+                                movie={item.movie}
+                                rating={item.rating ?? 0}
+                                favorited={item.favorite}
+                                seenCount={item.seenCount}
+                                size="sm"
+                            />
+                        </div>
                     )}
                 </div>
 

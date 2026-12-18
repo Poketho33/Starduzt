@@ -9,7 +9,7 @@ import { PersonalSelectionSeries } from './PersonalSelection';
 import { Series } from '@/lib/types/series';
 
 type Props = {
-    username: string;
+    // username: string;
     userProfile: {
     personalSelectionSeries: ({
         order: number;
@@ -36,7 +36,7 @@ type Props = {
 }
 }
 
-export default function SeriesData({ username, userProfile }: Props) {
+export default function SeriesData({ userProfile }: Props) {
     
     return (
         <div className='flex flex-col gap-6 md:gap-8 items-center xl:items-start'>

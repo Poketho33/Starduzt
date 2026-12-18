@@ -29,7 +29,7 @@ export default function SearchSeries({ updateMovieId, goBack } : Props) {
   return (
     <div className="flex flex-col text-foreground gap-4 p-4 size-full bg-background border-2 border-gray-600 rounded-xl shadow-md">
       <div className="flex justify-between items-center pb-4">
-        <h2 className="text-base md:text-lg font-bold">Find movie</h2>
+        <h2 className="text-base md:text-lg font-bold">Find series</h2>
 
         <button type="button" aria-label="Close" 
             className="size-7 md:size-9 stroke-foreground stroke-2 shadow-md fill-none bg-secondary p-2 rounded-lg absolute top-0 right-0 m-4 transition-colors duration-150 hover:bg-secondary/70" 
@@ -45,7 +45,7 @@ export default function SearchSeries({ updateMovieId, goBack } : Props) {
             id="movie-search"
             value={movieName}
             onChange={(e) => setMovieName(e.target.value)}
-            placeholder="Movie Name"
+            placeholder="Series Name"
             className="p-2 w-full bg-transparent border-none text-sm md:text-base outline-none placeholder:text-white"
           />
 

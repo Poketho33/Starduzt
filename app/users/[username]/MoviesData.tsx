@@ -39,7 +39,7 @@ type Props = {
 export default function MoviesData({ username, userProfile }: Props) {
     
     return (
-        <div className='flex flex-col gap-6 md:gap-8 items-center xl:items-start'>
+        <div className='flex flex-col gap-6 md:gap-8 items-start'>
 
             {/* personal selection */}
             <div>

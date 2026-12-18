@@ -35,10 +35,39 @@
     "UserSeriesSelection": {
       "model": "UserSeriesSelection",
       "namespace": "public"
+    },
+    "user": {
+      "model": "user",
+      "namespace": "neon_auth"
     }
   },
   "domain": {
     "namespaces": {
+      "neon_auth": {
+        "models": {
+          "user": {
+            "fields": {
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {},
+            "storage": {
+              "fields": {
+                "id": {
+                  "column": "id"
+                }
+              },
+              "namespaceId": "neon_auth",
+              "table": "user"
+            }
+          }
+        }
+      },
       "public": {
         "enum": {
           "activityType": {
@@ -821,6 +850,22 @@
                   "model": "ProfileMovie",
                   "namespace": "public"
                 }
+              },
+              "user": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "userId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "user",
+                  "namespace": "neon_auth"
+                }
               }
             },
             "storage": {
@@ -950,6 +995,27 @@
   },
   "storage": {
     "namespaces": {
+      "neon_auth": {
+        "entries": {
+          "table": {
+            "user": {
+              "columns": {
+                "id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                }
+              },
+              "control": "external",
+              "foreignKeys": [],
+              "indexes": [],
+              "uniques": []
+            }
+          }
+        },
+        "id": "neon_auth",
+        "kind": "postgres-schema"
+      },
       "public": {
         "entries": {
           "table": {
@@ -1565,6 +1631,28 @@
               },
               "foreignKeys": [
                 {
+                  "index": {
+                    "unique": [
+                      "userId"
+                    ]
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "userId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "UserProfile"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "neon_auth",
+                    "tableName": "user"
+                  }
+                },
+                {
                   "name": "UserProfile_movieId_fkey",
                   "onDelete": "setNull",
                   "onUpdate": "cascade",
@@ -1704,7 +1792,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "abf71be821a0d8ef5eb93637003240ef85cec8d69ecc729e79432743b944a815"
+    "storageHash": "482a22b6ad40a58de3f193fab313bd76c4767f57e663829aff40676b1ac22f44"
   },
   "execution": {
     "executionHash": "a08eabab3b9db6bf3b14a356bc405c39fd2876b92ec254cf69f8cfa62573fec5",

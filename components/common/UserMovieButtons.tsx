@@ -4,6 +4,7 @@ import { trpc } from "@/trpc/client";
 import { authClient } from "@/lib/auth/client";
 import { useEffect, useState } from 'react';
 import { useIsMutating, useQueryClient } from '@tanstack/react-query';
+import { useRouter } from "next/navigation";
 
 import FavoriteButton from '@/components/movieButtons/favorite';
 import WatchlistButton from "@/components/movieButtons/watchlist";
@@ -15,8 +16,17 @@ type HeaderProps = {
 };
 
 export default function UserMovieButtons({ movieId } : HeaderProps) {
+    const router = useRouter();
+
     const { data: session, isPending: isSessionPending } = authClient.useSession();
     const isLoggedIn = !!session;
+
+    function requireAuth(): boolean {
+        if (isLoggedIn) return true;
+        // maybe add redirect back to page
+        router.push("/login");
+        return false;
+    }
 
     const utils = trpc.useUtils();
     const queryClient = useQueryClient();
@@ -70,7 +80,7 @@ export default function UserMovieButtons({ movieId } : HeaderProps) {
 
     // Button Toggles
     function handleFavoriteToggle() {
-        if(!isLoggedIn) return;
+        if (!requireAuth()) return;
 
         const nextFavorite = !favorite;
         setFavorite(nextFavorite);
@@ -82,7 +92,7 @@ export default function UserMovieButtons({ movieId } : HeaderProps) {
     }
 
     function handleWatchlistToggle() {
-        if(!isLoggedIn) return;
+        if (!requireAuth()) return;
 
         const nextWatchlist = !watchlist;
         setWatchlist(nextWatchlist);
@@ -94,7 +104,7 @@ export default function UserMovieButtons({ movieId } : HeaderProps) {
     }
 
     function handleSeenToggle() {
-        if(!isLoggedIn) return;
+        if (!requireAuth()) return;
 
         const currentCount = Math.max(0, seenCount);
 
@@ -122,7 +132,7 @@ export default function UserMovieButtons({ movieId } : HeaderProps) {
     }
 
     function handleSeenLongPress() {
-        if(!isLoggedIn) return;
+        if (!requireAuth()) return;
         if(!seen) return;
 
         setSeenCount((c) => c + 1);
@@ -133,7 +143,7 @@ export default function UserMovieButtons({ movieId } : HeaderProps) {
     }
 
     function handleRate(next: number) {
-        if(!isLoggedIn) return;
+        if (!requireAuth()) return;
 
         setRating(next);
 
@@ -169,9 +179,7 @@ export default function UserMovieButtons({ movieId } : HeaderProps) {
                             Log in to favorite movie
                         </div>
                     )}
-                    <div className={`
-                        ${isLoggedIn ? "" : "pointer-events-none"}
-                    `}>
+                    <div>
                         <FavoriteButton favorite={favorite} onToggle={handleFavoriteToggle} />
                     </div>
                 </div>
@@ -183,9 +191,7 @@ export default function UserMovieButtons({ movieId } : HeaderProps) {
                             Log in to watchlist movie
                         </div>
                     )}
-                    <div className={`
-                        ${isLoggedIn ? "" : "pointer-events-none"}
-                    `}>
+                    <div>
                         <WatchlistButton watchlist={watchlist} onToggle={handleWatchlistToggle} />
                     </div>
                 </div>
@@ -197,9 +203,7 @@ export default function UserMovieButtons({ movieId } : HeaderProps) {
                             Log in to set movie as watched
                         </div>
                     )}
-                    <div className={`
-                        ${isLoggedIn ? "" : "pointer-events-none"}
-                    `}>
+                    <div>
                         <SeenButton seen={seen} seenCount={seenCount} onToggle={handleSeenToggle} onLongPress={handleSeenLongPress} />
                     </div>
                 </div>
@@ -214,9 +218,7 @@ export default function UserMovieButtons({ movieId } : HeaderProps) {
                      </div>
                 )}
                 
-                <div className={`
-                    ${isLoggedIn ? "" : "pointer-events-none"}
-                `}>
+                <div>
                     <RatingButton rating={rating ?? 0} onRate={handleRate} />
                 </div>
             </div>
