@@ -10,7 +10,7 @@ export default function ProfileData(){
     // neon auth does not seem to allow deletion yet?
     // const TRPC_DELETE_ACCOUNT = trpc.settings.deleteUser.useMutation({
     //     onSuccess: async () => {
-    //         const { error } = await authClient.deleteUser();
+    //         // const { error } = await authClient.deleteUser();
     //         router.push("/");
     //         router.refresh();
     //     },

@@ -110,10 +110,10 @@ export const settingsRouter = createTRPCRouter({
       return await runProcedure(() => GetNameTaken({ username: input.username, userId: ctx.user.id }));
     }),
 
-//   deleteUser: protectedProcedure
-//     .mutation(async ({ ctx }) => {
-//         return await runProcedure(() => DeleteUser({ userId: ctx.user.id }));
-//     }),
+  // deleteUser: protectedProcedure
+  //   .mutation(async ({ ctx }) => {
+  //       return await runProcedure(() => DeleteUser({ userId: ctx.user.id }));
+  //   }),
 
 
   ///// Series /////

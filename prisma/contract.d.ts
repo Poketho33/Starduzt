@@ -19,7 +19,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'abf71be821a0d8ef5eb93637003240ef85cec8d69ecc729e79432743b944a815'>;
+  StorageHashBase<'482a22b6ad40a58de3f193fab313bd76c4767f57e663829aff40676b1ac22f44'>;
 export type ExecutionHash =
   ExecutionHashBase<'a08eabab3b9db6bf3b14a356bc405c39fd2876b92ec254cf69f8cfa62573fec5'>;
 export type ProfileHash =
@@ -327,6 +327,10 @@ export type StorageColumnInputTypes = ColumnTypesFromStorage<
 >;
 
 export namespace Models {
+  export type neon_auth_user = {
+    id: FieldOutputTypes['neon_auth']['user']['id'];
+    readonly [RelationKeys]?: never;
+  };
   export type public_Activity = {
     createdAt: FieldOutputTypes['public']['Activity']['createdAt'];
     id: FieldOutputTypes['public']['Activity']['id'];
@@ -404,12 +408,14 @@ export namespace Models {
     personalSelection: public_UserMovieSelection[];
     personalSelectionSeries: public_UserSeriesSelection[];
     profileMovies: public_ProfileMovie[];
+    user: neon_auth_user;
     readonly [RelationKeys]?:
       | 'activities'
       | 'obsession'
       | 'personalSelection'
       | 'personalSelectionSeries'
-      | 'profileMovies';
+      | 'profileMovies'
+      | 'user';
   };
   export type public_UserSeriesSelection = {
     id: FieldOutputTypes['public']['UserSeriesSelection']['id'];
@@ -423,6 +429,9 @@ export namespace Models {
 }
 
 export declare const models: {
+  neon_auth: {
+    user: Models.neon_auth_user;
+  };
   public: {
     Activity: Models.public_Activity;
     Movie: Models.public_Movie;
@@ -448,6 +457,27 @@ export type TypeMaps = TypeMapsType<
 type ContractBase = Omit<
   ContractType<{
     readonly namespaces: {
+      readonly neon_auth: {
+        readonly id: 'neon_auth';
+        readonly kind: 'postgres-schema';
+        readonly entries: {
+          readonly table: {
+            readonly user: {
+              columns: {
+                readonly id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              uniques: readonly [];
+              indexes: readonly [];
+              foreignKeys: readonly [];
+            };
+          };
+        };
+      };
       readonly public: {
         readonly id: 'public';
         readonly kind: 'postgres-schema';
@@ -967,6 +997,18 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'UserProfile';
+                    readonly columns: readonly ['userId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'neon_auth' & NamespaceId;
+                    readonly tableName: 'user';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'UserProfile';
                     readonly columns: readonly ['movieId'];
                   };
                   readonly target: {
@@ -1085,9 +1127,28 @@ type ContractBase = Omit<
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'UserSeriesSelection';
     };
+    readonly user: { readonly namespace: 'neon_auth' & NamespaceId; readonly model: 'user' };
   };
   readonly domain: {
     readonly namespaces: {
+      readonly neon_auth: {
+        readonly models: {
+          readonly user: {
+            readonly fields: {
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+            };
+            readonly relations: Record<string, never>;
+            readonly storage: {
+              readonly table: 'user';
+              readonly namespaceId: 'neon_auth';
+              readonly fields: { readonly id: { readonly column: 'id' } };
+            };
+          };
+        };
+      };
       readonly public: {
         readonly models: {
           readonly Activity: {
@@ -1591,6 +1652,18 @@ type ContractBase = Omit<
                 readonly on: {
                   readonly localFields: readonly ['id'];
                   readonly targetFields: readonly ['userProfileId'];
+                };
+              };
+              readonly user: {
+                readonly to: {
+                  readonly namespace: 'neon_auth' & NamespaceId;
+                  readonly model: 'user';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['userId'];
+                  readonly targetFields: readonly ['id'];
                 };
               };
             };
