@@ -13,7 +13,7 @@ export type sizeTypes = (typeof size)[number];
 const sizeClasses: Record<sizeTypes, string> = {
     xxs: "min-w-10 w-10 md:min-w-15 md:w-15",
     xs: "w-[90px]",
-    sm: "min-w-25 w-25 md:min-w-30 md:w-30 lg:min-w-40 lg:w-40 xl:w-35 xl:min-w-35 2xl:min-w-40 2xl:w-40",
+    sm: "min-w-0 w-18 sm:min-w-33 sm:w-33 md:min-w-28 md:w-28 lg:min-w-35 lg:w-35 xl:w-33 xl:min-w-33 2xl:min-w-40 2xl:w-40",
     md: "min-w-25 w-25 md:min-w-30 md:w-30 lg:min-w-40 lg:w-40 2xl:min-w-45 2xl:w-45",
     lg: "w-[240px]",
 };
@@ -61,6 +61,21 @@ type ExtendedMovieCardProps = MovieCardProps & {
     seenCount?: number;
 }
 
+const extendedSizeClasses: Record<sizeTypes, string> = {
+    xxs: "min-w-10 w-10 md:min-w-15 md:w-15",
+    xs: "w-[90px]",
+    sm: "size-2 sm:size-3 md:size-4",
+    md: "size-3 sm:size-4 md:size-5",
+    lg: "w-[240px]",
+};
+const extendedIconListClasses: Record<sizeTypes, string> = {
+    xxs: "min-w-10 w-10 md:min-w-15 md:w-15",
+    xs: "w-[90px]",
+    sm: "h-2 sm:h-3 md:h-4",
+    md: "h-3 sm:h-4 md:h-5",
+    lg: "w-[240px]",
+};
+
 export function ExtendedMovieCard({ movie, size = "md", favorited = false, rating = 0, seenCount = 0 }: ExtendedMovieCardProps){
 
     return (
@@ -69,23 +84,23 @@ export function ExtendedMovieCard({ movie, size = "md", favorited = false, ratin
                 movie={movie}
                 size={size}
             />
-            <div className="flex flex-row items-center justify-start mt-1 pl-1 gap-1 sm:gap-2">
+            <div className="flex flex-row items-center justify-start mt-1 pl-1 gap-1 lg:gap-2">
                 {favorited &&
-                    <div className="size-3 sm:size-4 md:size-5 fill-gray-400">
+                    <div className={`${extendedSizeClasses[size]} fill-gray-400`}>
                         <HeartSVG />
                     </div>
                 }
                 {rating > 0 &&
-                    <div className="inline-flex h-3 sm:h-4 md:h-5 select-none items-center">
-                        <IconsListSVG rating={rating} />
+                    <div className={`inline-flex ${extendedIconListClasses[size]} select-none items-center`}>
+                        <IconsListSVG rating={rating} size={size} />
                     </div>
                 }
                 {seenCount > 1 &&
-                    <div className="size-3 sm:size-4 md:size-5 relative">
+                    <div className={`${extendedSizeClasses[size]} relative`}>
                         <div className='fill-gray-700 stroke-gray-400'>
                             <CornerCounter count={seenCount}/>
                         </div>
-                        <span className="absolute inset-0 grid place-items-center text-[0.46rem] sm:text-xs font-semibold">
+                        <span className="absolute inset-0 grid place-items-center text-[0.46rem] md:text-xs font-semibold">
                             {seenCount}
                         </span>
                     </div>

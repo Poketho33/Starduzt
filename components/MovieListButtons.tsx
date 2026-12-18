@@ -178,7 +178,7 @@ export function ChangeOrderButton({ initialOrder, updateOnClick } : OrderProps) 
                 aria-expanded={open}
                 aria-controls={menuId}
                 onClick={() => setOpen((o) => !o)}
-                className="h-8 px-2 bg-secondary rounded-md font-bold leading-none
+                className="h-6 md:h-8 px-2 bg-secondary rounded-md font-bold leading-none
                     hover:bg-tertiary transition-colors duration-150
                     focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-400"
             >
