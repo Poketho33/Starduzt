@@ -1,19 +1,10 @@
 import { z } from "zod";
-import BadWordsNext from 'bad-words-next';
-import en from 'bad-words-next/lib/en';
+import { RegExpMatcher, TextCensor, englishDataset, englishRecommendedTransformers } from 'obscenity';
 
-const strictEn = {
-  ...en,
-  words: en.words.map((w) => {
-    const core = w.replace(/^\*+|\*+$/g, '');
-    if (core.length >= 5) {
-      return `*${core}*`;
-    }
-    return w;
-  }),
-};
-
-const badwords = new BadWordsNext({ data: strictEn });
+const matcher = new RegExpMatcher({
+	...englishDataset.build(),
+	...englishRecommendedTransformers,
+});
 
 const RESERVED = new Set(["admin", "api", "settings", "login", "logout", "signup", "me", "profile"]);
 
@@ -29,4 +20,4 @@ export const usernameSchema = z
     .max(30, "Username should not exceed 30 characters")
     .regex(/^[\p{Script=Latin}0-9\-\u2800-\u28FF]{1,30}$/u, 'Username must be 1-30 latin characters with no spaces or special characters')
     .refine((s) => !RESERVED.has(s.toLowerCase()), "That username is reserved")
-    .refine((s) => !badwords.check(s), "That username was flagged as containing a bad word")
+    .refine((s) => !matcher.hasMatch(s), "That username was flagged as containing a bad word")
