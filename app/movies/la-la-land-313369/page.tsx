@@ -8,7 +8,6 @@ import { Limelight } from 'next/font/google';
 import CustomMovieTabs from './MovieTabs';
 import CustomHero from './Hero';
 import Starfield from './StarField';
-import MadeBy from './MadeBy';
 
 
 const limelight = Limelight({
@@ -27,7 +26,7 @@ export default async function MoviePage() {
 
     return (
         <div className={`relative ${limelight.variable}`}>
-            {/* <Starfield count={50} /> */}
+            <Starfield count={50} />
         
 
             <CustomHero movie={movieDetails} />

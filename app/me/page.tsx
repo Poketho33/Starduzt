@@ -1,6 +1,6 @@
 import "server-only";
 
-import { redirect } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { auth } from "@/lib/auth/server";
 import { trpc } from "@/trpc/server";
 import { connection } from "next/server";
@@ -15,10 +15,10 @@ export const metadata: Metadata = {
 export default async function Me() {
     await connection();
     const { data } = await auth.getSession();
-    if (!data?.user?.id) redirect("/login");
+    if (!data?.user?.id) notFound();
     
     const profile = await trpc.user.getUser();
-    if (!profile?.username) redirect("/login");
+    if (!profile?.username) notFound();
 
     redirect(`/users/${encodeURIComponent(profile.username)}`);
 }

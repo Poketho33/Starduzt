@@ -7,7 +7,6 @@ import type { Genre, MovieByIdPartial } from "@/lib/types/movie";
 import { formatRuntime } from "@/components/common/Hero";
 
 import UserMovieButtons from "./UserMovieButtons";
-import Starfield from "./StarField";
 import MadeBy from "./MadeBy";
 import { HeroCharactersSVG, HeroLamppostSVG } from "./HeroSVG";
 
@@ -36,7 +35,6 @@ export default function Hero({ movie }: Props) {
     return (
         <div className="">
             <div className="relative pt-40 bg-secondary">
-                <Starfield count={50} />
 
                 <div className="size-full flex justify-center items-end px-12 overflow-hidden">
                     <div className="relative flex flex-col justify-center items-center text-foreground gap-4">
@@ -70,7 +68,7 @@ export default function Hero({ movie }: Props) {
                             <UserMovieButtons movieId={movie.id} />
                         </div>
 
-                        <div className="w-20 sm:w-25 md:w-30 lg:w-35 xl:w-40 mt-10 sm:mt-15 md:mt-20 aspect-square fill-foreground">
+                        <div className="w-15 sm:w-25 md:w-30 lg:w-35 xl:w-40 mt-2 sm:mt-5 md:mt-10 lg:mt-15 aspect-square fill-foreground">
                             <HeroCharactersSVG />
                         </div>
                     </div>
@@ -147,35 +145,6 @@ export default function Hero({ movie }: Props) {
                     </div> */}
                 </div>
             </div>
-
-            {/* <div className="py-15 px-12 md:flex md:flex-col gap-6 text-foreground relative">
-
-                <div className="flex justify-between">
-                    <p style={{ fontFamily: "var(--font-limelight)" }} className={` text-2xl`}>
-                        / {year}
-                        {runtimeFormatted ? ` • ${runtimeFormatted}` : ""}
-                    </p>
-                    <div className="flex">
-                        <div className="w-10 h-1/3 bg-yellow-400"></div>
-                        <div className="w-10 h-1/3 bg-red-400"></div>
-                        <div className="w-10 h-1/3 bg-blue-400"></div>
-                        <div className="w-10 h-1/3 bg-green-400"></div>
-                    </div>
-                </div>
-
-                <div className="flex flex-col text-sm md:text-base">
-                    {movie.genres && movie.genres.map((genre: Genre) => (
-                        <p
-                            key={genre.id}
-                            className="w-fit font-medium"
-                        >
-                            {genre.name}
-                        </p>
-                    ))}
-                </div>
-
-                <UserMovieButtons movieId={movie.id} />
-            </div> */}
 
             <MadeBy />
         </div>

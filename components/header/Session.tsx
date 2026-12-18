@@ -26,15 +26,15 @@ export default function Session(){
     )
 
     if (!session?.user?.id || !profile) return (
-        <Link href="/login" className=" border border-foreground text-white px-3 py-2 rounded-xl hover:bg-tertiary transition-all duration-300">
+        <Link href="/login" className=" border border-foreground text-sm md:text-base text-foreground px-2 md:px-3 py-2 rounded-xl hover:bg-tertiary transition-all duration-300">
             Sign In
         </Link>
     );
 
     return (
-        <div className="flex items-center">
+        <>
             <button popoverTarget="headerProfileItemsPopover" type="button" 
-                className='relative min-w-12 size-12 rounded-full overflow-hidden [anchor-name:--anchor-header-profile]'
+                className='relative min-w-10 size-10 md:min-w-12 md:size-12 rounded-full overflow-hidden [anchor-name:--anchor-header-profile]'
             >
                 {profile.image ?
                     <Image
@@ -93,6 +93,6 @@ export default function Session(){
                     </div>
                 )}
             </div>
-        </div>
+        </>
     )
 }

@@ -18,11 +18,11 @@ export default function Loading() {
             <div>
                 <p className="font-notable pb-4 text-lg md:text-2xl">Personal selection</p>
                 <div className="max-w-[90vw] overflow-auto flex flex-row gap-3 md:gap-4">
-                    <div className="w-25 md:w-30 lg:w-40 2xl:w-45 aspect-2/3 rounded-md bg-gray-800 animate-pulse"></div>
-                    <div className="w-25 md:w-30 lg:w-40 2xl:w-45 aspect-2/3 rounded-md bg-gray-800 animate-pulse"></div>
-                    <div className="w-25 md:w-30 lg:w-40 2xl:w-45 aspect-2/3 rounded-md bg-gray-800 animate-pulse"></div>
-                    <div className="w-25 md:w-30 lg:w-40 2xl:w-45 aspect-2/3 rounded-md bg-gray-800 animate-pulse"></div>
-                    <div className="w-25 md:w-30 lg:w-40 2xl:w-45 aspect-2/3 rounded-md bg-gray-800 animate-pulse"></div>
+                    <div className="min-w-25 w-25 md:min-w-30 md:w-30 lg:min-w-40 lg:w-40 2xl:min-w-45 2xl:w-45 aspect-2/3 rounded-md bg-gray-800 animate-pulse"></div>
+                    <div className="min-w-25 w-25 md:min-w-30 md:w-30 lg:min-w-40 lg:w-40 2xl:min-w-45 2xl:w-45 aspect-2/3 rounded-md bg-gray-800 animate-pulse"></div>
+                    <div className="min-w-25 w-25 md:min-w-30 md:w-30 lg:min-w-40 lg:w-40 2xl:min-w-45 2xl:w-45 aspect-2/3 rounded-md bg-gray-800 animate-pulse"></div>
+                    <div className="min-w-25 w-25 md:min-w-30 md:w-30 lg:min-w-40 lg:w-40 2xl:min-w-45 2xl:w-45 aspect-2/3 rounded-md bg-gray-800 animate-pulse"></div>
+                    <div className="min-w-25 w-25 md:min-w-30 md:w-30 lg:min-w-40 lg:w-40 2xl:min-w-45 2xl:w-45 aspect-2/3 rounded-md bg-gray-800 animate-pulse"></div>
                 </div>
             </div>
 
@@ -30,11 +30,11 @@ export default function Loading() {
             <div>
                 <p className="font-notable pb-4 text-lg md:text-2xl">Favorites</p>
                 <div className="max-w-[90vw] overflow-auto flex flex-row gap-3 md:gap-4">
-                    <div className="w-25 md:w-30 lg:w-40 2xl:w-45 aspect-2/3 rounded-md bg-gray-800 animate-pulse"></div>
-                    <div className="w-25 md:w-30 lg:w-40 2xl:w-45 aspect-2/3 rounded-md bg-gray-800 animate-pulse"></div>
-                    <div className="w-25 md:w-30 lg:w-40 2xl:w-45 aspect-2/3 rounded-md bg-gray-800 animate-pulse"></div>
-                    <div className="w-25 md:w-30 lg:w-40 2xl:w-45 aspect-2/3 rounded-md bg-gray-800 animate-pulse"></div>
-                    <div className="w-25 md:w-30 lg:w-40 2xl:w-45 aspect-2/3 rounded-md bg-gray-800 animate-pulse"></div>
+                    <div className="min-w-25 w-25 md:min-w-30 md:w-30 lg:min-w-40 lg:w-40 2xl:min-w-45 2xl:w-45 aspect-2/3 rounded-md bg-gray-800 animate-pulse"></div>
+                    <div className="min-w-25 w-25 md:min-w-30 md:w-30 lg:min-w-40 lg:w-40 2xl:min-w-45 2xl:w-45 aspect-2/3 rounded-md bg-gray-800 animate-pulse"></div>
+                    <div className="min-w-25 w-25 md:min-w-30 md:w-30 lg:min-w-40 lg:w-40 2xl:min-w-45 2xl:w-45 aspect-2/3 rounded-md bg-gray-800 animate-pulse"></div>
+                    <div className="min-w-25 w-25 md:min-w-30 md:w-30 lg:min-w-40 lg:w-40 2xl:min-w-45 2xl:w-45 aspect-2/3 rounded-md bg-gray-800 animate-pulse"></div>
+                    <div className="min-w-25 w-25 md:min-w-30 md:w-30 lg:min-w-40 lg:w-40 2xl:min-w-45 2xl:w-45 aspect-2/3 rounded-md bg-gray-800 animate-pulse"></div>
                 </div>
             </div>
 
@@ -42,11 +42,11 @@ export default function Loading() {
             <div>
                 <p className="font-notable pb-4 text-lg md:text-2xl">Watchlist</p>
                 <div className="max-w-[90vw] overflow-auto flex flex-row gap-3 md:gap-4">
-                    <div className="w-25 md:w-30 lg:w-40 2xl:w-45 aspect-2/3 rounded-md bg-gray-800 animate-pulse"></div>
-                    <div className="w-25 md:w-30 lg:w-40 2xl:w-45 aspect-2/3 rounded-md bg-gray-800 animate-pulse"></div>
-                    <div className="w-25 md:w-30 lg:w-40 2xl:w-45 aspect-2/3 rounded-md bg-gray-800 animate-pulse"></div>
-                    <div className="w-25 md:w-30 lg:w-40 2xl:w-45 aspect-2/3 rounded-md bg-gray-800 animate-pulse"></div>
-                    <div className="w-25 md:w-30 lg:w-40 2xl:w-45 aspect-2/3 rounded-md bg-gray-800 animate-pulse"></div>
+                    <div className="min-w-25 w-25 md:min-w-30 md:w-30 lg:min-w-40 lg:w-40 2xl:min-w-45 2xl:w-45 aspect-2/3 rounded-md bg-gray-800 animate-pulse"></div>
+                    <div className="min-w-25 w-25 md:min-w-30 md:w-30 lg:min-w-40 lg:w-40 2xl:min-w-45 2xl:w-45 aspect-2/3 rounded-md bg-gray-800 animate-pulse"></div>
+                    <div className="min-w-25 w-25 md:min-w-30 md:w-30 lg:min-w-40 lg:w-40 2xl:min-w-45 2xl:w-45 aspect-2/3 rounded-md bg-gray-800 animate-pulse"></div>
+                    <div className="min-w-25 w-25 md:min-w-30 md:w-30 lg:min-w-40 lg:w-40 2xl:min-w-45 2xl:w-45 aspect-2/3 rounded-md bg-gray-800 animate-pulse"></div>
+                    <div className="min-w-25 w-25 md:min-w-30 md:w-30 lg:min-w-40 lg:w-40 2xl:min-w-45 2xl:w-45 aspect-2/3 rounded-md bg-gray-800 animate-pulse"></div>
                 </div>
             </div>
 
@@ -54,11 +54,11 @@ export default function Loading() {
             <div>
                 <p className="font-notable pb-4 text-lg md:text-2xl">Recently watched</p>
                 <div className="max-w-[90vw] overflow-auto flex flex-row gap-3 md:gap-4">
-                    <div className="w-25 md:w-30 lg:w-40 2xl:w-45 aspect-2/3 rounded-md bg-gray-800 animate-pulse"></div>
-                    <div className="w-25 md:w-30 lg:w-40 2xl:w-45 aspect-2/3 rounded-md bg-gray-800 animate-pulse"></div>
-                    <div className="w-25 md:w-30 lg:w-40 2xl:w-45 aspect-2/3 rounded-md bg-gray-800 animate-pulse"></div>
-                    <div className="w-25 md:w-30 lg:w-40 2xl:w-45 aspect-2/3 rounded-md bg-gray-800 animate-pulse"></div>
-                    <div className="w-25 md:w-30 lg:w-40 2xl:w-45 aspect-2/3 rounded-md bg-gray-800 animate-pulse"></div>
+                    <div className="min-w-25 w-25 md:min-w-30 md:w-30 lg:min-w-40 lg:w-40 2xl:min-w-45 2xl:w-45 aspect-2/3 rounded-md bg-gray-800 animate-pulse"></div>
+                    <div className="min-w-25 w-25 md:min-w-30 md:w-30 lg:min-w-40 lg:w-40 2xl:min-w-45 2xl:w-45 aspect-2/3 rounded-md bg-gray-800 animate-pulse"></div>
+                    <div className="min-w-25 w-25 md:min-w-30 md:w-30 lg:min-w-40 lg:w-40 2xl:min-w-45 2xl:w-45 aspect-2/3 rounded-md bg-gray-800 animate-pulse"></div>
+                    <div className="min-w-25 w-25 md:min-w-30 md:w-30 lg:min-w-40 lg:w-40 2xl:min-w-45 2xl:w-45 aspect-2/3 rounded-md bg-gray-800 animate-pulse"></div>
+                    <div className="min-w-25 w-25 md:min-w-30 md:w-30 lg:min-w-40 lg:w-40 2xl:min-w-45 2xl:w-45 aspect-2/3 rounded-md bg-gray-800 animate-pulse"></div>
                 </div>
             </div>
         </div>

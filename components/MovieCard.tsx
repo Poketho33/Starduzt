@@ -13,7 +13,7 @@ export type sizeTypes = (typeof size)[number];
 const sizeClasses: Record<sizeTypes, string> = {
     xxs: "min-w-10 w-10 md:min-w-15 md:w-15",
     xs: "w-[90px]",
-    sm: "min-w-0 w-18 sm:min-w-33 sm:w-33 md:min-w-28 md:w-28 lg:min-w-35 lg:w-35 xl:w-33 xl:min-w-33 2xl:min-w-40 2xl:w-40",
+    sm: "min-w-0 w-full",
     md: "min-w-25 w-25 md:min-w-30 md:w-30 lg:min-w-40 lg:w-40 2xl:min-w-45 2xl:w-45",
     lg: "w-[240px]",
 };

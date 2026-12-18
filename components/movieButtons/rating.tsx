@@ -57,7 +57,7 @@ export default function RatingButton({ rating, onRate, dark = false }: FunctionP
             onClick={(e) => handleClick(e, starIndex)}
             className="relative size-8"
           >
-            <div className={dark ? "fill-gray-400" : "fill-gray-700"}>
+            <div className={dark ? "fill-gray-400" : "fill-gray-600"}>
               <IconSVG />
             </div>
 
@@ -66,7 +66,7 @@ export default function RatingButton({ rating, onRate, dark = false }: FunctionP
               className="absolute inset-0 overflow-hidden pointer-events-none transition-width duration-100"
               style={{ width: `${fillPercent}%` }}
             >
-              <div className={`size-8 ${dark ? "fill-gray-700" : "fill-foreground"}`}>
+              <div className={`size-8 ${dark ? "fill-gray-600" : "fill-foreground"}`}>
                 <IconSVG />
               </div>
             </div>

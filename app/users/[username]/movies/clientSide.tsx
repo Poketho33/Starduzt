@@ -108,22 +108,27 @@ export default function MovieList({ username }: Props) {
 
             <div className="bg-gray-500 w-full h-[2px]"></div>
 
-            <div className="relative">
+            <div className="relative w-full">
                 <div 
                     aria-busy={isPlaceholderData}
-                    className={`grid grid-cols-4 md:grid-cols-6 gap-4 transition-opacity duration-150 
+                    className={`grid grid-cols-4 md:grid-cols-6 gap-2 md:gap-4 transition-opacity duration-150 
                         ${isPlaceholderData ? "opacity-50" : "opacity-100"}
                     `}
                 >
                     {data.movies.map((item) => 
-                        <ExtendedMovieCard 
+                        <div 
+                            className="min-w-0 w-full"
                             key={item.movie.tmdbId}
-                            movie={item.movie}
-                            rating={item.rating ?? 0}
-                            favorited={item.favorite}
-                            seenCount={item.seenCount}
-                            size="sm"
-                        />
+                        >
+
+                            <ExtendedMovieCard 
+                                movie={item.movie}
+                                rating={item.rating ?? 0}
+                                favorited={item.favorite}
+                                seenCount={item.seenCount}
+                                size="sm"
+                            />
+                        </div>
                     )}
                 </div>
 
