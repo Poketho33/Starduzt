@@ -20,7 +20,7 @@ export default async function UserPage({ params, }: Props) {
     
     return (
         <HydrateClient>
-            <ClientSide username={username} />
+            <ClientSide username={name} />
         </HydrateClient>
     )
 }
