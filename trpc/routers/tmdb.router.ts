@@ -6,7 +6,7 @@ import { getTrending } from "@/lib/tmdb/getFeatured";
 import { runProcedure } from "@/lib/validation/trycatch";
 
 import { getMovieDetails, getMovieCredits, getMovieLogo, getMovieVideos, getMovieCollection, getMovieAvailability, searchMovieByName } from '@/lib/tmdb/getMovie';
-import { searchSeriesByName } from "@/lib/tmdb/getSeries";
+import { getSeriesDetails, searchSeriesByName } from "@/lib/tmdb/getSeries";
 
 export const tmdbRouter = createTRPCRouter({
     // Search
@@ -90,4 +90,21 @@ export const tmdbRouter = createTRPCRouter({
         .query(async ({ input }) => {
             return await runProcedure(() => searchSeriesByName({ title: input.query }));
         }),
+
+    getSeriesDetails: baseProcedure 
+        .input(z.object({
+            query: z.int().positive()
+        }))
+        .query(async ({ input }) => {
+            return await runProcedure(async () => {
+                const seriesDetails = await getSeriesDetails({ tmdbId: input.query })
+                const colors = await getMovieColors(seriesDetails.backdrop_path);
+    
+                return {
+                    ...seriesDetails,
+                    colors,
+                };
+            });
+        }),
+
 });

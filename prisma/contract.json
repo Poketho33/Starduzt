@@ -457,10 +457,51 @@
           },
           "ProfileSeries": {
             "fields": {
+              "favoriteSeason": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/int2@1",
+                  "kind": "scalar"
+                }
+              },
+              "favoritedAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
               "id": {
                 "nullable": false,
                 "type": {
                   "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "rating": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/int2@1",
+                  "kind": "scalar"
+                }
+              },
+              "seenAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "seenCount": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
                   "kind": "scalar"
                 }
               },
@@ -476,6 +517,16 @@
                 "type": {
                   "codecId": "pg/text@1",
                   "kind": "scalar"
+                }
+              },
+              "watchlistedAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
                 }
               }
             },
@@ -515,14 +566,32 @@
             },
             "storage": {
               "fields": {
+                "favoriteSeason": {
+                  "column": "favoriteSeason"
+                },
+                "favoritedAt": {
+                  "column": "favoritedAt"
+                },
                 "id": {
                   "column": "id"
+                },
+                "rating": {
+                  "column": "rating"
+                },
+                "seenAt": {
+                  "column": "seenAt"
+                },
+                "seenCount": {
+                  "column": "seenCount"
                 },
                 "seriesId": {
                   "column": "seriesId"
                 },
                 "userProfileId": {
                   "column": "userProfileId"
+                },
+                "watchlistedAt": {
+                  "column": "watchlistedAt"
                 }
               },
               "namespaceId": "public",
@@ -1373,9 +1442,44 @@
             },
             "ProfileSeries": {
               "columns": {
+                "favoriteSeason": {
+                  "codecId": "pg/int2@1",
+                  "dataType": "pg/int2",
+                  "nullable": true
+                },
+                "favoritedAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
                 "id": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
+                  "nullable": false
+                },
+                "rating": {
+                  "codecId": "pg/int2@1",
+                  "dataType": "pg/int2",
+                  "nullable": true
+                },
+                "seenAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "seenCount": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "kind": "literal",
+                    "value": 0
+                  },
                   "nullable": false
                 },
                 "seriesId": {
@@ -1387,6 +1491,14 @@
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
                   "nullable": false
+                },
+                "watchlistedAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 3
+                  }
                 }
               },
               "foreignKeys": [
@@ -1429,7 +1541,80 @@
                   }
                 }
               ],
-              "indexes": [],
+              "indexes": [
+                {
+                  "columns": [
+                    "seriesId",
+                    "favoritedAt"
+                  ],
+                  "name": "ProfileSeries_seriesId_favoritedAt_idx_4dd71023",
+                  "prefix": "ProfileSeries_seriesId_favoritedAt_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "seriesId",
+                    "rating"
+                  ],
+                  "name": "ProfileSeries_seriesId_rating_idx_609aeb09",
+                  "prefix": "ProfileSeries_seriesId_rating_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "seriesId",
+                    "seenAt"
+                  ],
+                  "name": "ProfileSeries_seriesId_seenAt_idx_7576650c",
+                  "prefix": "ProfileSeries_seriesId_seenAt_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "seriesId",
+                    "watchlistedAt"
+                  ],
+                  "name": "ProfileSeries_seriesId_watchlistedAt_idx_f527ac2c",
+                  "prefix": "ProfileSeries_seriesId_watchlistedAt_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "userProfileId",
+                    "favoritedAt"
+                  ],
+                  "name": "ProfileSeries_userProfileId_favoritedAt_idx_642a79de",
+                  "prefix": "ProfileSeries_userProfileId_favoritedAt_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "userProfileId",
+                    "rating"
+                  ],
+                  "name": "ProfileSeries_userProfileId_rating_idx_aaf69fbc",
+                  "prefix": "ProfileSeries_userProfileId_rating_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "userProfileId",
+                    "seenAt"
+                  ],
+                  "name": "ProfileSeries_userProfileId_seenAt_idx_9d58c3a2",
+                  "prefix": "ProfileSeries_userProfileId_seenAt_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "userProfileId",
+                    "watchlistedAt"
+                  ],
+                  "name": "ProfileSeries_userProfileId_watchlistedAt_idx_7d8ca9ac",
+                  "prefix": "ProfileSeries_userProfileId_watchlistedAt_idx",
+                  "unique": false
+                }
+              ],
               "primaryKey": {
                 "columns": [
                   "id"
@@ -1792,7 +1977,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "482a22b6ad40a58de3f193fab313bd76c4767f57e663829aff40676b1ac22f44"
+    "storageHash": "200a4c9765f76ee84fd3b5c402b12432a144a9aa1ae553fa91de0c945e2410d6"
   },
   "execution": {
     "executionHash": "a08eabab3b9db6bf3b14a356bc405c39fd2876b92ec254cf69f8cfa62573fec5",
