@@ -2,7 +2,7 @@ import { z } from "zod";
 import { protectedProcedure, createTRPCRouter, baseProcedure } from '@/trpc/init';
 
 import { zodActivityTypes } from "@/lib/types/activities";
-import { usernameSchema } from "@/lib/validation/username";
+import { getProfileWithUsernameSchema, usernameSchema } from "@/lib/validation/username";
 import { runProcedure } from "@/lib/validation/trycatch";
 
 import type { Movie } from "@/lib/types/movie";
@@ -72,7 +72,7 @@ export const userRouter = createTRPCRouter({
   getUserProfile: baseProcedure
     .input(
       z.object({
-        username: usernameSchema,
+        username: getProfileWithUsernameSchema,
       })
     )
     .query(async ({ input }) => {
@@ -82,7 +82,7 @@ export const userRouter = createTRPCRouter({
   getUserProfileMovies: baseProcedure
     .input(
       z.object({
-        username: usernameSchema,
+        username: getProfileWithUsernameSchema,
         page: z.int().positive(),
         select: z.array(z.enum(zodMovieSortingSelectTypes)).min(1, "Pick at least one")  
           .transform((arr) => [...new Set(arr)]), // drop duplicates
@@ -96,7 +96,7 @@ export const userRouter = createTRPCRouter({
   searchUserByName: baseProcedure 
     .input(
       z.object({
-        username: usernameSchema,
+        username: getProfileWithUsernameSchema,
       })
     )
     .query(async ({ input }) => {
