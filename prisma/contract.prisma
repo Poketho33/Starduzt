@@ -28,6 +28,7 @@ model UserProfile {
   personalSelection         UserMovieSelection[]
   obsession                 Movie?                @relation("Obsession", fields: [movieId], references: [id], onDelete: SetNull, onUpdate: Cascade, map: "UserProfile_movieId_fkey", index: false)
   profileMovies             ProfileMovie[]
+  profileSeries             ProfileSeries[]
 
   // series
   personalSelectionSeries   UserSeriesSelection[]
@@ -177,16 +178,20 @@ enum activityType {
 model Activity {
   id            String          @id(map: "Activity_pkey") @onCreate(cuid(2))
   userProfileId String
-  movieId       String
+  movieId       String?
+  seriesId      String?
   type          activityType
   rating        Int2?           // maybe not the cleanest way to do it
   createdAt     DateTime        @onCreate(now())
 
-  movie         Movie           @relation(fields: [movieId], references: [id], onDelete: Cascade, onUpdate: Cascade, map: "Activity_movieId_fkey", index: false)
+  movie         Movie?          @relation(fields: [movieId], references: [id], onDelete: Cascade, onUpdate: Cascade, map: "Activity_movieId_fkey", index: false)
+  series        Series?         @relation(fields: [seriesId], references: [id], onDelete: Cascade, onUpdate: Cascade, map: "Activity_seriesId_fkey", index: false)
   userProfile   UserProfile     @relation(fields: [userProfileId], references: [id], onDelete: Cascade, onUpdate: Cascade, map: "Activity_userProfileId_fkey", index: false)
 
   @@index([userProfileId, movieId, type])
+  @@index([userProfileId, seriesId, type])
   @@index([userProfileId, createdAt])
   @@index([movieId])
+  @@index([seriesId])
   @@map("Activity")
 }

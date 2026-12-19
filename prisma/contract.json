@@ -117,7 +117,7 @@
                 }
               },
               "movieId": {
-                "nullable": false,
+                "nullable": true,
                 "type": {
                   "codecId": "pg/text@1",
                   "kind": "scalar"
@@ -127,6 +127,13 @@
                 "nullable": true,
                 "type": {
                   "codecId": "pg/int2@1",
+                  "kind": "scalar"
+                }
+              },
+              "seriesId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
                   "kind": "scalar"
                 }
               },
@@ -154,7 +161,7 @@
             "relations": {
               "movie": {
                 "cardinality": "N:1",
-                "nullable": false,
+                "nullable": true,
                 "on": {
                   "localFields": [
                     "movieId"
@@ -165,6 +172,22 @@
                 },
                 "to": {
                   "model": "Movie",
+                  "namespace": "public"
+                }
+              },
+              "series": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "seriesId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Series",
                   "namespace": "public"
                 }
               },
@@ -198,6 +221,9 @@
                 },
                 "rating": {
                   "column": "rating"
+                },
+                "seriesId": {
+                  "column": "seriesId"
                 },
                 "type": {
                   "column": "type"
@@ -920,6 +946,21 @@
                   "namespace": "public"
                 }
               },
+              "profileSeries": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "userProfileId"
+                  ]
+                },
+                "to": {
+                  "model": "ProfileSeries",
+                  "namespace": "public"
+                }
+              },
               "user": {
                 "cardinality": "N:1",
                 "nullable": false,
@@ -1113,11 +1154,16 @@
                 "movieId": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
-                  "nullable": false
+                  "nullable": true
                 },
                 "rating": {
                   "codecId": "pg/int2@1",
                   "dataType": "pg/int2",
+                  "nullable": true
+                },
+                "seriesId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
                   "nullable": true
                 },
                 "type": {
@@ -1158,6 +1204,25 @@
                   }
                 },
                 {
+                  "name": "Activity_seriesId_fkey",
+                  "onDelete": "cascade",
+                  "onUpdate": "cascade",
+                  "source": {
+                    "columns": [
+                      "seriesId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Activity"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Series"
+                  }
+                },
+                {
                   "name": "Activity_userProfileId_fkey",
                   "onDelete": "cascade",
                   "onUpdate": "cascade",
@@ -1188,6 +1253,14 @@
                 },
                 {
                   "columns": [
+                    "seriesId"
+                  ],
+                  "name": "Activity_seriesId_idx_582cd0a3",
+                  "prefix": "Activity_seriesId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
                     "userProfileId",
                     "createdAt"
                   ],
@@ -1203,6 +1276,16 @@
                   ],
                   "name": "Activity_userProfileId_movieId_type_idx_d3a20c76",
                   "prefix": "Activity_userProfileId_movieId_type_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "userProfileId",
+                    "seriesId",
+                    "type"
+                  ],
+                  "name": "Activity_userProfileId_seriesId_type_idx_5f81584c",
+                  "prefix": "Activity_userProfileId_seriesId_type_idx",
                   "unique": false
                 }
               ],
@@ -1977,7 +2060,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "200a4c9765f76ee84fd3b5c402b12432a144a9aa1ae553fa91de0c945e2410d6"
+    "storageHash": "972c0c33744750991cd4d55065b5c0d7b7b54e38f98222478765787b658ac6b8"
   },
   "execution": {
     "executionHash": "a08eabab3b9db6bf3b14a356bc405c39fd2876b92ec254cf69f8cfa62573fec5",

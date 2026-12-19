@@ -4,7 +4,7 @@ import React, { useState, useRef, useEffect, Suspense } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import type { Collection, Credits, MovieByIdPartial, MovieLogoPartial, TMDBVideo } from "@/lib/types/movie";
 
-import AboutMovie from "./AboutMovie";
+import AboutMovie from "./AboutSeries";
 // import Availability from "./Availability";
 // import CreditsSection from "./Credits";
 

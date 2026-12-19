@@ -79,32 +79,32 @@ export async function SetStatusInProfileSeries({
 
             case "seen": 
                 // rewatch count from number of activities
-                // const { total } = await tx.orm.public.Activity
-                //     .where({ userProfileId: profile.id, movieId: series.id })
-                //     .where((a) => a.type.in(["seen", "rewatched"]))
-                //     .aggregate((a) => ({ total: a.count() }));
+                const { total } = await tx.orm.public.Activity
+                    .where({ userProfileId: profile.id, seriesId: series.id })
+                    .where((a) => a.type.in(["seen", "rewatched"]))
+                    .aggregate((a) => ({ total: a.count() }));
                     
-                // await tx.orm.public.ProfileMovie
-                //     .upsert({
-                //         conflictOn: { userProfileId: profile.id, movieId: series.id },
-                //         create: {
-                //             userProfileId: profile.id, 
-                //             movieId: series.id,
-                //             seenAt: now,
-                //             seenCount: total + 1
-                //         },
-                //         update: {
-                //             seenAt: now,
-                //             seenCount: total + 1
-                //         }
-                //     })
+                await tx.orm.public.ProfileSeries
+                    .upsert({
+                        conflictOn: { userProfileId: profile.id, seriesId: series.id },
+                        create: {
+                            userProfileId: profile.id, 
+                            seriesId: series.id,
+                            seenAt: now,
+                            seenCount: total + 1
+                        },
+                        update: {
+                            seenAt: now,
+                            seenCount: total + 1
+                        }
+                    })
                 
-                // await tx.orm.public.Activity
-                //     .create({
-                //         movieId: series.id,
-                //         userProfileId: profile.id,
-                //         type: total === 0 ? "seen" : "rewatched",
-                //     });
+                await tx.orm.public.Activity
+                    .create({
+                        seriesId: series.id,
+                        userProfileId: profile.id,
+                        type: total === 0 ? "seen" : "rewatched",
+                    });
                 
                 return;
 
@@ -122,17 +122,17 @@ export async function SetStatusInProfileSeries({
                         }
                     })
 
-                // await tx.orm.public.Activity
-                //     .where({ userProfileId: profile.id, movieId: series.id, type: "rating" })
-                //     .deleteAll();
+                await tx.orm.public.Activity
+                    .where({ userProfileId: profile.id, seriesId: series.id, type: "rating" })
+                    .deleteAll();
                 
-                // await tx.orm.public.Activity
-                //     .create({
-                //         movieId: series.id,
-                //         userProfileId: profile.id,
-                //         type: updateType,
-                //         rating: rating!
-                //     });
+                await tx.orm.public.Activity
+                    .create({
+                        seriesId: series.id,
+                        userProfileId: profile.id,
+                        type: updateType,
+                        rating: rating!
+                    });
                 
                 return;
 
@@ -144,114 +144,127 @@ export async function SetStatusInProfileSeries({
         }
 
 
-        // await tx.orm.public.Activity
-        //     .create({
-        //         movieId: series.id,
-        //         userProfileId: profile.id,
-        //         type: updateType,
-        //     });
+        await tx.orm.public.Activity
+            .create({
+                seriesId: series.id,
+                userProfileId: profile.id,
+                type: updateType,
+            });
     });
 
     revalidateTag(`profile-${profile.username}`, "max");
 }
 
 
-// export async function GetProfileMovie({
-//   userId,
-//   movieTMDBId,
-// }: {
-//   userId: string;
-//   movieTMDBId: number;
-// }) {
-//     const profileMovie = await db.orm.public.ProfileMovie
-//         .where((pm) => pm.userProfile.some((u) => u.userId.eq(userId)))
-//         .where((pm) => pm.movie.some((m) => m.tmdbId.eq(movieTMDBId)))
-//         .select("favoritedAt", "watchlistedAt", "seenAt", "seenCount", "rating")
-//         .first();
+export async function GetProfileSeries({
+  userId,
+  tmdbId,
+}: {
+  userId: string;
+  tmdbId: number;
+}) {
+    const profileSeries = await db.orm.public.ProfileSeries
+        .where((pm) => pm.userProfile.some((u) => u.userId.eq(userId)))
+        .where((pm) => pm.series.some((m) => m.tmdbId.eq(tmdbId)))
+        .select("favoritedAt", "watchlistedAt", "seenAt", "seenCount", "rating")
+        .first();
 
-//     return {
-//         isFavorited: !!profileMovie?.favoritedAt,
-//         isWatchlisted: !!profileMovie?.watchlistedAt,
-//         isSeen: !!profileMovie?.seenAt,
-//         seenCount: profileMovie?.seenCount,
-//         rating: profileMovie?.rating,
-//     };
-// }
+    return {
+        isFavorited: !!profileSeries?.favoritedAt,
+        isWatchlisted: !!profileSeries?.watchlistedAt,
+        isSeen: !!profileSeries?.seenAt,
+        seenCount: profileSeries?.seenCount,
+        rating: profileSeries?.rating,
+    };
+}
 
 
-// export async function RemoveStatusFromProfileMovie({
-//     userId,
-//     movieTMDBId,
-//     updateType
-// }: {
-//     userId: string;
-//     movieTMDBId: number;
-//     updateType: activityTypes;
-// }) {
+export async function RemoveStatusFromProfileSeries({
+    userId,
+    tmdbId,
+    updateType
+}: {
+    userId: string;
+    tmdbId: number;
+    updateType: activityTypes;
+}) {
     
-//     return await db.transaction(async (tx) => {
-//         const [profile, movie] = await Promise.all([
-//             tx.orm.public.UserProfile.where({ userId }).select("id", "username").first(),
-//             tx.orm.public.Movie.where({ tmdbId: movieTMDBId }).select("id").first(),
-//         ]);
-    
-//         if (!profile?.username) {
-//             throw new TRPCError({ code: "NOT_FOUND", message: "User not found" });
-//         }
-    
-//         if (!movie) {
-//             throw new TRPCError({ code: "NOT_FOUND", message: "Movie not found" });
-//         }
-    
-//         revalidateTag(`profile-${profile.username}`, "max");
+    const profile = await db.orm.public.UserProfile
+        .where({ userId })
+        .select("id", "username")
+        .include("profileSeries", (pm) =>
+            pm
+                .where((row) => row.series.some((s) => s.tmdbId.eq(tmdbId)))
+                .combine({
+                    series: pm
+                        .where((row) => row.series.some((s) => s.tmdbId.eq(tmdbId)))
+                        .select("seriesId"),
+                })
+        )
+        .first();
 
-//         if (updateType === "seen") {
-//             const deleteRewatch = await tx.orm.public.Activity
-//                 .where({ userProfileId: profile.id, movieId: movie.id, type: "rewatched" })
-//                 .orderBy((a) => a.createdAt.desc())
-//                 .delete();
+    if (!profile?.username) {
+        throw new TRPCError({ code: "NOT_FOUND", message: "User not found" });
+    }
+
+    const seriesId = profile.profileSeries?.series[0]?.seriesId;
+    if (!seriesId) {
+        throw new TRPCError({ code: "NOT_FOUND", message: "Profile series not found" });
+    }
+
+    await db.transaction(async (tx) => {
+        if (updateType === "seen") {
+            const deleteRewatch = await tx.orm.public.Activity
+                .where({ userProfileId: profile.id, seriesId: seriesId, type: "rewatched" })
+                .orderBy((a) => a.createdAt.desc())
+                .delete();
             
-//             if(deleteRewatch){
-//                 await tx.orm.public.ProfileMovie
-//                     .where({ userProfileId: profile.id, movieId: movie.id })
-//                     .updateAll((p, { fns }) => ({
-//                         seenCount: fns.raw`${p.seenCount} - 1`.returns('pg/int4@1'),
-//                     }));
-//                 return;
-//             }
-//         }
+            if(deleteRewatch){
+                await tx.orm.public.ProfileSeries
+                    .where({ userProfileId: profile.id, seriesId: seriesId })
+                    .updateAll((p, { fns }) => ({
+                        seenCount: fns.raw`${p.seenCount} - 1`.returns('pg/int4@1'),
+                    }));
+                return;
+            }
+        }
 
-//         const clearField = {
-//             favorited: { favoritedAt: null },
-//             watchlisted: { watchlistedAt: null },
-//             rating: { rating: null },
+        const clearField = {
+            favorited: { favoritedAt: null },
+            watchlisted: { watchlistedAt: null },
+            rating: { rating: null },
 
-//         } as const;
+        } as const;
 
-//         if(updateType === "seen"){
-//             await tx.orm.public.ProfileMovie
-//                 .where({ userProfileId: profile.id, movieId: movie.id })
-//                 .updateAll((p, { fns }) => ({
-//                     seenCount: fns.raw`${p.seenCount} - 1`.returns('pg/int4@1'),
-//                     seenAt: null,
-//                 }));
-//         }else{
-//             await tx.orm.public.ProfileMovie
-//                 .where({ userProfileId: profile.id, movieId: movie.id })
-//                 .updateAll(clearField[updateType]);
-//         }
+        if(updateType === "seen"){
+            await tx.orm.public.ProfileSeries
+                .where({ userProfileId: profile.id, seriesId: seriesId })
+                .updateAll((p, { fns }) => ({
+                    seenCount: fns.raw`${p.seenCount} - 1`.returns('pg/int4@1'),
+                    seenAt: null,
+                }));
+        }else{
+            console.log(profile);
+            console.log(seriesId);
+            await tx.orm.public.ProfileSeries
+                .where({ userProfileId: profile.id, seriesId: seriesId })
+                .updateAll(clearField[updateType]);
+        }
 
-//         // delete entry if cleared
-//         await tx.orm.public.ProfileMovie
-//             .where({ userProfileId: profile.id, movieId: movie.id })
-//             .where((pm) => pm.favoritedAt.isNull())
-//             .where((pm) => pm.watchlistedAt.isNull())
-//             .where((pm) => pm.seenAt.isNull())
-//             .where((pm) => pm.rating.isNull())
-//             .deleteAll();
+        // delete entry if cleared
+        await tx.orm.public.ProfileSeries
+            .where({ userProfileId: profile.id, seriesId: seriesId })
+            .where((pm) => pm.favoritedAt.isNull())
+            .where((pm) => pm.watchlistedAt.isNull())
+            .where((pm) => pm.seenAt.isNull())
+            .where((pm) => pm.rating.isNull())
+            .deleteAll();
 
-//         await tx.orm.public.Activity
-//             .where({ userProfileId: profile.id, movieId: movie.id, type: updateType })
-//             .deleteAll();
-//     });
-// }
+        await tx.orm.public.Activity
+            .where({ userProfileId: profile.id, seriesId: seriesId, type: updateType })
+            .deleteAll();
+
+    });
+
+    revalidateTag(`profile-${profile.username}`, "max");
+}

@@ -9,6 +9,7 @@ import Link from 'next/link';
 import { searchType, zodSearchType } from '@/lib/types/searchType';
 import { slugifyMovie } from '@/lib/tmdb/slugifyMovie';
 import { MovieByIdPartial } from '@/lib/types/movie';
+import { SeriesByIdPartial } from '@/lib/types/series';
 
 
 
@@ -19,6 +20,12 @@ type ResultItem = {
     subtitle?: string | null;
     image: string | null;
     type: searchType;
+};
+
+const placeholderMap: Record<searchType, string> = {
+    movie: "Movie name",
+    user: "Username",
+    series: "Series name",
 };
 
 // maybe add type "all" later, so that people can quickly find something (tmdb has all endpoint as well)
@@ -38,6 +45,7 @@ export default function ClientSide(){
 
     const userEnabled = searchType === "user" && usernameSchema.safeParse(debouncedInput).success;
     const movieEnabled = searchType === "movie" && debouncedInput.length > 0;
+    const seriesEnabled = searchType === "series" && debouncedInput.length > 0;
 
     const localError = (() => {
         if (searchType !== "user" || input === "") return "";
@@ -54,6 +62,11 @@ export default function ClientSide(){
     const movieQuery = trpc.tmdb.searchMovieByName.useQuery(
         { query: debouncedInput },
         { enabled: movieEnabled, retry: false }
+    );
+
+    const seriesQuery = trpc.tmdb.searchSeriesByName.useQuery(
+        { query: debouncedInput },
+        { enabled: seriesEnabled, retry: false }
     );
 
     // normalize to reusable type
@@ -80,17 +93,30 @@ export default function ClientSide(){
                   type: "movie",
               }))
         : [];
+
+    const seriesItems: ResultItem[] = seriesEnabled
+        ? [...(seriesQuery.data?.results ?? [])]
+              .sort((a: SeriesByIdPartial, b: SeriesByIdPartial) => b.popularity - a.popularity)
+              .map((m: SeriesByIdPartial) => ({
+                  key: `movie-${m.id}`,
+                  href: `/series/${slugifyMovie(m.name, m.id)}`,
+                  title: m.name,
+                  subtitle: m.first_air_date?.split("-")[0],
+                  image: m.poster_path ? `https://image.tmdb.org/t/p/w92${m.poster_path}` : null,
+                  type: "movie",
+              }))
+        : [];
  
-    const results = [...userItems, ...movieItems];
+    const results = [...userItems, ...movieItems, ...seriesItems];
 
 
-    const isLoading = (userEnabled && userQuery.isLoading) || (movieEnabled && movieQuery.isLoading);
+    const isLoading = (userEnabled && userQuery.isLoading) || (movieEnabled && movieQuery.isLoading) || (seriesEnabled && seriesQuery.isLoading);
     const errorMessage =
-        (userEnabled && userQuery.error?.message) || (movieEnabled && movieQuery.error?.message) || "";
-    const settled = !isDebouncing && !isLoading && !errorMessage && (userEnabled || movieEnabled);
+        (userEnabled && userQuery.error?.message) || (movieEnabled && movieQuery.error?.message) || (seriesEnabled && seriesQuery.error?.message) || "";
+    const settled = !isDebouncing && !isLoading && !errorMessage && (userEnabled || movieEnabled || seriesEnabled);
  
-    const placeholder =
-        searchType === "user" ? "Username" : searchType === "movie" ? "Movie name" : "Search users and movies";
+    // fix htis
+    const placeholder = placeholderMap[searchType];
 
 
     return (

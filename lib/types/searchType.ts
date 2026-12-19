@@ -1,2 +1,2 @@
-export const zodSearchType = ["user", "movie"] as const;
+export const zodSearchType = ["user", "movie", "series"] as const;
 export type searchType = (typeof zodSearchType)[number];

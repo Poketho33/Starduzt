@@ -97,7 +97,7 @@ export default function Hero({ series }: Props) {
             </div>
 
             <div className="w-full flex sm:justify-start justify-center px-4 sm:px-8 pt-3 sm:pt-0 md:pb-3" >
-                <UserSeriesButtons movieId={series.id}/>
+                <UserSeriesButtons seriesId={series.id}/>
             </div>
         </div>
     );

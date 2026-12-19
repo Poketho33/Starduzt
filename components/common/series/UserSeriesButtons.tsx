@@ -12,10 +12,10 @@ import SeenButton from "@/components/movieButtons/seen";
 import RatingButton from "@/components/movieButtons/rating";
 
 type HeaderProps = {
-    movieId: number;
+    seriesId: number;
 };
 
-export default function UserSeriesButtons({ movieId } : HeaderProps) {
+export default function UserSeriesButtons({ seriesId } : HeaderProps) {
     const router = useRouter();
 
     const { data: session, isPending: isSessionPending } = authClient.useSession();
@@ -34,28 +34,28 @@ export default function UserSeriesButtons({ movieId } : HeaderProps) {
 
     const mutationOptions = {
         // mutations with the same scope id run one after another, in click order
-        scope: { id: `profile-movie-${movieId}` },
+        scope: { id: `profile-series-${seriesId}` },
         onMutate: async () => {
             // stop in-flight refetches from landing with stale data
-            await utils.user.getProfileMovie.cancel({ tmdbId: movieId });
+            await utils.user.getProfileSeries.cancel({ tmdbId: seriesId });
         },
         onSettled: () => {
             // the current mutation still counts, so <= 1 means "I'm the last one"
             if (queryClient.isMutating() <= 1) {
-                utils.user.getProfileMovie.invalidate({ tmdbId: movieId });
+                utils.user.getProfileSeries.invalidate({ tmdbId: seriesId });
             }
         },
     };
 
     // TRPC user states
-    const TRPC_SET_STATUS_IN_PROFILE_MOVIE =
+    const TRPC_SET_STATUS_IN_PROFILE_SERIES =
         trpc.user.setStatusInProfileSeries.useMutation(mutationOptions);
-    const TRPC_REMOVE_STATUS_FROM_PROFILE_MOVIE =
-        trpc.user.removeStatusFromProfileMovie.useMutation(mutationOptions);
+    const TRPC_REMOVE_STATUS_FROM_PROFILE_SERIES =
+        trpc.user.removeStatusFromProfileSeries.useMutation(mutationOptions);
 
-    const { data: data_profile, isLoading: isLoading_profile, isFetching } = trpc.user.getProfileMovie.useQuery(
-        { tmdbId: movieId },
-        { enabled: !!session && !!movieId }
+    const { data: data_profile, isLoading: isLoading_profile, isFetching } = trpc.user.getProfileSeries.useQuery(
+        { tmdbId: seriesId },
+        { enabled: !!session && !!seriesId }
     );
 
     // Button states
@@ -85,9 +85,9 @@ export default function UserSeriesButtons({ movieId } : HeaderProps) {
         const nextFavorite = !favorite;
         setFavorite(nextFavorite);
         if (nextFavorite) {
-            TRPC_SET_STATUS_IN_PROFILE_MOVIE.mutate({ tmdbId: movieId, updateType: "favorited" });
+            TRPC_SET_STATUS_IN_PROFILE_SERIES.mutate({ tmdbId: seriesId, updateType: "favorited" });
         } else {
-            TRPC_REMOVE_STATUS_FROM_PROFILE_MOVIE.mutate({ tmdbId: movieId, updateType: "favorited" });
+            TRPC_REMOVE_STATUS_FROM_PROFILE_SERIES.mutate({ tmdbId: seriesId, updateType: "favorited" });
         }
     }
 
@@ -97,9 +97,9 @@ export default function UserSeriesButtons({ movieId } : HeaderProps) {
         const nextWatchlist = !watchlist;
         setWatchlist(nextWatchlist);
         if (nextWatchlist) {
-            TRPC_SET_STATUS_IN_PROFILE_MOVIE.mutate({ tmdbId: movieId, updateType: "watchlisted" });
+            TRPC_SET_STATUS_IN_PROFILE_SERIES.mutate({ tmdbId: seriesId, updateType: "watchlisted" });
         } else {
-            TRPC_REMOVE_STATUS_FROM_PROFILE_MOVIE.mutate({ tmdbId: movieId, updateType: "watchlisted" });
+            TRPC_REMOVE_STATUS_FROM_PROFILE_SERIES.mutate({ tmdbId: seriesId, updateType: "watchlisted" });
         }
     }
 
@@ -110,22 +110,22 @@ export default function UserSeriesButtons({ movieId } : HeaderProps) {
 
         if(currentCount > 1){
             setSeenCount(currentCount - 1);
-            TRPC_REMOVE_STATUS_FROM_PROFILE_MOVIE.mutate({
-                tmdbId: movieId,
+            TRPC_REMOVE_STATUS_FROM_PROFILE_SERIES.mutate({
+                tmdbId: seriesId,
                 updateType: "seen",
             });
         }else if(currentCount === 1){
             setSeenCount(0);
             setSeen(false);
-            TRPC_REMOVE_STATUS_FROM_PROFILE_MOVIE.mutate({
-                tmdbId: movieId,
+            TRPC_REMOVE_STATUS_FROM_PROFILE_SERIES.mutate({
+                tmdbId: seriesId,
                 updateType: "seen",
             });
         }else {
             setSeenCount(1);
             setSeen(true);
-            TRPC_SET_STATUS_IN_PROFILE_MOVIE.mutate({
-                tmdbId: movieId,
+            TRPC_SET_STATUS_IN_PROFILE_SERIES.mutate({
+                tmdbId: seriesId,
                 updateType: "seen",
             });
         }
@@ -136,8 +136,8 @@ export default function UserSeriesButtons({ movieId } : HeaderProps) {
         if(!seen) return;
 
         setSeenCount((c) => c + 1);
-        TRPC_SET_STATUS_IN_PROFILE_MOVIE.mutate({
-            tmdbId: movieId,
+        TRPC_SET_STATUS_IN_PROFILE_SERIES.mutate({
+            tmdbId: seriesId,
             updateType: "seen",
         });
     }
@@ -148,7 +148,7 @@ export default function UserSeriesButtons({ movieId } : HeaderProps) {
         setRating(next);
 
         // currently no option to set rating to 0 or NULL, might add later
-        TRPC_SET_STATUS_IN_PROFILE_MOVIE.mutate({ tmdbId: movieId, updateType: "rating", rating: next });
+        TRPC_SET_STATUS_IN_PROFILE_SERIES.mutate({ tmdbId: seriesId, updateType: "rating", rating: next });
     }
 
     const isWaitingForInitialData =
@@ -176,7 +176,7 @@ export default function UserSeriesButtons({ movieId } : HeaderProps) {
                 <div className="relative group">
                     {!isLoggedIn && (
                         <div className="absolute -top-10 left-[70px] -translate-x-1/2 whitespace-nowrap rounded bg-black px-2 py-1 text-xs text-white opacity-0 transition group-hover:opacity-100">
-                            Log in to favorite movie
+                            Log in to favorite series
                         </div>
                     )}
                     <div>
@@ -188,7 +188,7 @@ export default function UserSeriesButtons({ movieId } : HeaderProps) {
                 <div className="relative group">
                     {!isLoggedIn && (
                         <div className="absolute -top-10 left-1/2 -translate-x-1/2 whitespace-nowrap rounded bg-black px-2 py-1 text-xs text-white opacity-0 transition group-hover:opacity-100">
-                            Log in to watchlist movie
+                            Log in to watchlist series
                         </div>
                     )}
                     <div>
@@ -200,7 +200,7 @@ export default function UserSeriesButtons({ movieId } : HeaderProps) {
                 <div className="relative group">
                     {!isLoggedIn && (
                         <div className="absolute -top-10 left-1/2 -translate-x-1/2 whitespace-nowrap rounded bg-black px-2 py-1 text-xs text-white opacity-0 transition group-hover:opacity-100">
-                            Log in to set movie as watched
+                            Log in to set series as watched
                         </div>
                     )}
                     <div>
@@ -214,7 +214,7 @@ export default function UserSeriesButtons({ movieId } : HeaderProps) {
             <div className="relative group">
                 {!isLoggedIn && (
                      <div className="absolute -top-10 left-1/2 -translate-x-1/2 whitespace-nowrap rounded bg-black px-2 py-1 text-xs text-white opacity-0 transition group-hover:opacity-100">
-                         Log in to rate movie
+                         Log in to rate series
                      </div>
                 )}
                 

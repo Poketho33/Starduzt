@@ -13,7 +13,7 @@ import { searchUserByName } from "@/lib/user/search";
 import { getFeaturedUsers } from "@/lib/user/featured";
 import { GetUser } from "@/lib/user/user";
 import { getSeriesDetails } from "@/lib/tmdb/getSeries";
-import { SetStatusInProfileSeries } from "@/lib/user/profileSeries";
+import { GetProfileSeries, RemoveStatusFromProfileSeries, SetStatusInProfileSeries } from "@/lib/user/profileSeries";
 
 export const userRouter = createTRPCRouter({
 
@@ -138,6 +138,27 @@ export const userRouter = createTRPCRouter({
           rating: input.rating,
         });
       });
+    }),
+
+  getProfileSeries: protectedProcedure
+    .input(
+      z.object({
+        tmdbId: z.number(),
+      })
+    )
+    .query(async ({ input, ctx }) => {
+      return await runProcedure(() =>  GetProfileSeries({ userId: ctx.user.id, tmdbId: input.tmdbId }));
+    }),
+
+  removeStatusFromProfileSeries: protectedProcedure
+    .input(
+      z.object({
+        tmdbId: z.number(),
+        updateType: z.enum(zodActivityTypes),
+      })
+    )
+    .mutation(async ({ input, ctx }) => {
+      return await runProcedure(() => RemoveStatusFromProfileSeries({ userId: ctx.user.id, tmdbId: input.tmdbId, updateType: input.updateType }));
     }),
 
 });
