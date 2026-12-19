@@ -6,6 +6,7 @@ import useDebounce from '@/components/debounce';
 import Image from 'next/image';
 import { usernameSchema } from '@/lib/validation/username';
 import { getErrorMessage } from '@/lib/validation/error';
+import { inputTextSchema } from '@/lib/validation/textInput';
 
 import ChangeAvatar from "./ChangeAvatar";
 import { EditSVG } from '@/components/commonSVG';
@@ -28,43 +29,60 @@ export default function SettingsPage({ profile }: {profile: ProfileFormProps}) {
     const [name, setName] = useState(profile.username);
     const [debouncedName, setDebouncedNameNow] = useDebounce(name, 400);
 
-    const parsed = usernameSchema.safeParse(name);
-    const localError = !parsed.success ? parsed.error.issues[0].message : "";
+    const parsedName = usernameSchema.safeParse(name);
+    const localErrorName = !parsedName.success ? parsedName.error.issues[0].message : "";
 
-    const debouncedParsed = usernameSchema.safeParse(debouncedName);
+    const debouncedParsedName = usernameSchema.safeParse(debouncedName);
     const isOwnName =
-        debouncedParsed.success &&
-        debouncedParsed.data.toLowerCase() === profile.username.toLowerCase();
+        debouncedParsedName.success &&
+        debouncedParsedName.data.toLowerCase() === profile.username.toLowerCase();
 
     const TRPC_IS_NAME_TAKEN = trpc.settings.getNameTaken.useQuery(
         { username: debouncedName },
-        { enabled: debouncedParsed.success && !isOwnName, retry: false }
+        { enabled: debouncedParsedName.success && !isOwnName, retry: false }
     );
 
     const nameError =
-        localError ||
+        localErrorName ||
         getErrorMessage(TRPC_IS_NAME_TAKEN.error) ||
-        (TRPC_IS_NAME_TAKEN.data?.nameIsTaken ? "Name is already taken" : "");
+        (name === debouncedName && TRPC_IS_NAME_TAKEN.data?.nameIsTaken ? "Name is already taken" : "");
 
     // true while the debounce or the request is still in flight
     const nameChecking = name !== debouncedName || TRPC_IS_NAME_TAKEN.isFetching;
-    const canSubmit = parsed.success && !nameError && !nameChecking && !TRPC_UPDATE_SETTINGS.isPending;
     
-    // use states
+
+    // bio
     const [bio, setBio] = useState(profile.bio ?? "");
+    // const [debouncedBio, setDebouncedBioNow] = useDebounce(bio, 400);
+    
+    const parsedBio = inputTextSchema.safeParse(bio);
+    const localErrorBio = !parsedBio.success ? parsedBio.error.issues[0].message : "";
+    
+    // const debouncedParsedBio = inputTextSchema.safeParse(debouncedBio);
+    
+    // mood
     const [mood, setMood] = useState(profile.mood ?? "");
+    // const [debouncedMood, setDebouncedMoodNow] = useDebounce(mood, 400);
+    
+    const parsedMood = inputTextSchema.safeParse(mood);
+    const localErrorMood = !parsedMood.success ? parsedMood.error.issues[0].message : "";
+    
+    // const debouncedParsedMood = inputTextSchema.safeParse(debouncedMood);
     
     // popovers
     const avatarPopoverRef = useRef<HTMLDivElement | null>(null);
     const [showAvatar, setShowAvatar] = useState(false);
+    
+    
+    const canSubmit = parsedName.success && !nameError && !nameChecking && parsedBio.success && parsedMood.success && !TRPC_UPDATE_SETTINGS.isPending;
 
     const handleSubmit = (e: React.SubmitEvent) => {
         e.preventDefault();
-        if (!parsed.success || !canSubmit) return;
+        if (!canSubmit) return;
         TRPC_UPDATE_SETTINGS.mutate({
-            username: parsed.data,
-            bio: bio,
-            mood: mood,
+            username: parsedName.data,
+            bio: parsedBio.data,
+            mood: parsedMood.data,
         });
     };
 
@@ -114,6 +132,7 @@ export default function SettingsPage({ profile }: {profile: ProfileFormProps}) {
                         placeholder="Who's staying for the end credits in the cinema?"
                         className='w-full resize-none rounded-md border-2 border-gray-600 bg-transparent p-2 text-sm leading-tight whitespace-pre-wrap'
                     />
+                    <p className='text-sm text-red-400 mt-1'>{localErrorBio}</p>
                 </div>
 
                 <div className="w-70">
@@ -125,6 +144,7 @@ export default function SettingsPage({ profile }: {profile: ProfileFormProps}) {
                         placeholder="What's on your mind?"
                         className="w-full resize-none rounded-md border-2 border-gray-600 bg-transparent p-2 font-mono text-sm leading-tight whitespace-pre-wrap"
                     />
+                    <p className='text-sm text-red-400 mt-1'>{localErrorMood}</p>
                 </div>
 
                 

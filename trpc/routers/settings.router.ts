@@ -2,6 +2,7 @@ import { z } from "zod";
 import { protectedProcedure, createTRPCRouter } from '@/trpc/init';
 
 import { usernameSchema } from "@/lib/validation/username";
+import { inputTextSchema } from "@/lib/validation/textInput";
 import { runProcedure } from "@/lib/validation/trycatch";
 
 import type { Movie } from "@/lib/types/movie";
@@ -24,8 +25,8 @@ export const settingsRouter = createTRPCRouter({
       z.object({
         username: usernameSchema,
         // maybe add optional tag?
-        bio: z.string(),
-        mood: z.string(),
+        bio: inputTextSchema,
+        mood: inputTextSchema,
       })
     )
     .mutation(async ({ input, ctx }) => {
