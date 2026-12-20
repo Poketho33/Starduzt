@@ -2,8 +2,8 @@ import 'server-only'
 
 import { cacheLife } from "next/cache";
 import { SearchByUrl } from "./search";
-import { SeriesByIdPartial } from '../types/series';
-import { Credits, MovieLogo } from '../types/movie';
+import { SeriesByIdPartial, SeriesCredits } from '../types/series';
+import { Credits, MovieLogo, TMDBVideo } from '../types/movie';
 
 
 export async function searchSeriesByName({ title } : { title: string }){
@@ -51,10 +51,28 @@ export async function getSeriesLogo({ tmdbId } : { tmdbId: number }){
 }
 
 export async function getSeriesCredits({ tmdbId } : { tmdbId: number }){
-  // "use cache";
-  // cacheLife("days");
+  "use cache";
+  cacheLife("days");
   const url = `https://api.themoviedb.org/3/tv/${encodeURIComponent(tmdbId)}/aggregate_credits?include_adult=false`;
-  const credits = await SearchByUrl({ tmdbUrl: url });
-  console.log(credits);
-  return credits as Credits;
+  return await SearchByUrl({ tmdbUrl: url }) as SeriesCredits;
+}
+
+export async function getSeriesVideos({ tmdbId } : { tmdbId: number }){
+  "use cache";
+  cacheLife("days");
+
+  const url = `https://api.themoviedb.org/3/tv/${encodeURIComponent(tmdbId)}/videos?include_adult=false`;
+  const data = await SearchByUrl({ tmdbUrl: url });
+
+  return (data.results ?? []).filter(
+    (v: TMDBVideo) => v.site === "YouTube"
+  );
+}
+
+
+export async function getSeriesAvailability({ tmdbId } : { tmdbId: number }){
+  "use cache";
+  cacheLife("days");
+  const url = `https://api.themoviedb.org/3/tv/${encodeURIComponent(tmdbId)}/watch/providers?include_adult=false`;
+  return await SearchByUrl({ tmdbUrl: url });
 }

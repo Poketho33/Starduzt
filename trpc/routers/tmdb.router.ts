@@ -6,7 +6,7 @@ import { getTrending } from "@/lib/tmdb/getFeatured";
 import { runProcedure } from "@/lib/validation/trycatch";
 
 import { getMovieDetails, getMovieCredits, getMovieLogo, getMovieVideos, getMovieCollection, getMovieAvailability, searchMovieByName } from '@/lib/tmdb/getMovie';
-import { getSeriesCredits, getSeriesDetails, getSeriesLogo, searchSeriesByName } from "@/lib/tmdb/getSeries";
+import { getSeriesAvailability, getSeriesCredits, getSeriesDetails, getSeriesLogo, getSeriesVideos, searchSeriesByName } from "@/lib/tmdb/getSeries";
 
 export const tmdbRouter = createTRPCRouter({
     ///// Movies /////
@@ -122,6 +122,22 @@ export const tmdbRouter = createTRPCRouter({
         }))
         .query(async ({ input }) => {
             return await runProcedure(() => getSeriesCredits({ tmdbId: input.query }));
+        }),
+
+    getSeriesVideos: baseProcedure
+        .input(z.object({
+            query: z.int().positive()
+        }))
+        .query(async ({ input }) => {
+            return await runProcedure(() => getSeriesVideos({ tmdbId: input.query }));
+        }),
+        
+    getSeriesAvailability: baseProcedure
+        .input(z.object({
+            query: z.int().positive(),
+        }))
+        .query(async ({ input }) => {
+            return await runProcedure(() => getSeriesAvailability({ tmdbId: input.query }));
         }),
 
 });

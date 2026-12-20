@@ -1,8 +1,10 @@
 'use client'
 
 import Image from 'next/image';
-import type { Collection, Credits, MovieLogoPartial, TMDBVideo } from "@/lib/types/movie";
 import { use, useLayoutEffect, useState } from 'react';
+
+import type { Collection, MovieLogoPartial, TMDBVideo } from "@/lib/types/movie";
+import type { SeriesByIdPartial, SeriesCredits } from '@/lib/types/series';
 
 import MovieCard from '../../MovieCard';
 import { ArrowSVG } from '../../commonSVG';
@@ -41,52 +43,48 @@ export function Logo({ movieLogoPromise, movieTitle }: LogoProps) {
 }
 
 
-
 type CreditsProps = {
-    movieCreditsPromise: Promise<Credits>;
+    movieCreditsPromise: Promise<SeriesCredits>;
 }
 
-export function CoreCrew({ movieCreditsPromise } : CreditsProps ) {
+type CoreCrewProps = CreditsProps & {
+    seriesDetails: SeriesByIdPartial;
+}
+
+type PersonRole = { id: number; name: string; roles: string[] };
+const WRITER_JOBS = new Set(["Writer", "Screenplay", "Story"]);
+// const PRODUCER_JOBS = new Set(["Executive Producer", "Producer"]);
+
+export function CoreCrew({ seriesDetails, movieCreditsPromise } : CoreCrewProps ) {
     const credits = use(movieCreditsPromise);
+    
+    const creators = seriesDetails.created_by ?? [];
+    const people: PersonRole[] = creators.map((c) => ({
+        id: c.id,
+        name: c.name,
+        roles: ["Creator"],
+    }));
 
-    const crew = credits.crew ?? [];
+    if (creators.length < 4) {
+        const crew = credits.crew ?? [];
 
-    const director = crew.find(p => p.job === "Director");
-
-    const writers = crew
-        .filter(p =>
-            ["Writer", "Screenplay", "Story"].includes(p.job)
-        )
-        .slice(0, 2);
-
-    const producer = crew.find(p => p.job === "Producer");
-
-    // Collect people
-    const people = [
-        director && { name: director.name, role: "Director" },
-        ...writers.map(w => ({ name: w.name, role: "Writer" })),
-        producer && { name: producer.name, role: "Producer" },
-    ].filter(Boolean) as { name: string; role: string }[];
-
-    // Group by name
-    const groupedPeople = Object.values(
-        people.reduce<Record<string, { name: string; roles: string[] }>>(
-            (acc, person) => {
-                if (!acc[person.name]) {
-                    acc[person.name] = { name: person.name, roles: [person.role] };
-                } else if (!acc[person.name].roles.includes(person.role)) {
-                    acc[person.name].roles.push(person.role);
+        for (const member of crew) {
+            const matchedJob = member.jobs.find((j) => WRITER_JOBS.has(j.job));
+            if (matchedJob) {
+                const person = people.find((p) => p.id === member.id);
+                if(person){
+                    person.roles.push(matchedJob.job);
+                }else{
+                    people.push({ name: member.name, roles: [matchedJob.job], id: member.id });
                 }
-                return acc;
-            },
-            {}
-        )
-    );
+            }
+        }
+    }
 
-    const keyPeople = groupedPeople.slice(0, 6).map(p => ({
+    const keyPeople = people.slice(0, 5).map(p => ({
         name: p.name,
         role: p.roles.join(", "),
-      }));
+    }));
 
     return (
         <div className="gap-2 md:gap-4 flex flex-wrap">
@@ -138,9 +136,6 @@ export function Videos({ movieVideosPromise }: VideosProps) {
 
     return (
         <div className="p-6 md:p-8">
-            {!trailer && <p>No trailer found.</p>}
-
-
             <div className="grid grid-rows-[1fr_14rem] sm:grid-rows-[1fr] sm:grid-cols-[1fr_8rem] md:grid-cols-[1fr_10rem] lg:grid-cols-[1fr_14rem] xl:grid-cols-[1fr_18rem] 2xl:grid-cols-[1fr_20rem] gap-y-6 gap-x-8 lg:gap-x-12">
                 {selected ?
                     <div className="aspect-video w-full min-w-0">
@@ -173,7 +168,10 @@ export function Videos({ movieVideosPromise }: VideosProps) {
                         <h2 className="mt-1 line-clamp-1 text-base md:text-xl font-bold">{selected.name}</h2>
                     </div>
                 :
-                    <div className="aspect-video w-full min-w-0">select a video</div>
+                    <div className='aspect-video w-full min-w-0 flex items-center justify-center flex-col text-gray-300'>
+                        {!trailer && <p>No trailer found.</p>}
+                        <p>Select a video</p>
+                    </div>
                 }
 
                 <div className="relative">
@@ -228,7 +226,7 @@ export function CoreCast({ movieCreditsPromise } : CreditsProps ) {
             {cast
                 .slice(0, 5)
                 .map(c => (
-                    <div key={c.credit_id} className='flex items-center flex-col gap-2 max-w-20 lg:max-w-30'>
+                    <div key={c.id} className='flex items-center flex-col gap-2 max-w-20 lg:max-w-30'>
                         <div className="relative size-20 lg:size-30 overflow-hidden rounded-full">
                             {c.profile_path ? (
                                 <Image
@@ -247,40 +245,10 @@ export function CoreCast({ movieCreditsPromise } : CreditsProps ) {
                         </div>
                         <div className="">
                             <p className="text-sm md:text-base font-semibold">{c.name}</p>
-                            <p className="text-xs md:text-sm text-gray-400">{c.character}</p>
+                            <p className="text-xs md:text-sm text-gray-400">{c.roles.map((r) => r.character).join(" / ")}</p>
                         </div>
                     </div>
                 ))}
         </div>
     )
-}
-
-
-
-type CollectionProps = {
-    movieCollectionPromise: Promise<Collection>;
-}
-
-export function Collection({ movieCollectionPromise } : CollectionProps ){
-    const collection = use(movieCollectionPromise);
-
-    if (!collection?.parts) return null;
-    
-    return (
-        <div className="px-4 sm:px-8 md:px-12 py-10 flex flex-col items-center gap-y-4 md:gap-y-8 w-full">
-            <h2 className="font-notable text-lg md:text-2xl">{collection.name}</h2>
-            <div className="w-full flex items-center justify-center-safe md:justify-start gap-x-4 md:gap-x-6 overflow-x-auto pb-3">
-                {collection.parts.map((part) => (
-                    <MovieCard
-                        key={part.id}
-                        movie={{
-                            tmdbId: part.id,
-                            title: part.title,
-                            imgURL: part.poster_path,
-                        }}
-                    />
-                ))}
-            </div>
-        </div>
-    );
 }

@@ -62,15 +62,16 @@ export default async function SeriesPage({ params, }: Props) {
     // promises
     const movieCreditsPromise = trpc.tmdb.getSeriesCredits({ query: id });
     const movieLogoPromise = trpc.tmdb.getSeriesLogo({ query: id });
-    // const movieVideosPromise = trpc.tmdb.getVideos({ query: id });
+    const movieVideosPromise = trpc.tmdb.getSeriesVideos({ query: id });
 
+    // console.log(seriesDetails);
 
     return (
         <div className="relative">
             <Hero series={seriesDetails} />
             <SeriesTabs seriesDetails={seriesDetails} 
                 movieCreditsPromise={movieCreditsPromise} movieLogoPromise={movieLogoPromise} 
-                // movieVideosPromise={movieVideosPromise} movieCollectionPromise={movieCollectionPromise}
+                movieVideosPromise={movieVideosPromise}
             />
         </div>
     );

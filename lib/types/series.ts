@@ -17,8 +17,31 @@ export type SeriesByIdPartial = {
     popularity: number;
     genres: Genre[];
     colors: MovieColors;
-    // belongs_to_collection: Collection | null;
+    created_by: {
+        id: number;
+        name: string;
+    }[];
 
     overview?: string;
     poster_path: string | null;
+};
+
+
+export type SeriesCredits = {
+    cast: Array<{
+        id: number;
+        name: string;
+        roles: {
+            character: string;
+        }[];
+        profile_path?: string;
+    }>;
+    crew: Array<{
+        id: number;
+        name: string;
+        jobs: {
+            job: string;
+        }[];
+        profile_path?: string;
+    }>;
 };

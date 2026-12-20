@@ -5,10 +5,11 @@ import { usePathname, useSearchParams } from "next/navigation";
 import type { Collection, Credits, MovieByIdPartial, MovieLogoPartial, TMDBVideo } from "@/lib/types/movie";
 
 import AboutMovie from "./AboutSeries";
-import { SeriesByIdPartial } from "@/lib/types/series";
+import { SeriesByIdPartial, SeriesCredits } from "@/lib/types/series";
 import AboutSeries from "./AboutSeries";
 // import Availability from "./Availability";
-import CreditsSection from "../Credits";
+import CreditsSection from "./Credits";
+import Availability from "./Availability";
 
 // all available tabs
 export const TABS = ["about", "availability", "credits", "more_like_this"] as const;
@@ -19,13 +20,12 @@ export const isTabKey = (v: string | null): v is TabKey =>
 
 type SeriesTabsProps = {
     seriesDetails: SeriesByIdPartial;
-    movieCreditsPromise: Promise<Credits>;
+    movieCreditsPromise: Promise<SeriesCredits>;
     movieLogoPromise: Promise<MovieLogoPartial | null>;
-    // movieVideosPromise: Promise<TMDBVideo[]>;
-    // movieCollectionPromise: Promise<Collection> | null;
+    movieVideosPromise: Promise<TMDBVideo[]>;
 };
 
-export default function SeriesTabs({ seriesDetails, movieLogoPromise, movieCreditsPromise }: SeriesTabsProps) {
+export default function SeriesTabs({ seriesDetails, movieLogoPromise, movieCreditsPromise, movieVideosPromise }: SeriesTabsProps) {
     // tab selection
     const pathname = usePathname();
     const searchParams = useSearchParams();
@@ -90,14 +90,15 @@ export default function SeriesTabs({ seriesDetails, movieLogoPromise, movieCredi
 
             {activeTab === "about" &&
                 <AboutSeries setActiveTab={setActiveTab} seriesDetails={seriesDetails} 
-                    movieLogoPromise={movieLogoPromise} movieCreditsPromise={movieCreditsPromise} 
-                    // movieVideosPromise={movieVideosPromise} movieCollectionPromise={movieCollectionPromise}
+                    movieLogoPromise={movieLogoPromise} 
+                    movieCreditsPromise={movieCreditsPromise} 
+                    movieVideosPromise={movieVideosPromise} 
                 />
             }
 
-            {/* {activeTab === "availability" &&
-                <Availability movie={movieDetails} />
-            } */}
+            {activeTab === "availability" &&
+                <Availability movie={seriesDetails} />
+            }
             
             {activeTab === "credits" &&
                 <Suspense fallback={
