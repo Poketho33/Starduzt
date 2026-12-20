@@ -5,8 +5,10 @@ import { usePathname, useSearchParams } from "next/navigation";
 import type { Collection, Credits, MovieByIdPartial, MovieLogoPartial, TMDBVideo } from "@/lib/types/movie";
 
 import AboutMovie from "./AboutSeries";
+import { SeriesByIdPartial } from "@/lib/types/series";
+import AboutSeries from "./AboutSeries";
 // import Availability from "./Availability";
-// import CreditsSection from "./Credits";
+import CreditsSection from "../Credits";
 
 // all available tabs
 export const TABS = ["about", "availability", "credits", "more_like_this"] as const;
@@ -15,15 +17,15 @@ export type TabKey = (typeof TABS)[number];
 export const isTabKey = (v: string | null): v is TabKey =>
     TABS.includes(v as TabKey);
 
-type MovieTabsProps = {
-    movieDetails: MovieByIdPartial;
+type SeriesTabsProps = {
+    seriesDetails: SeriesByIdPartial;
     movieCreditsPromise: Promise<Credits>;
     movieLogoPromise: Promise<MovieLogoPartial | null>;
-    movieVideosPromise: Promise<TMDBVideo[]>;
-    movieCollectionPromise: Promise<Collection> | null;
+    // movieVideosPromise: Promise<TMDBVideo[]>;
+    // movieCollectionPromise: Promise<Collection> | null;
 };
 
-export default function SeriesTabs({ movieDetails, movieCreditsPromise, movieLogoPromise, movieVideosPromise, movieCollectionPromise }: MovieTabsProps) {
+export default function SeriesTabs({ seriesDetails, movieLogoPromise, movieCreditsPromise }: SeriesTabsProps) {
     // tab selection
     const pathname = usePathname();
     const searchParams = useSearchParams();
@@ -87,9 +89,9 @@ export default function SeriesTabs({ movieDetails, movieCreditsPromise, movieLog
             />
 
             {activeTab === "about" &&
-                <AboutMovie setActiveTab={setActiveTab} movieDetails={movieDetails} 
+                <AboutSeries setActiveTab={setActiveTab} seriesDetails={seriesDetails} 
                     movieLogoPromise={movieLogoPromise} movieCreditsPromise={movieCreditsPromise} 
-                    movieVideosPromise={movieVideosPromise} movieCollectionPromise={movieCollectionPromise}
+                    // movieVideosPromise={movieVideosPromise} movieCollectionPromise={movieCollectionPromise}
                 />
             }
 
@@ -97,7 +99,7 @@ export default function SeriesTabs({ movieDetails, movieCreditsPromise, movieLog
                 <Availability movie={movieDetails} />
             } */}
             
-            {/* {activeTab === "credits" &&
+            {activeTab === "credits" &&
                 <Suspense fallback={
                     <>
                         <p className="">Loading credits...</p>
@@ -105,7 +107,7 @@ export default function SeriesTabs({ movieDetails, movieCreditsPromise, movieLog
                 }>
                     <CreditsSection movieCreditsPromise={movieCreditsPromise} />
                 </Suspense>
-            } */}
+            }
 
             {activeTab === "more_like_this" &&
                 <p>More like more_like_this content here...</p>

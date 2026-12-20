@@ -6,7 +6,7 @@ import { TRPCError } from "@trpc/server";
 import { trpc } from "@/trpc/server";
 import { slugifyMovie } from '@/lib/tmdb/slugifyMovie';
 
-import MovieTabs from '@/components/common/MovieTabs';
+import SeriesTabs from '@/components/common/series/SeriesTabs';
 import Hero from '@/components/common/series/Hero';
 
 import type { SeriesByIdPartial } from '@/lib/types/series';
@@ -60,18 +60,18 @@ export default async function SeriesPage({ params, }: Props) {
     }
 
     // promises
-    // const movieCreditsPromise = trpc.tmdb.getCredits({ query: id });
-    // const movieLogoPromise = trpc.tmdb.getLogo({ query: id });
+    const movieCreditsPromise = trpc.tmdb.getSeriesCredits({ query: id });
+    const movieLogoPromise = trpc.tmdb.getSeriesLogo({ query: id });
     // const movieVideosPromise = trpc.tmdb.getVideos({ query: id });
 
 
     return (
         <div className="relative">
             <Hero series={seriesDetails} />
-            {/* <MovieTabs movieDetails={movieDetails} 
+            <SeriesTabs seriesDetails={seriesDetails} 
                 movieCreditsPromise={movieCreditsPromise} movieLogoPromise={movieLogoPromise} 
-                movieVideosPromise={movieVideosPromise} movieCollectionPromise={movieCollectionPromise}
-            /> */}
+                // movieVideosPromise={movieVideosPromise} movieCollectionPromise={movieCollectionPromise}
+            />
         </div>
     );
 }
