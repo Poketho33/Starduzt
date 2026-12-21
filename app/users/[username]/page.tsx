@@ -26,6 +26,7 @@ export async function generateMetadata({ params }: Props, ): Promise<Metadata> {
     return {
         title: profileName,
         description: description,
+        alternates: { canonical: canonicalPath },
         openGraph: {
             type: "profile",
             siteName: "Starduzt",
