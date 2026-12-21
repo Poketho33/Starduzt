@@ -63,7 +63,7 @@ export default function ClientSide({ username, }: Props) {
                         className={`px-3 py-1 rounded-xl hover:shadow-[0_0_20px_0] transition-shadow duration-150
                             ${activeTab === "series" ? "text-foreground shadow-[0_0_20px_0]" : "text-gray-400"}
                         `}
-                    ><span className="text-3xl lg:text-4xl font-bold">-</span> series</button>
+                    ><span className="text-3xl lg:text-4xl font-bold">{userProfile.profileSeries.count}</span> series</button>
                     
                     <button 
                         onClick={() => setActiveTab("more")}
@@ -90,7 +90,7 @@ export default function ClientSide({ username, }: Props) {
             }
 
             {activeTab === "series" && 
-                <SeriesData userProfile={userProfile} />
+                <SeriesData username={username} userProfile={userProfile} />
             }
 
             {activeTab === "more" &&

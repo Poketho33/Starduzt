@@ -213,6 +213,15 @@ export async function GetUserProfile({ username, } : { username: string; }) {
                     favoritedAt: !!s.favoritedAt,
                 }))
             },
+            profileSeries: {
+                ...profile.profileSeries,
+                favorites: profile.profileSeries.favorites.filter(hasSeries),
+                watchlist: profile.profileSeries.watchlist.filter(hasSeries),
+                seen: profile.profileSeries.seen.filter(hasSeries).map((s) => ({
+                    ...s,
+                    favoritedAt: !!s.favoritedAt,
+                }))
+            }
         },
         activities: activities,
     };
