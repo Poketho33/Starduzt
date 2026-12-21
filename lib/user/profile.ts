@@ -8,22 +8,41 @@ import type { returnActivityTypes } from "../types/activities";
 import { movieSortingOrderTypes, movieSortingSelectTypes } from "../types/movieSorting";
 
 type WithTypes<T> = T & { types: returnActivityTypes[] };
-function mergeRecentActivity<T extends { movieId: string | number; type: returnActivityTypes }>( activities: T[], max: number ): WithTypes<T>[] {
+function mergeRecentActivity<T extends { movieId: string | null; seriesId: string | null; type: returnActivityTypes }>( activities: T[], max: number ): WithTypes<T>[] {
     const runs: WithTypes<T>[] = [];
 
     for (const activity of activities) {
         const last = runs[runs.length - 1];
-
-        if ( last && last.movieId === activity.movieId &&
-            last.type !== "rewatched" && activity.type !== "rewatched" &&
-            last.type !== "rating" && activity.type !== "rating"
-        ) {
-            last.types.unshift(activity.type);
-        } else {
-            if (runs.length === max) break;
-
-            // add activity to types array  
-            runs.push({ ...activity, types: [activity.type] });
+        
+        if(activity.movieId){
+            if ( last && last.movieId === activity.movieId &&
+                last.type !== "rewatched" && activity.type !== "rewatched" &&
+                last.type !== "rating" && activity.type !== "rating"
+            ) {
+                last.types.unshift(activity.type);
+            } else {
+                if (runs.length === max) break;
+    
+                // add activity to types array  
+                runs.push({ ...activity, types: [activity.type] });
+            }
+        }else if(activity.seriesId){
+            if ( last && last.seriesId === activity.seriesId &&
+                last.type !== "rewatched" && activity.type !== "rewatched" &&
+                last.type !== "rating" && activity.type !== "rating"
+            ) {
+                last.types.unshift(activity.type);
+            } else {
+                if (runs.length === max) break;
+    
+                // add activity to types array  
+                runs.push({ ...activity, types: [activity.type] });
+            }
+        }else{
+            throw new TRPCError({
+                code: "INTERNAL_SERVER_ERROR",
+                message: "An activity does not have a movie nor a series",
+            });
         }
     }
     return runs;
@@ -93,6 +112,35 @@ export async function GetUserProfile({ username, } : { username: string; }) {
             .limit(5)
             
         )
+        .include("profileSeries", (pm) =>
+            pm.combine({
+                favorites: pm
+                    .where((p) => p.favoritedAt.isNotNull())
+                    .orderBy((p) => p.favoritedAt.desc())
+                    .select("id", "rating", "seenCount")
+                    .include("series", (m) => m.select("tmdbId", "title", "imgURL"))
+                    .limit(5),
+
+                watchlist: pm
+                    .where((p) => p.watchlistedAt.isNotNull())
+                    .orderBy((p) => p.watchlistedAt.desc())
+                    .select("id")
+                    .include("series", (m) => m.select("tmdbId", "title", "imgURL"))
+                    .limit(5),
+
+                seen: pm
+                    .where((p) => p.seenAt.isNotNull())
+                    .orderBy((p) => p.seenAt.desc())
+                    .select("id", "favoritedAt", "rating", "seenCount")
+                    .include("series", (m) => m.select("tmdbId", "title", "imgURL", "id"))
+                    .limit(5),
+
+                favoriteCount: pm.where((p) => p.favoritedAt.isNotNull()).count(),
+                watchlistCount: pm.where((p) => p.watchlistedAt.isNotNull()).count(),
+                seenCount: pm.where((p) => p.seenAt.isNotNull()).count(),
+                count: pm.count(),
+            })
+        )
         .include("personalSelectionSeries", (pss) =>
             pss
             .orderBy((p) => p.order.asc())
@@ -104,9 +152,12 @@ export async function GetUserProfile({ username, } : { username: string; }) {
         .include("activities", (al) => 
             al
             .orderBy((a) => a.createdAt.desc())
-            .select("id", "type", "movieId", "rating")
+            .select("id", "type", "movieId", "seriesId", "rating")
             .include("movie", (m) => 
                 m.select("tmdbId", "title", "imgURL")
+            )
+            .include("series", (s) => 
+                s.select("tmdbId", "title", "imgURL")
             )
             .limit(40) // merge activities, so need more
         )
@@ -122,18 +173,29 @@ export async function GetUserProfile({ username, } : { username: string; }) {
     const mergedActivities = mergeRecentActivity(profile.activities, 6);
 
 
-    const rewatchesPassed = new Map<string | number, number>();
+    const rewatchesPassed = new Map<{ movieId: string | null, seriesId: string | null }, number>();
 
     const activities = mergedActivities.map((a) => {
         if (a.type !== "rewatched") return { ...a, rewatchNumber: null };
 
-        const newer = rewatchesPassed.get(a.movieId) ?? 0;
-        rewatchesPassed.set(a.movieId, newer + 1);
+        const newer = rewatchesPassed.get({ movieId: a.movieId, seriesId: a.seriesId }) ?? 0;
+        rewatchesPassed.set({ movieId: a.movieId, seriesId: a.seriesId }, newer + 1);
 
-        const forMovie = profile.profileMovies.seen.find((m) => m.movie?.id === a.movieId);
-        if (!forMovie) return { ...a, rewatchNumber: null };
+        if(a.movieId){
+            const forMovie = profile.profileMovies.seen.find((m) => m.movie?.id === a.movieId);
+            if (!forMovie) return { ...a, rewatchNumber: null };
+            return { ...a, rewatchNumber: forMovie.seenCount - newer - 1 };
+        }else if(a.seriesId){
+            const forSeries = profile.profileSeries.seen.find((m) => m.series?.id === a.seriesId);
+            if (!forSeries) return { ...a, rewatchNumber: null };
+            return { ...a, rewatchNumber: forSeries.seenCount - newer - 1 };
+        }else{
+            throw new TRPCError({
+                code: "INTERNAL_SERVER_ERROR",
+                message: "An activity does not have a movie nor a series",
+            });
+        }
         
-        return { ...a, rewatchNumber: forMovie.seenCount - newer - 1 };
     });
 
     return { 
@@ -152,7 +214,7 @@ export async function GetUserProfile({ username, } : { username: string; }) {
                 }))
             },
         },
-        activities: activities.filter(hasMovie), // filter is written here and not in the function as movies are non-nullable
+        activities: activities,
     };
 }
 
