@@ -3,7 +3,6 @@ import 'server-only'
 import { Suspense } from 'react';
 import type { ReactNode } from 'react';
 import type { Metadata } from 'next';
-import { TRPCError } from '@trpc/server';
 import { getProfile } from './getProfile';
 
 import Sidebar from './Sidebar';
@@ -14,29 +13,32 @@ type Props = {
 }
 
 export async function generateMetadata({ params }: Props, ): Promise<Metadata> {
-  const { username } = await params;
-  const name = decodeURIComponent(username);
+    const { username } = await params;
+    const name = decodeURIComponent(username);
 
-    let profile;
-    try {
-        ({ userProfile: profile } = await getProfile(name));
-    } catch (e) {
-        if (e instanceof TRPCError && e.code === "NOT_FOUND") {
-            return { title: "User not found", robots: { index: false } };
-        }
-        throw e;
+    const { userProfile } = await getProfile(name);
+
+    if(!userProfile?.username) return { title: "User not found", robots: { index: false } };
+
+    const profileName = userProfile.username;
+    const description = userProfile.bio?.trim().slice(0, 155) || `Find out which movies ${profileName} loves, likes, or wishes to watch in the future.`;
+
+    return {
+        title: {
+            default: `${profileName}`,
+            template: `%s | ${profileName} | Starduzt`,
+        },
+        description: description,
+        openGraph: {
+            type: 'profile',
+            siteName: 'Starduzt',
+            title: profileName,
+            description,
+            images: userProfile.image
+                ? [{ url: userProfile.image, alt: `${profileName}'s avatar` }]
+                : undefined,
+        },
     }
-
-  const profileName = profile.username;
-
-  return {
-    title: {
-        default: `${profileName}`,
-        template: `%s | ${profileName} | Starduzt`,
-    },
-    description: profile.bio?.slice(0, 155) || `Find out which movies ${profileName} loves, likes or wishes to watch in the future.`,
-    alternates: { canonical: `/users/${encodeURIComponent(profileName)}` },
-  }
 }
 
 export default async function UserLayout({ params, children }: Props & { children: ReactNode }) {

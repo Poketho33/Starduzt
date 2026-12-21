@@ -25,11 +25,37 @@ export const metadata: Metadata = {
     default: "Starduzt",
     template: "%s | Starduzt",
   },
-  description: "Track and share the movies you've seen, loved and want to watch.",
+  description: "Track and share the movies and series you've seen, loved and want to watch. Starduzt is free and open-source with no login required.",
+  keywords: ["Starduzt", "Movies", "Movie", "Series", "Tracker", "Sharing", "Rate", "Favorite", "Profile", "Open-source", "Free", "FOSS"],
+  robots: {
+    index: true,
+    follow: true,
+    nocache: false,
+    googleBot: {
+      index: true,
+      follow: true,
+      noimageindex: false,
+    },
+  },
   openGraph: {
     siteName: "Starduzt",
     type: "website",
+    url: "https://starduzt.dev/",
+    images: [
+      {
+        url: "https://starduzt.dev/icon.svg",
+        width: 600,
+        height: 600,
+        alt: "Starduzt icon",
+      },
+    ],
   },
+  icons: {
+    icon: "/icon.svg",
+    shortcut: "/icon.svg",
+    apple: "/icon.svg",
+  },
+  category: "website",
 };
 
 export const instant = false

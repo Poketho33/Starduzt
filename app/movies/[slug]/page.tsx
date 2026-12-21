@@ -17,26 +17,29 @@ type Props = {
 }
 
 export async function generateMetadata({ params }: Props, ): Promise<Metadata> {
-  const { slug } = await params;
-  const id = Number(slug.split("-").at(-1));
-  if (isNaN(id)) return {};
+    const { slug } = await params;
+    const id = Number(slug.split("-").at(-1));
+    if (isNaN(id)) notFound();
 
-  const movie = await getMovie(id);
-  const url = `/movies/${slugifyMovie(movie.title, movie.id)}`;
+    const movie = await getMovie(id);
 
-  return {
-    title: movie.title,
-    description: movie.overview?.slice(0, 155) || undefined,
-    alternates: { canonical: url },
-    openGraph: {
-      title: movie.title,
-      description: movie.overview?.slice(0, 155) || undefined,
-      url,
-      images: movie.backdrop_path
-        ? [`https://image.tmdb.org/t/p/w780${movie.backdrop_path}`]
-        : undefined,
-    },
-  };
+    if(!movie) notFound();
+
+    const url = `/movies/${slugifyMovie(movie.title, movie.id)}`;
+
+    return {
+        title: movie.title,
+        description: movie.overview?.slice(0, 155) || undefined,
+        alternates: { canonical: url },
+        openGraph: {
+            title: movie.title,
+            description: movie.overview?.slice(0, 155) || undefined,
+            url,
+            images: movie.backdrop_path
+                ? [`https://image.tmdb.org/t/p/w780${movie.backdrop_path}`]
+                : undefined,
+        },
+    };
 }
 
 export const getMovie = cache(async (id: number) => {

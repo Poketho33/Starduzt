@@ -16,9 +16,14 @@ type Props = {
     }>;
 };
 
-export const metadata: Metadata = {
-    title: "Movies",
-    description: "Filter this users movies for favorites, likes and more.",
+export async function generateMetadata({ params }: Props, ): Promise<Metadata> {
+    const { username } = await params;
+    const name = decodeURIComponent(username);
+
+    return {
+        title: "Movies",
+        description: `Filter ${name}'s movies for favorites, liked, watched and more.`,
+    }
 }
 
 export default async function UserMoviesPage({ params, searchParams, }: Props ) {

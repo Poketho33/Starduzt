@@ -1,6 +1,13 @@
 import "server-only";
 
 import Link from "next/link";
+import { Metadata } from "next";
+
+
+export const metadata: Metadata = {
+  title: "Privacy Policy",
+  description: "This is the privacy policy of Starduzt.",
+};
 
 export default function Page() {
     return (
