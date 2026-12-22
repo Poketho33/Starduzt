@@ -314,3 +314,80 @@ export async function GetUserProfileMovies({ username, page, select, order }: Ge
         }))
     };
 }
+
+
+export async function GetUserProfileSeries({ username, page, select, order }: GetUserProfileMoviesProps) {
+
+    // no check for profile existing, it should be impossible to not have a profile and have a session, but maybe re-add later
+
+    let query = db.orm.public.ProfileSeries
+        .where((pm) => pm.userProfile.some((p) => p.username.ilike(username)))
+
+    select.map((s) => {
+        switch(s){
+            case "seen":
+                query = query.where((pm) =>  pm.seenAt.isNotNull());
+                break;
+            case "favorited":
+                query = query.where((pm) =>  pm.favoritedAt.isNotNull());
+                break;
+            case "watchlisted":
+                query = query.where((pm) =>  pm.watchlistedAt.isNotNull());
+                break;
+            
+            // fix case
+            case "rating":
+                query = query.where((pm) =>  pm.seenAt.isNotNull());
+                break;
+        }
+    });
+
+    switch(order){
+        case "favoritedAt_desc":
+            query = query.orderBy((pm) => pm.favoritedAt.desc({ nulls: "last" }))
+            break;
+        case "favoritedAt_asc":
+            query = query.orderBy((pm) => pm.favoritedAt.asc({ nulls: "last" }))
+            break;
+        case "seenAt_desc":
+            query = query.orderBy((pm) => pm.seenAt.desc({ nulls: "last" }))
+            break;
+        case "seenAt_asc":
+            query = query.orderBy((pm) => pm.seenAt.asc({ nulls: "last" }))
+            break;
+        case "watchlistedAt_desc":
+            query = query.orderBy((pm) => pm.watchlistedAt.desc({ nulls: "last" }))
+            break;
+        case "watchlistedAt_asc":
+            query = query.orderBy((pm) => pm.watchlistedAt.asc({ nulls: "last" }))
+            break;
+
+        case "title_desc":
+            query = query.orderBy((pm) => pm.series.title.desc({ nulls: "last" }))
+            break;
+        case "title_asc":
+            query = query.orderBy((pm) => pm.series.title.asc({ nulls: "last" }))
+            break;
+    }
+
+    const [total, series] = await Promise.all([
+        query.aggregate((a) => ({ total: a.count() })),
+        query
+            .select("favoritedAt", "seenAt", "rating", "seenCount")
+            .include("series", (m) => 
+                m.select("tmdbId", "title", "imgURL")
+            )
+            .limit(PAGE_SIZE)
+            .offset((page - 1) * PAGE_SIZE)
+            .all()
+    ]); 
+
+    return { 
+        pageCount: Math.max(1, Math.ceil(total.total / PAGE_SIZE)),
+        series: series.filter(hasSeries).map(({ seenAt, favoritedAt, ...m }) => ({
+            ...m,
+            seen: !!seenAt,
+            favorite: !!favoritedAt
+        }))
+    };
+}

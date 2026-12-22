@@ -5,7 +5,7 @@ import { zodActivityTypes } from "@/lib/types/activities";
 import { getProfileWithUsernameSchema } from "@/lib/validation/username";
 import { runProcedure } from "@/lib/validation/trycatch";
 
-import { GetUserProfile, GetUserProfileMovies } from "@/lib/user/profile";
+import { GetUserProfile, GetUserProfileMovies, GetUserProfileSeries } from "@/lib/user/profile";
 import { GetProfileMovie, RemoveStatusFromProfileMovie, SetStatusInProfileMovie } from "@/lib/user/profileMovie";
 import { zodMovieSortingOrderTypes, zodMovieSortingSelectTypes } from "@/lib/types/movieSorting";
 import { getMovieDetails } from "@/lib/tmdb/getMovie";
@@ -159,6 +159,20 @@ export const userRouter = createTRPCRouter({
     )
     .mutation(async ({ input, ctx }) => {
       return await runProcedure(() => RemoveStatusFromProfileSeries({ userId: ctx.user.id, tmdbId: input.tmdbId, updateType: input.updateType }));
+    }),
+
+  getUserProfileSeries: baseProcedure
+    .input(
+      z.object({
+        username: getProfileWithUsernameSchema,
+        page: z.int().positive(),
+        select: z.array(z.enum(zodMovieSortingSelectTypes)).min(1, "Pick at least one")  
+          .transform((arr) => [...new Set(arr)]), // drop duplicates
+        order: z.enum(zodMovieSortingOrderTypes),
+      })
+    )
+    .query(async ({ input }) => {
+      return await runProcedure(() => GetUserProfileSeries({ username: input.username, page: input.page, select: input.select, order: input.order }));
     }),
 
 });

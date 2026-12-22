@@ -20,6 +20,7 @@ export default async function Home() {
   await connection();
 
   const trendingPromise = trpc.tmdb.getTrending();
+  const trendingSeriesPromise = trpc.tmdb.getTrendingSeries();
   const featuredUsersPromise = trpc.user.getFeatured();
 
   return (
@@ -35,13 +36,24 @@ export default async function Home() {
         <Search />
 
         <div className="flex flex-col items-center gap-y-4">
-          <h1 className="text-lg md:text-2xl font-notable">Trending</h1>
+          <h1 className="text-lg md:text-2xl font-notable">Trending Movies</h1>
           <Suspense fallback={
             <div className='w-full flex items-center justify-center'>
               <Loader />
             </div>
           }>
-            <Trending trendingPromise={trendingPromise} />
+            <Trending mediaType="movie" trendingPromise={trendingPromise} />
+          </Suspense>
+        </div>
+        
+        <div className="flex flex-col items-center gap-y-4">
+          <h1 className="text-lg md:text-2xl font-notable">Trending Series</h1>
+          <Suspense fallback={
+            <div className='w-full flex items-center justify-center'>
+              <Loader />
+            </div>
+          }>
+            <Trending mediaType="series" trendingPromise={trendingSeriesPromise} />
           </Suspense>
         </div>
 

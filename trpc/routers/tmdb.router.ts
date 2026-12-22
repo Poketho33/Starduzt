@@ -2,7 +2,7 @@ import { z } from "zod";
 import { baseProcedure, createTRPCRouter } from '../init';
 
 import { getMovieColors } from "@/lib/tmdb/getColors";
-import { getTrending } from "@/lib/tmdb/getFeatured";
+import { getTrending, getTrendingSeries } from "@/lib/tmdb/getFeatured";
 import { runProcedure } from "@/lib/validation/trycatch";
 
 import { getMovieDetails, getMovieCredits, getMovieLogo, getMovieVideos, getMovieCollection, getMovieAvailability, searchMovieByName } from '@/lib/tmdb/getMovie';
@@ -139,5 +139,9 @@ export const tmdbRouter = createTRPCRouter({
         .query(async ({ input }) => {
             return await runProcedure(() => getSeriesAvailability({ tmdbId: input.query }));
         }),
+
+    getTrendingSeries: baseProcedure.query(async () => {
+        return await runProcedure(() => getTrendingSeries());
+    }),
 
 });
