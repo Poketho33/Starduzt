@@ -12,7 +12,7 @@ export async function getIndexableMovies() {
     return db.orm.public.Movie
         .select("tmdbId", "title")
         .orderBy((a) => a.tmdbId.asc())
-        .limit(25000)
+        .limit(24000)
         .all();
 }
 
@@ -23,6 +23,6 @@ export async function getPublicUsernames() {
     return db.orm.public.UserProfile
         .select("username")
         .orderBy((a) => a.id.asc())
-        .limit(24999)
+        .limit(24000)
         .all();
 }
