@@ -20,13 +20,10 @@ export async function generateMetadata({ params }: Props, ): Promise<Metadata> {
     const { slug } = await params;
     const id = Number(slug.split("-").at(-1));
     if (isNaN(id)) notFound();
-
+   
     const movie = await getMovie(id);
-
     if(!movie) notFound();
-
-  const movie = await getMovie(id);
-  const url = `/movies/${slugifyMedia(movie.title, movie.id)}`;
+    const url = `/movies/${slugifyMedia(movie.title, movie.id)}`;
 
     return {
         title: movie.title,
