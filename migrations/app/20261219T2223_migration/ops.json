@@ -1,0 +1,257 @@
+[
+  {
+    "id": "column.public.Activity.seriesId",
+    "label": "Add column \"seriesId\" to \"Activity\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "seriesId",
+        "table": "Activity"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"seriesId\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Activity",
+          "seriesId"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"seriesId\" on \"Activity\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"seriesId\"",
+        "sql": "ALTER TABLE \"public\".\"Activity\" ADD COLUMN \"seriesId\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"seriesId\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Activity",
+          "seriesId"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"seriesId\" on \"Activity\""
+        }
+      },
+      {
+        "description": "verify column \"seriesId\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "Activity",
+          "seriesId",
+          "text"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "alterNullability.dropNotNull.Activity.movieId",
+    "label": "Drop NOT NULL on \"Activity\".\"movieId\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "movieId",
+        "table": "Activity"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"movieId\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Activity",
+          "movieId"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"movieId\" on \"Activity\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop NOT NULL on \"movieId\"",
+        "sql": "ALTER TABLE \"public\".\"Activity\" ALTER COLUMN \"movieId\" DROP NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"movieId\" is nullable",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "Activity",
+          "movieId",
+          "YES"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.Activity.Activity_seriesId_idx_582cd0a3",
+    "label": "Create index \"Activity_seriesId_idx_582cd0a3\" on \"Activity\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "Activity_seriesId_idx_582cd0a3",
+        "table": "Activity"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Activity_seriesId_idx_582cd0a3\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Activity_seriesId_idx_582cd0a3\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"Activity_seriesId_idx_582cd0a3\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Activity_seriesId_idx_582cd0a3\"",
+        "sql": "CREATE INDEX \"Activity_seriesId_idx_582cd0a3\" ON \"public\".\"Activity\" (\"seriesId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Activity_seriesId_idx_582cd0a3\" exists on \"Activity\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"Activity_seriesId_idx_582cd0a3\"",
+          "i",
+          "I",
+          "\"public\".\"Activity\"",
+          "btree",
+          "[\"seriesId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.Activity.Activity_userProfileId_seriesId_type_idx_5f81584c",
+    "label": "Create index \"Activity_userProfileId_seriesId_type_idx_5f81584c\" on \"Activity\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "Activity_userProfileId_seriesId_type_idx_5f81584c",
+        "table": "Activity"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Activity_userProfileId_seriesId_type_idx_5f81584c\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Activity_userProfileId_seriesId_type_idx_5f81584c\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"Activity_userProfileId_seriesId_type_idx_5f81584c\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Activity_userProfileId_seriesId_type_idx_5f81584c\"",
+        "sql": "CREATE INDEX \"Activity_userProfileId_seriesId_type_idx_5f81584c\" ON \"public\".\"Activity\" (\"userProfileId\", \"seriesId\", \"type\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Activity_userProfileId_seriesId_type_idx_5f81584c\" exists on \"Activity\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"Activity_userProfileId_seriesId_type_idx_5f81584c\"",
+          "i",
+          "I",
+          "\"public\".\"Activity\"",
+          "btree",
+          "[\"userProfileId\",\"seriesId\",\"type\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.Activity.Activity_seriesId_fkey",
+    "label": "Add foreign key \"Activity_seriesId_fkey\" on \"Activity\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "Activity_seriesId_fkey",
+        "table": "Activity"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"Activity_seriesId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Activity_seriesId_fkey",
+          "public",
+          "\"public\".\"Activity\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"Activity_seriesId_fkey\" on \"Activity\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"Activity_seriesId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"Activity\"\nADD CONSTRAINT \"Activity_seriesId_fkey\"\nFOREIGN KEY (\"seriesId\")\nREFERENCES \"public\".\"Series\" (\"id\")\nON DELETE CASCADE\nON UPDATE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"Activity_seriesId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "Activity_seriesId_fkey",
+          "public",
+          "\"public\".\"Activity\"",
+          "f",
+          "[\"seriesId\"]",
+          "\"public\".\"Series\"",
+          "[\"id\"]",
+          "c",
+          "c"
+        ]
+      }
+    ]
+  }
+]

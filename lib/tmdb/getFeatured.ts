@@ -2,7 +2,8 @@ import 'server-only';
 
 import { cacheLife } from "next/cache";
 import { SearchByUrl } from "./search";
-import { Movie, MovieByIdPartial } from '../types/movie';
+import type { Movie, MovieByIdPartial } from '../types/movie';
+import type { Series, SeriesByIdPartial } from '../types/series';
 // import { sleep } from './getMovie';
 
 export async function getTrending(){
@@ -20,5 +21,24 @@ export async function getTrending(){
       imgURL: m.poster_path,
       title: m.title,
     }) as Movie),
+  };
+}
+
+
+export async function getTrendingSeries(){
+  "use cache";
+  cacheLife("hours");
+  // console.log("CACHE MISS:", "Home page - Trending");
+  // await sleep(5000); // test home page loader
+  
+  const url = "https://api.themoviedb.org/3/trending/tv/week?include_adult=false&include_video=false&language=en-US&page=1&sort_by=popularity.desc";
+  const data = await SearchByUrl({ tmdbUrl: url });
+
+  return {
+    results: data.results.map((m: SeriesByIdPartial) => ({
+      tmdbId: m.id,
+      imgURL: m.poster_path,
+      title: m.name,
+    }) as Series),
   };
 }

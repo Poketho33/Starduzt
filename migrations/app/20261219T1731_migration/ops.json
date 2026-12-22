@@ -1,0 +1,756 @@
+[
+  {
+    "id": "column.public.ProfileSeries.favoriteSeason",
+    "label": "Add column \"favoriteSeason\" to \"ProfileSeries\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "favoriteSeason",
+        "table": "ProfileSeries"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"favoriteSeason\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "ProfileSeries",
+          "favoriteSeason"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"favoriteSeason\" on \"ProfileSeries\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"favoriteSeason\"",
+        "sql": "ALTER TABLE \"public\".\"ProfileSeries\" ADD COLUMN \"favoriteSeason\" int2"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"favoriteSeason\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "ProfileSeries",
+          "favoriteSeason"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"favoriteSeason\" on \"ProfileSeries\""
+        }
+      },
+      {
+        "description": "verify column \"favoriteSeason\" has type \"smallint\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "ProfileSeries",
+          "favoriteSeason",
+          "smallint"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.ProfileSeries.favoritedAt",
+    "label": "Add column \"favoritedAt\" to \"ProfileSeries\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "favoritedAt",
+        "table": "ProfileSeries"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"favoritedAt\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "ProfileSeries",
+          "favoritedAt"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"favoritedAt\" on \"ProfileSeries\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"favoritedAt\"",
+        "sql": "ALTER TABLE \"public\".\"ProfileSeries\" ADD COLUMN \"favoritedAt\" timestamptz(3)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"favoritedAt\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "ProfileSeries",
+          "favoritedAt"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"favoritedAt\" on \"ProfileSeries\""
+        }
+      },
+      {
+        "description": "verify column \"favoritedAt\" has type \"timestamp(3) with time zone\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "ProfileSeries",
+          "favoritedAt",
+          "timestamp(3) with time zone"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.ProfileSeries.rating",
+    "label": "Add column \"rating\" to \"ProfileSeries\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "rating",
+        "table": "ProfileSeries"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"rating\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "ProfileSeries",
+          "rating"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"rating\" on \"ProfileSeries\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"rating\"",
+        "sql": "ALTER TABLE \"public\".\"ProfileSeries\" ADD COLUMN \"rating\" int2"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"rating\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "ProfileSeries",
+          "rating"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"rating\" on \"ProfileSeries\""
+        }
+      },
+      {
+        "description": "verify column \"rating\" has type \"smallint\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "ProfileSeries",
+          "rating",
+          "smallint"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.ProfileSeries.seenAt",
+    "label": "Add column \"seenAt\" to \"ProfileSeries\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "seenAt",
+        "table": "ProfileSeries"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"seenAt\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "ProfileSeries",
+          "seenAt"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"seenAt\" on \"ProfileSeries\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"seenAt\"",
+        "sql": "ALTER TABLE \"public\".\"ProfileSeries\" ADD COLUMN \"seenAt\" timestamptz(3)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"seenAt\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "ProfileSeries",
+          "seenAt"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"seenAt\" on \"ProfileSeries\""
+        }
+      },
+      {
+        "description": "verify column \"seenAt\" has type \"timestamp(3) with time zone\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "ProfileSeries",
+          "seenAt",
+          "timestamp(3) with time zone"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.ProfileSeries.seenCount",
+    "label": "Add column \"seenCount\" to \"ProfileSeries\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "seenCount",
+        "table": "ProfileSeries"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"seenCount\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "ProfileSeries",
+          "seenCount"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"seenCount\" on \"ProfileSeries\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"seenCount\"",
+        "sql": "ALTER TABLE \"public\".\"ProfileSeries\" ADD COLUMN \"seenCount\" int4 DEFAULT 0 NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"seenCount\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "ProfileSeries",
+          "seenCount"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"seenCount\" on \"ProfileSeries\""
+        }
+      },
+      {
+        "description": "verify column \"seenCount\" has type \"integer\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "ProfileSeries",
+          "seenCount",
+          "integer"
+        ]
+      },
+      {
+        "description": "verify column \"seenCount\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "ProfileSeries",
+          "seenCount",
+          "NO"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.ProfileSeries.watchlistedAt",
+    "label": "Add column \"watchlistedAt\" to \"ProfileSeries\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "watchlistedAt",
+        "table": "ProfileSeries"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"watchlistedAt\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "ProfileSeries",
+          "watchlistedAt"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"watchlistedAt\" on \"ProfileSeries\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"watchlistedAt\"",
+        "sql": "ALTER TABLE \"public\".\"ProfileSeries\" ADD COLUMN \"watchlistedAt\" timestamptz(3)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"watchlistedAt\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "ProfileSeries",
+          "watchlistedAt"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"watchlistedAt\" on \"ProfileSeries\""
+        }
+      },
+      {
+        "description": "verify column \"watchlistedAt\" has type \"timestamp(3) with time zone\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "ProfileSeries",
+          "watchlistedAt",
+          "timestamp(3) with time zone"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.ProfileSeries.ProfileSeries_seriesId_favoritedAt_idx_4dd71023",
+    "label": "Create index \"ProfileSeries_seriesId_favoritedAt_idx_4dd71023\" on \"ProfileSeries\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "ProfileSeries_seriesId_favoritedAt_idx_4dd71023",
+        "table": "ProfileSeries"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"ProfileSeries_seriesId_favoritedAt_idx_4dd71023\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ProfileSeries_seriesId_favoritedAt_idx_4dd71023\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"ProfileSeries_seriesId_favoritedAt_idx_4dd71023\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"ProfileSeries_seriesId_favoritedAt_idx_4dd71023\"",
+        "sql": "CREATE INDEX \"ProfileSeries_seriesId_favoritedAt_idx_4dd71023\" ON \"public\".\"ProfileSeries\" (\"seriesId\", \"favoritedAt\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"ProfileSeries_seriesId_favoritedAt_idx_4dd71023\" exists on \"ProfileSeries\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"ProfileSeries_seriesId_favoritedAt_idx_4dd71023\"",
+          "i",
+          "I",
+          "\"public\".\"ProfileSeries\"",
+          "btree",
+          "[\"seriesId\",\"favoritedAt\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.ProfileSeries.ProfileSeries_seriesId_rating_idx_609aeb09",
+    "label": "Create index \"ProfileSeries_seriesId_rating_idx_609aeb09\" on \"ProfileSeries\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "ProfileSeries_seriesId_rating_idx_609aeb09",
+        "table": "ProfileSeries"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"ProfileSeries_seriesId_rating_idx_609aeb09\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ProfileSeries_seriesId_rating_idx_609aeb09\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"ProfileSeries_seriesId_rating_idx_609aeb09\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"ProfileSeries_seriesId_rating_idx_609aeb09\"",
+        "sql": "CREATE INDEX \"ProfileSeries_seriesId_rating_idx_609aeb09\" ON \"public\".\"ProfileSeries\" (\"seriesId\", \"rating\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"ProfileSeries_seriesId_rating_idx_609aeb09\" exists on \"ProfileSeries\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"ProfileSeries_seriesId_rating_idx_609aeb09\"",
+          "i",
+          "I",
+          "\"public\".\"ProfileSeries\"",
+          "btree",
+          "[\"seriesId\",\"rating\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.ProfileSeries.ProfileSeries_seriesId_seenAt_idx_7576650c",
+    "label": "Create index \"ProfileSeries_seriesId_seenAt_idx_7576650c\" on \"ProfileSeries\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "ProfileSeries_seriesId_seenAt_idx_7576650c",
+        "table": "ProfileSeries"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"ProfileSeries_seriesId_seenAt_idx_7576650c\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ProfileSeries_seriesId_seenAt_idx_7576650c\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"ProfileSeries_seriesId_seenAt_idx_7576650c\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"ProfileSeries_seriesId_seenAt_idx_7576650c\"",
+        "sql": "CREATE INDEX \"ProfileSeries_seriesId_seenAt_idx_7576650c\" ON \"public\".\"ProfileSeries\" (\"seriesId\", \"seenAt\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"ProfileSeries_seriesId_seenAt_idx_7576650c\" exists on \"ProfileSeries\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"ProfileSeries_seriesId_seenAt_idx_7576650c\"",
+          "i",
+          "I",
+          "\"public\".\"ProfileSeries\"",
+          "btree",
+          "[\"seriesId\",\"seenAt\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.ProfileSeries.ProfileSeries_seriesId_watchlistedAt_idx_f527ac2c",
+    "label": "Create index \"ProfileSeries_seriesId_watchlistedAt_idx_f527ac2c\" on \"ProfileSeries\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "ProfileSeries_seriesId_watchlistedAt_idx_f527ac2c",
+        "table": "ProfileSeries"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"ProfileSeries_seriesId_watchlistedAt_idx_f527ac2c\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ProfileSeries_seriesId_watchlistedAt_idx_f527ac2c\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"ProfileSeries_seriesId_watchlistedAt_idx_f527ac2c\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"ProfileSeries_seriesId_watchlistedAt_idx_f527ac2c\"",
+        "sql": "CREATE INDEX \"ProfileSeries_seriesId_watchlistedAt_idx_f527ac2c\" ON \"public\".\"ProfileSeries\" (\"seriesId\", \"watchlistedAt\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"ProfileSeries_seriesId_watchlistedAt_idx_f527ac2c\" exists on \"ProfileSeries\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"ProfileSeries_seriesId_watchlistedAt_idx_f527ac2c\"",
+          "i",
+          "I",
+          "\"public\".\"ProfileSeries\"",
+          "btree",
+          "[\"seriesId\",\"watchlistedAt\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.ProfileSeries.ProfileSeries_userProfileId_favoritedAt_idx_642a79de",
+    "label": "Create index \"ProfileSeries_userProfileId_favoritedAt_idx_642a79de\" on \"ProfileSeries\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "ProfileSeries_userProfileId_favoritedAt_idx_642a79de",
+        "table": "ProfileSeries"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"ProfileSeries_userProfileId_favoritedAt_idx_642a79de\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ProfileSeries_userProfileId_favoritedAt_idx_642a79de\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"ProfileSeries_userProfileId_favoritedAt_idx_642a79de\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"ProfileSeries_userProfileId_favoritedAt_idx_642a79de\"",
+        "sql": "CREATE INDEX \"ProfileSeries_userProfileId_favoritedAt_idx_642a79de\" ON \"public\".\"ProfileSeries\" (\"userProfileId\", \"favoritedAt\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"ProfileSeries_userProfileId_favoritedAt_idx_642a79de\" exists on \"ProfileSeries\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"ProfileSeries_userProfileId_favoritedAt_idx_642a79de\"",
+          "i",
+          "I",
+          "\"public\".\"ProfileSeries\"",
+          "btree",
+          "[\"userProfileId\",\"favoritedAt\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.ProfileSeries.ProfileSeries_userProfileId_rating_idx_aaf69fbc",
+    "label": "Create index \"ProfileSeries_userProfileId_rating_idx_aaf69fbc\" on \"ProfileSeries\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "ProfileSeries_userProfileId_rating_idx_aaf69fbc",
+        "table": "ProfileSeries"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"ProfileSeries_userProfileId_rating_idx_aaf69fbc\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ProfileSeries_userProfileId_rating_idx_aaf69fbc\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"ProfileSeries_userProfileId_rating_idx_aaf69fbc\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"ProfileSeries_userProfileId_rating_idx_aaf69fbc\"",
+        "sql": "CREATE INDEX \"ProfileSeries_userProfileId_rating_idx_aaf69fbc\" ON \"public\".\"ProfileSeries\" (\"userProfileId\", \"rating\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"ProfileSeries_userProfileId_rating_idx_aaf69fbc\" exists on \"ProfileSeries\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"ProfileSeries_userProfileId_rating_idx_aaf69fbc\"",
+          "i",
+          "I",
+          "\"public\".\"ProfileSeries\"",
+          "btree",
+          "[\"userProfileId\",\"rating\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.ProfileSeries.ProfileSeries_userProfileId_seenAt_idx_9d58c3a2",
+    "label": "Create index \"ProfileSeries_userProfileId_seenAt_idx_9d58c3a2\" on \"ProfileSeries\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "ProfileSeries_userProfileId_seenAt_idx_9d58c3a2",
+        "table": "ProfileSeries"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"ProfileSeries_userProfileId_seenAt_idx_9d58c3a2\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ProfileSeries_userProfileId_seenAt_idx_9d58c3a2\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"ProfileSeries_userProfileId_seenAt_idx_9d58c3a2\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"ProfileSeries_userProfileId_seenAt_idx_9d58c3a2\"",
+        "sql": "CREATE INDEX \"ProfileSeries_userProfileId_seenAt_idx_9d58c3a2\" ON \"public\".\"ProfileSeries\" (\"userProfileId\", \"seenAt\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"ProfileSeries_userProfileId_seenAt_idx_9d58c3a2\" exists on \"ProfileSeries\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"ProfileSeries_userProfileId_seenAt_idx_9d58c3a2\"",
+          "i",
+          "I",
+          "\"public\".\"ProfileSeries\"",
+          "btree",
+          "[\"userProfileId\",\"seenAt\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.ProfileSeries.ProfileSeries_userProfileId_watchlistedAt_idx_7d8ca9ac",
+    "label": "Create index \"ProfileSeries_userProfileId_watchlistedAt_idx_7d8ca9ac\" on \"ProfileSeries\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "ProfileSeries_userProfileId_watchlistedAt_idx_7d8ca9ac",
+        "table": "ProfileSeries"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"ProfileSeries_userProfileId_watchlistedAt_idx_7d8ca9ac\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ProfileSeries_userProfileId_watchlistedAt_idx_7d8ca9ac\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"ProfileSeries_userProfileId_watchlistedAt_idx_7d8ca9ac\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"ProfileSeries_userProfileId_watchlistedAt_idx_7d8ca9ac\"",
+        "sql": "CREATE INDEX \"ProfileSeries_userProfileId_watchlistedAt_idx_7d8ca9ac\" ON \"public\".\"ProfileSeries\" (\"userProfileId\", \"watchlistedAt\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"ProfileSeries_userProfileId_watchlistedAt_idx_7d8ca9ac\" exists on \"ProfileSeries\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"ProfileSeries_userProfileId_watchlistedAt_idx_7d8ca9ac\"",
+          "i",
+          "I",
+          "\"public\".\"ProfileSeries\"",
+          "btree",
+          "[\"userProfileId\",\"watchlistedAt\"]"
+        ]
+      }
+    ]
+  }
+]

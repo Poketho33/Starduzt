@@ -2,20 +2,18 @@ import { z } from "zod";
 import { protectedProcedure, createTRPCRouter, baseProcedure } from '@/trpc/init';
 
 import { zodActivityTypes } from "@/lib/types/activities";
-import { getProfileWithUsernameSchema, usernameSchema } from "@/lib/validation/username";
+import { getProfileWithUsernameSchema } from "@/lib/validation/username";
 import { runProcedure } from "@/lib/validation/trycatch";
 
-import type { Movie } from "@/lib/types/movie";
-
-import { GetSettings, UpdateSettingsMovies, UpdateSettingsProfile } from "@/lib/user/settings";
-import { GetUserProfile, GetUserProfileMovies } from "@/lib/user/profile";
+import { GetUserProfile, GetUserProfileMovies, GetUserProfileSeries } from "@/lib/user/profile";
 import { GetProfileMovie, RemoveStatusFromProfileMovie, SetStatusInProfileMovie } from "@/lib/user/profileMovie";
-import { GetNameTaken } from "@/lib/user/name";
 import { zodMovieSortingOrderTypes, zodMovieSortingSelectTypes } from "@/lib/types/movieSorting";
 import { getMovieDetails } from "@/lib/tmdb/getMovie";
 import { searchUserByName } from "@/lib/user/search";
 import { getFeaturedUsers } from "@/lib/user/featured";
 import { GetUser } from "@/lib/user/user";
+import { getSeriesDetails } from "@/lib/tmdb/getSeries";
+import { GetProfileSeries, RemoveStatusFromProfileSeries, SetStatusInProfileSeries } from "@/lib/user/profileSeries";
 
 export const userRouter = createTRPCRouter({
 
@@ -111,6 +109,70 @@ export const userRouter = createTRPCRouter({
   getUser: protectedProcedure
     .query(async ({ ctx }) => {
       return await runProcedure(() => GetUser({ userId: ctx.user.id }));
+    }),
+
+
+
+  ///// Series /////
+  setStatusInProfileSeries: protectedProcedure
+    .input(
+      z.object({
+        tmdbId: z.number(),
+        updateType: z.enum(zodActivityTypes),
+        rating: z.int().min(1).max(10).optional(),
+      }).refine(
+        (v) => (v.updateType === "rating") === (v.rating !== undefined),
+        { message: "rating is required for rating updates and not allowed otherwise", path: ["rating"] }
+      )
+    )
+    .mutation(async ({ input, ctx }) => {
+      return await runProcedure(async () => {
+        const series = await getSeriesDetails({ tmdbId: input.tmdbId });
+
+        return await SetStatusInProfileSeries({
+          userId: ctx.user.id,
+          tmdbId: input.tmdbId,
+          title: series.name,
+          posterPath: series.poster_path ?? null,
+          updateType: input.updateType,
+          rating: input.rating,
+        });
+      });
+    }),
+
+  getProfileSeries: protectedProcedure
+    .input(
+      z.object({
+        tmdbId: z.number(),
+      })
+    )
+    .query(async ({ input, ctx }) => {
+      return await runProcedure(() =>  GetProfileSeries({ userId: ctx.user.id, tmdbId: input.tmdbId }));
+    }),
+
+  removeStatusFromProfileSeries: protectedProcedure
+    .input(
+      z.object({
+        tmdbId: z.number(),
+        updateType: z.enum(zodActivityTypes),
+      })
+    )
+    .mutation(async ({ input, ctx }) => {
+      return await runProcedure(() => RemoveStatusFromProfileSeries({ userId: ctx.user.id, tmdbId: input.tmdbId, updateType: input.updateType }));
+    }),
+
+  getUserProfileSeries: baseProcedure
+    .input(
+      z.object({
+        username: getProfileWithUsernameSchema,
+        page: z.int().positive(),
+        select: z.array(z.enum(zodMovieSortingSelectTypes)).min(1, "Pick at least one")  
+          .transform((arr) => [...new Set(arr)]), // drop duplicates
+        order: z.enum(zodMovieSortingOrderTypes),
+      })
+    )
+    .query(async ({ input }) => {
+      return await runProcedure(() => GetUserProfileSeries({ username: input.username, page: input.page, select: input.select, order: input.order }));
     }),
 
 });

@@ -1,9 +1,10 @@
 'use client';
 
 import { useEffect, useState, useRef } from 'react';
-
 import { gsap } from "@/lib/gsap";
+
 import type { AnimState } from "@/lib/types/movieButtons";
+
 import { HeartSVG, StarSVG } from '../commonSVG';
 
 // movie paths

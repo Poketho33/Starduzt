@@ -1,11 +1,9 @@
 'use client'
 
 import Image from 'next/image';
-import type { Collection, Credits, TMDBVideo } from "@/lib/types/movie";
+import type { Credits, TMDBVideo } from "@/lib/types/movie";
 import { use, useLayoutEffect, useState } from 'react';
 import { ArrowSVG } from '@/components/commonSVG';
-import MovieCard from '@/components/MovieCard';
-
 
 
 type CreditsProps = {
@@ -164,34 +162,4 @@ export function CoreCast({ movieCreditsPromise } : CreditsProps ) {
                 ))}
         </div>
     )
-}
-
-
-
-type CollectionProps = {
-    movieCollectionPromise: Promise<Collection>;
-}
-
-export function Collection({ movieCollectionPromise } : CollectionProps ){
-    const collection = use(movieCollectionPromise);
-
-    if (!collection?.parts) return null;
-    
-    return (
-        <div className="px-4 sm:px-8 md:px-12 py-10 flex flex-col items-center gap-y-4 md:gap-y-8 w-full">
-            <h2 className="font-notable text-lg md:text-2xl">{collection.name}</h2>
-            <div className="w-full flex items-center justify-center-safe md:justify-start gap-x-4 md:gap-x-6 overflow-x-auto pb-3">
-                {collection.parts.map((part) => (
-                    <MovieCard
-                        key={part.id}
-                        movie={{
-                            tmdbId: part.id,
-                            title: part.title,
-                            imgURL: part.poster_path,
-                        }}
-                    />
-                ))}
-            </div>
-        </div>
-    );
 }

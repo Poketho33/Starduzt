@@ -2,8 +2,8 @@
 
 import { useEffect, useState, useRef } from 'react';
 import { useLongPress, LongPressEventType } from "use-long-press";
-
 import { gsap } from "@/lib/gsap";
+
 import type { AnimState } from "@/lib/types/movieButtons";
 
 import { CornerCounter } from "@/components/counterSVG";

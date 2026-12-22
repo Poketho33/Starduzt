@@ -6,9 +6,10 @@ import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import useDebounce from '../debounce';
-import { slugifyMovie } from '@/lib/tmdb/slugifyMovie';
+import { slugifyMedia } from '@/lib/tmdb/slugifyMedia';
 
 import type { MovieByIdPartial } from '@/lib/types/movie';
+
 import { HamburgerSVG, IconSVG } from '../commonSVG';
 import Drawer from './Drawer';
 import Session from './Session';
@@ -81,7 +82,7 @@ export default function Header() {
             const year = movie.release_date
               ? movie.release_date.split("-")[0]
               : "unknown";
-            const slug = slugifyMovie(movie.title, movie.id);
+            const slug = slugifyMedia(movie.title, movie.id);
 
             return (
               <Link key={movie.id} href={`/movies/${slug}`} onClick={() => { setSearch(false); setDebouncedNameNow(""); setMovieName("") }}>
