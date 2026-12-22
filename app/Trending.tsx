@@ -1,21 +1,22 @@
 "use client"
 
-import MovieCard from "@/components/MovieCard";
-import type { Movie } from "@/lib/types/movie";
+import MediaCard from "@/components/MediaCard";
+import { MediaItem, MediaItemType } from "@/lib/types/media";
 import { use } from "react";
 
 
 type TrendingProps = {
-    trendingPromise: Promise<{results: Movie[]}>;
+    mediaType: MediaItemType;
+    trendingPromise: Promise<{results: MediaItem[]}>;
 }
 
-export default function Trending({ trendingPromise } : TrendingProps){
+export default function Trending({ mediaType, trendingPromise } : TrendingProps){
     const trendingMovies = use(trendingPromise);
 
     return (
         <div className="flex gap-4 max-w-[min(100%,1200px)] overflow-x-auto">
-            {trendingMovies.results.map((m: Movie) => (
-                <MovieCard movie={m} key={m.tmdbId} />
+            {trendingMovies.results.map((m: MediaItem) => (
+                <MediaCard mediaItemType={mediaType} mediaItem={m} key={m.tmdbId} />
             ))}
         </div>
     )

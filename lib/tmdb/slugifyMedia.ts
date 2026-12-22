@@ -1,6 +1,6 @@
 
 
-export function slugifyMovie(title: string, id: number): string {
+export function slugifyMedia(title: string, id: number): string {
 
     return `${title
         .toLowerCase()

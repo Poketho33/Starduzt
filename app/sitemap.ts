@@ -1,5 +1,5 @@
 import type { MetadataRoute } from 'next';
-import { slugifyMovie } from "@/lib/tmdb/slugifyMovie";
+import { slugifyMedia } from "@/lib/tmdb/slugifyMedia";
 import { getIndexableMovies, getPublicUsernames, BASE } from "@/lib/metadata";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
@@ -11,7 +11,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         
         // movies that are in db
         ...movies.map((m) => ({
-            url: `${BASE}/movies/${slugifyMovie(m.title, m.tmdbId)}`,
+            url: `${BASE}/movies/${slugifyMedia(m.title, m.tmdbId)}`,
             changeFrequency: "weekly" as const,
         })),
         

@@ -4,7 +4,7 @@ import Image from 'next/image';
 import type { Collection, Credits, MovieLogoPartial, TMDBVideo } from "@/lib/types/movie";
 import { use, useLayoutEffect, useState } from 'react';
 
-import MovieCard from '../MovieCard';
+import MovieCard from '../MediaCard';
 import { ArrowSVG } from '../commonSVG';
 
 
@@ -138,9 +138,6 @@ export function Videos({ movieVideosPromise }: VideosProps) {
 
     return (
         <div className="p-6 md:p-8">
-            {!trailer && <p>No trailer found.</p>}
-
-
             <div className="grid grid-rows-[1fr_14rem] sm:grid-rows-[1fr] sm:grid-cols-[1fr_8rem] md:grid-cols-[1fr_10rem] lg:grid-cols-[1fr_14rem] xl:grid-cols-[1fr_18rem] 2xl:grid-cols-[1fr_20rem] gap-y-6 gap-x-8 lg:gap-x-12">
                 {selected ?
                     <div className="aspect-video w-full min-w-0">
@@ -173,7 +170,10 @@ export function Videos({ movieVideosPromise }: VideosProps) {
                         <h2 className="mt-1 line-clamp-1 text-base md:text-xl font-bold">{selected.name}</h2>
                     </div>
                 :
-                    <div className="aspect-video w-full min-w-0">select a video</div>
+                    <div className='aspect-video w-full min-w-0 flex items-center justify-center flex-col text-gray-300'>
+                        {!trailer && <p>No trailer found.</p>}
+                        <p>Select a video</p>
+                    </div>
                 }
 
                 <div className="relative">
@@ -273,7 +273,8 @@ export function Collection({ movieCollectionPromise } : CollectionProps ){
                 {collection.parts.map((part) => (
                     <MovieCard
                         key={part.id}
-                        movie={{
+                        mediaItemType="movie"
+                        mediaItem={{
                             tmdbId: part.id,
                             title: part.title,
                             imgURL: part.poster_path,

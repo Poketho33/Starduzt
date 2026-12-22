@@ -1,4 +1,4 @@
-import { sizeTypes } from "./MovieCard"
+import { sizeTypes } from "./MediaCard"
 
 export function IconSVG(){
     return (

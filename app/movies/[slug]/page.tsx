@@ -4,7 +4,7 @@ import { cache } from "react";
 import { notFound, redirect } from "next/navigation";
 import { TRPCError } from "@trpc/server";
 import { trpc } from "@/trpc/server";
-import { slugifyMovie } from '@/lib/tmdb/slugifyMovie';
+import { slugifyMedia } from '@/lib/tmdb/slugifyMedia';
 
 import MovieTabs from '@/components/common/MovieTabs';
 import Hero from '@/components/common/Hero';
@@ -25,7 +25,8 @@ export async function generateMetadata({ params }: Props, ): Promise<Metadata> {
 
     if(!movie) notFound();
 
-    const url = `/movies/${slugifyMovie(movie.title, movie.id)}`;
+  const movie = await getMovie(id);
+  const url = `/movies/${slugifyMedia(movie.title, movie.id)}`;
 
     return {
         title: movie.title,
@@ -57,7 +58,7 @@ export default async function MoviePage({ params, }: Props) {
     if (isNaN(id)) notFound();
 
     const movieDetails = await getMovie(id);
-    const correctSlug = slugifyMovie(movieDetails.title, movieDetails.id);
+    const correctSlug = slugifyMedia(movieDetails.title, movieDetails.id);
     if (slug !== correctSlug) {
         redirect(`/movies/${correctSlug}`);
     }

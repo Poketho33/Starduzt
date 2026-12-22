@@ -1,72 +1,46 @@
+"use client"
 
+import MediaCard from "@/components/MediaCard";
 
-import MovieCard from "@/components/MovieCard";
-import { Movie } from "@/lib/types/movie";
-import { Series } from "@/lib/types/series";
+import type { MediaItemType } from "@/lib/types/media";
+import type { Movie } from "@/lib/types/movie";
+import type { Series } from "@/lib/types/series";
 
 type MovieTabsProps = {
-  movies: Array<{
+  mediaItemType: MediaItemType;
+  media: {
     order: number;
-    movie: Movie;
-  }>;
+    movie?: Movie;
+    series?: Series;
+  }[];
 };
 
-export default function PersonalSelection({ movies }: MovieTabsProps) {
-  const byOrder = new Map(movies.map((item) => [item.order, item.movie]));
+export default function PersonalSelection({ mediaItemType, media }: MovieTabsProps) {
+  let byOrder = null;
+  if(mediaItemType === "movie") {
+    byOrder = new Map(media.map((item) => [item.order, item.movie]));
+  } else if(mediaItemType === "series") { 
+    byOrder = new Map(media.map((item) => [item.order, item.series]));
+  }else{
+    return null;
+  }
 
   const slots = Array.from({ length: 5 }, (_, index) => {
     const order = index;
     return {
       order,
-      movie: byOrder.get(order) ?? null,
+      mediaItem: byOrder.get(order) ?? null,
     };
   });
 
   return (
     <div className="max-w-[90vw] overflow-auto flex flex-row gap-3 md:gap-4">
       {slots.map((slot) => (
-        slot.movie ?
-          <MovieCard
+        slot.mediaItem ?
+          <MediaCard
             key={slot.order}
-            movie={slot.movie}
-          />
-        :
-          // empty spots for empty movies in order, might remove later, not sure whether i like it, but it gives more options to users
-          <div key={slot.order} className="w-25 md:w-30 lg:w-40 2xl:w-45 aspect-2/3">
-            
-          </div>
-      ))}
-    </div>
-  );
-}
-
-
-
-type PersonalSelectionSeriesProps = {
-  series: Array<{
-    order: number;
-    series: Series;
-  }>;
-};
-
-export function PersonalSelectionSeries({ series } : PersonalSelectionSeriesProps){
-  const byOrder = new Map(series.map((item) => [item.order, item.series]));
-
-  const slots = Array.from({ length: 5 }, (_, index) => {
-    const order = index;
-    return {
-      order,
-      series: byOrder.get(order) ?? null,
-    };
-  });
-
-  return (
-    <div className="max-w-[90vw] overflow-auto flex flex-row gap-3 md:gap-4">
-      {slots.map((slot) => (
-        slot.series ?
-          <MovieCard
-            key={slot.order}
-            movie={slot.series}
+            mediaItemType={mediaItemType}
+            mediaItem={slot.mediaItem}
           />
         :
           // empty spots for empty movies in order, might remove later, not sure whether i like it, but it gives more options to users

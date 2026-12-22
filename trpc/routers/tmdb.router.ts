@@ -2,13 +2,14 @@ import { z } from "zod";
 import { baseProcedure, createTRPCRouter } from '../init';
 
 import { getMovieColors } from "@/lib/tmdb/getColors";
-import { getTrending } from "@/lib/tmdb/getFeatured";
+import { getTrending, getTrendingSeries } from "@/lib/tmdb/getFeatured";
 import { runProcedure } from "@/lib/validation/trycatch";
 
 import { getMovieDetails, getMovieCredits, getMovieLogo, getMovieVideos, getMovieCollection, getMovieAvailability, searchMovieByName } from '@/lib/tmdb/getMovie';
-import { searchSeriesByName } from "@/lib/tmdb/getSeries";
+import { getSeriesAvailability, getSeriesCredits, getSeriesDetails, getSeriesLogo, getSeriesVideos, searchSeriesByName } from "@/lib/tmdb/getSeries";
 
 export const tmdbRouter = createTRPCRouter({
+    ///// Movies /////
     // Search
     searchMovieByName: baseProcedure
         .input(z.object({
@@ -90,4 +91,57 @@ export const tmdbRouter = createTRPCRouter({
         .query(async ({ input }) => {
             return await runProcedure(() => searchSeriesByName({ title: input.query }));
         }),
+
+    getSeriesDetails: baseProcedure 
+        .input(z.object({
+            query: z.int().positive()
+        }))
+        .query(async ({ input }) => {
+            return await runProcedure(async () => {
+                const seriesDetails = await getSeriesDetails({ tmdbId: input.query })
+                const colors = await getMovieColors(seriesDetails.backdrop_path);
+    
+                return {
+                    ...seriesDetails,
+                    colors,
+                };
+            });
+        }),
+
+    getSeriesLogo: baseProcedure
+        .input(z.object({
+            query: z.int().positive()
+        }))
+        .query(async ({ input }) => {
+            return await runProcedure(() => getSeriesLogo({ tmdbId: input.query }));
+        }),
+
+    getSeriesCredits: baseProcedure
+        .input(z.object({
+            query: z.int().positive()
+        }))
+        .query(async ({ input }) => {
+            return await runProcedure(() => getSeriesCredits({ tmdbId: input.query }));
+        }),
+
+    getSeriesVideos: baseProcedure
+        .input(z.object({
+            query: z.int().positive()
+        }))
+        .query(async ({ input }) => {
+            return await runProcedure(() => getSeriesVideos({ tmdbId: input.query }));
+        }),
+        
+    getSeriesAvailability: baseProcedure
+        .input(z.object({
+            query: z.int().positive(),
+        }))
+        .query(async ({ input }) => {
+            return await runProcedure(() => getSeriesAvailability({ tmdbId: input.query }));
+        }),
+
+    getTrendingSeries: baseProcedure.query(async () => {
+        return await runProcedure(() => getTrendingSeries());
+    }),
+
 });

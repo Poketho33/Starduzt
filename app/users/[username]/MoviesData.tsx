@@ -2,38 +2,39 @@
 
 import Link from 'next/link';
 
+import type { Movie } from '@/lib/types/movie';
+
 import PersonalSelection from './PersonalSelection';
 import Favorite from './Favorite';
 import WatchList from './WatchList';
 import RecentMovies from './RecentMovies';
-import { Movie } from '@/lib/types/movie';
 
 type Props = {
     username: string;
     userProfile: {
-    personalSelection: ({
-        order: number;
-        movie: Movie;
-    })[];
-    profileMovies: {
-        favorites: ({
-            rating: number | null;
-            seenCount: number;
+        personalSelection: ({
+            order: number;
             movie: Movie;
         })[];
-        watchlist: ({
-            movie: Movie;
-        })[];
-        seen: ({
-            favoritedAt: boolean;
-            rating: number | null;
-            seenCount: number;
-            movie: Movie;
-        })[];
-        favoriteCount: number;
-        watchlistCount: number;
-    };
-}
+        profileMovies: {
+            favorites: ({
+                rating: number | null;
+                seenCount: number;
+                movie: Movie;
+            })[];
+            watchlist: ({
+                movie: Movie;
+            })[];
+            seen: ({
+                favoritedAt: boolean;
+                rating: number | null;
+                seenCount: number;
+                movie: Movie;
+            })[];
+            favoriteCount: number;
+            watchlistCount: number;
+        };
+    }
 }
 
 export default function MoviesData({ username, userProfile }: Props) {
@@ -44,7 +45,7 @@ export default function MoviesData({ username, userProfile }: Props) {
             {/* personal selection */}
             <div>
                 <p className="font-notable pb-4 text-lg md:text-2xl">Personal selection</p>
-                <PersonalSelection movies={userProfile.personalSelection ?? []} />
+                <PersonalSelection mediaItemType="movie" media={userProfile.personalSelection ?? []} />
             </div>
 
             {/* favorites */}
@@ -55,7 +56,7 @@ export default function MoviesData({ username, userProfile }: Props) {
                         see all
                     </Link>
                 </div>
-                <Favorite movies={userProfile.profileMovies.favorites ?? []} />
+                <Favorite mediaType="movie" media={userProfile.profileMovies.favorites ?? []} />
             </div>
 
             {/* watchlist */}
@@ -64,7 +65,7 @@ export default function MoviesData({ username, userProfile }: Props) {
                     <p className="font-notable text-lg md:text-2xl">Watchlist ({userProfile.profileMovies.watchlistCount})</p>
                     <Link href={`/users/${encodeURIComponent(username)}/movies?select=watchlisted&page=1&order=watchlistedAt_desc`} className="text-gray-400 underline">see all</Link>
                 </div>
-                <WatchList movies={userProfile.profileMovies.watchlist ?? []} />
+                <WatchList mediaType="movie" media={userProfile.profileMovies.watchlist ?? []} />
             </div>
                 
             {/* recent movies */}
@@ -73,7 +74,7 @@ export default function MoviesData({ username, userProfile }: Props) {
                     <p className="font-notable text-lg md:text-2xl">Recently watched</p>
                     <Link href={`/users/${encodeURIComponent(username)}/movies?select=seen&order=seenAt_desc&page=1`} className="text-gray-400 underline">see all</Link>
                 </div>
-                <RecentMovies movies={userProfile.profileMovies.seen ?? []} />
+                <RecentMovies mediaType="movie" media={userProfile.profileMovies.seen ?? []} />
             </div>
         </div>
     )

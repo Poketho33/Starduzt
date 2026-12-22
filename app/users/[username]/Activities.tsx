@@ -1,6 +1,6 @@
 
 import { IconsListSVG } from "@/components/commonSVG";
-import { slugifyMovie } from "@/lib/tmdb/slugifyMovie";
+import { slugifyMedia } from "@/lib/tmdb/slugifyMedia";
 import type { activities } from "@/lib/types/activities";
 import Link from "next/link";
 
@@ -35,9 +35,16 @@ export default function Activities({ username, activities }: activityProps) {
                     {item.type === "rating" &&
                         <div className="text-sm text-gray-400">
                             {`${username} rated `}
-                            <Link href={`/movies/${slugifyMovie(item.movie.title, item.movie.tmdbId)}`} className="font-semibold  text-foreground">
-                                {item.movie.title} 
-                            </Link>
+                            {item.movie &&
+                                <Link href={`/movies/${slugifyMedia(item.movie.title, item.movie.tmdbId)}`} className="font-semibold  text-foreground">
+                                    {item.movie.title} 
+                                </Link>
+                            }
+                            {item.series &&
+                                <Link href={`/series/${slugifyMedia(item.series.title, item.series.tmdbId)}`} className="font-semibold  text-foreground">
+                                    {item.series.title} 
+                                </Link>
+                            }
                             {" "}
                             <span className="inline-flex items-center select-none">
                                 <IconsListSVG rating={item.rating ?? 0} size="sm" />
@@ -50,7 +57,16 @@ export default function Activities({ username, activities }: activityProps) {
                             {`${username} ${list.format(
                                 (item.types ?? [item.type]).map((t) => (t === "seen" ? "watched" : t)) // replace seen with watched
                             )} `}
-                            <Link href={`/movies/${slugifyMovie(item.movie.title, item.movie.tmdbId)}`} className="font-semibold  text-foreground">{item.movie.title}</Link>
+                            {item.movie &&
+                                <Link href={`/movies/${slugifyMedia(item.movie.title, item.movie.tmdbId)}`} className="font-semibold  text-foreground">
+                                    {item.movie.title}
+                                </Link>
+                            }
+                            {item.series &&
+                                <Link href={`/series/${slugifyMedia(item.series.title, item.series.tmdbId)}`} className="font-semibold  text-foreground">
+                                    {item.series.title}
+                                </Link>
+                            }
                             {item.type === "rewatched" && ` for the ${ordinal(item.rewatchNumber!)} time`}
                         </p>
                     }

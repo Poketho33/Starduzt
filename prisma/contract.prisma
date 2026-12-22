@@ -28,6 +28,7 @@ model UserProfile {
   personalSelection         UserMovieSelection[]
   obsession                 Movie?                @relation("Obsession", fields: [movieId], references: [id], onDelete: SetNull, onUpdate: Cascade, map: "UserProfile_movieId_fkey", index: false)
   profileMovies             ProfileMovie[]
+  profileSeries             ProfileSeries[]
 
   // series
   personalSelectionSeries   UserSeriesSelection[]
@@ -125,27 +126,28 @@ model ProfileSeries {
   userProfileId     String
   seriesId          String
 
-  // favoritedAt       DateTime?   
-  // watchlistedAt     DateTime?
-  // seenAt            DateTime?
-  // seenCount         Int               @default(0)
+  favoritedAt       DateTime?   
+  watchlistedAt     DateTime?
+  seenAt            DateTime?
+  seenCount         Int               @default(0)
   
-  // rating            Int2?              // 1-10, so dont need more bytes (prisma doesnt seem to have Int1)       
+  rating            Int2?              // 1-10, so dont need more bytes (prisma doesnt seem to have Int1)     
+  favoriteSeason    Int2?               
 
   series            Series            @relation(fields: [seriesId], references: [id], onDelete: Cascade, onUpdate: Cascade, map: "ProfileSeries_seriesId_fkey", index: false)
   userProfile       UserProfile       @relation(fields: [userProfileId], references: [id], onDelete: Cascade, onUpdate: Cascade, map: "ProfileSeries_userProfileId_fkey", index: false)
 
   @@unique([userProfileId, seriesId], map: "ProfileSeries_userProfileId_movieId_key")
 
-  // @@index([userProfileId, favoritedAt])
-  // @@index([userProfileId, watchlistedAt])
-  // @@index([userProfileId, seenAt])
-  // @@index([userProfileId, rating])
+  @@index([userProfileId, favoritedAt])
+  @@index([userProfileId, watchlistedAt])
+  @@index([userProfileId, seenAt])
+  @@index([userProfileId, rating])
 
-  // @@index([movieId, favoritedAt])
-  // @@index([movieId, watchlistedAt])
-  // @@index([movieId, seenAt])
-  // @@index([movieId, rating])
+  @@index([seriesId, favoritedAt])
+  @@index([seriesId, watchlistedAt])
+  @@index([seriesId, seenAt])
+  @@index([seriesId, rating])
 
   @@map("ProfileSeries")
 }
@@ -176,16 +178,20 @@ enum activityType {
 model Activity {
   id            String          @id(map: "Activity_pkey") @onCreate(cuid(2))
   userProfileId String
-  movieId       String
+  movieId       String?
+  seriesId      String?
   type          activityType
   rating        Int2?           // maybe not the cleanest way to do it
   createdAt     DateTime        @onCreate(now())
 
-  movie         Movie           @relation(fields: [movieId], references: [id], onDelete: Cascade, onUpdate: Cascade, map: "Activity_movieId_fkey", index: false)
+  movie         Movie?          @relation(fields: [movieId], references: [id], onDelete: Cascade, onUpdate: Cascade, map: "Activity_movieId_fkey", index: false)
+  series        Series?         @relation(fields: [seriesId], references: [id], onDelete: Cascade, onUpdate: Cascade, map: "Activity_seriesId_fkey", index: false)
   userProfile   UserProfile     @relation(fields: [userProfileId], references: [id], onDelete: Cascade, onUpdate: Cascade, map: "Activity_userProfileId_fkey", index: false)
 
   @@index([userProfileId, movieId, type])
+  @@index([userProfileId, seriesId, type])
   @@index([userProfileId, createdAt])
   @@index([movieId])
+  @@index([seriesId])
   @@map("Activity")
 }
