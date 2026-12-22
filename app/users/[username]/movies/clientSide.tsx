@@ -5,7 +5,7 @@ import { notFound, usePathname, useSearchParams } from "next/navigation";
 import { trpc } from "@/trpc/client";
 import { getValidPage, getValidOrder, getValidSelectValues } from "@/lib/types/movieSorting";
     
-import { ExtendedMovieCard } from "@/components/MediaCard";
+import { ExtendedMediaCard } from "@/components/MediaCard";
 import { AddToSelectionButton, ChangeOrderButton } from "@/components/MovieListButtons";
 
 type Props = {
@@ -121,8 +121,9 @@ export default function MovieList({ username }: Props) {
                             key={item.movie.tmdbId}
                         >
 
-                            <ExtendedMovieCard 
-                                movie={item.movie}
+                            <ExtendedMediaCard
+                                mediaItemType="movie" 
+                                mediaItem={item.movie}
                                 rating={item.rating ?? 0}
                                 favorited={item.favorite}
                                 seenCount={item.seenCount}
