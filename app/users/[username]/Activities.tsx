@@ -1,6 +1,6 @@
 
 import { IconsListSVG } from "@/components/commonSVG";
-import { slugifyMovie } from "@/lib/tmdb/slugifyMovie";
+import { slugifyMedia } from "@/lib/tmdb/slugifyMedia";
 import type { activities } from "@/lib/types/activities";
 import Link from "next/link";
 
@@ -36,12 +36,12 @@ export default function Activities({ username, activities }: activityProps) {
                         <div className="text-sm text-gray-400">
                             {`${username} rated `}
                             {item.movie &&
-                                <Link href={`/movies/${slugifyMovie(item.movie.title, item.movie.tmdbId)}`} className="font-semibold  text-foreground">
+                                <Link href={`/movies/${slugifyMedia(item.movie.title, item.movie.tmdbId)}`} className="font-semibold  text-foreground">
                                     {item.movie.title} 
                                 </Link>
                             }
                             {item.series &&
-                                <Link href={`/series/${slugifyMovie(item.series.title, item.series.tmdbId)}`} className="font-semibold  text-foreground">
+                                <Link href={`/series/${slugifyMedia(item.series.title, item.series.tmdbId)}`} className="font-semibold  text-foreground">
                                     {item.series.title} 
                                 </Link>
                             }
@@ -58,12 +58,12 @@ export default function Activities({ username, activities }: activityProps) {
                                 (item.types ?? [item.type]).map((t) => (t === "seen" ? "watched" : t)) // replace seen with watched
                             )} `}
                             {item.movie &&
-                                <Link href={`/movies/${slugifyMovie(item.movie.title, item.movie.tmdbId)}`} className="font-semibold  text-foreground">
+                                <Link href={`/movies/${slugifyMedia(item.movie.title, item.movie.tmdbId)}`} className="font-semibold  text-foreground">
                                     {item.movie.title}
                                 </Link>
                             }
                             {item.series &&
-                                <Link href={`/series/${slugifyMovie(item.series.title, item.series.tmdbId)}`} className="font-semibold  text-foreground">
+                                <Link href={`/series/${slugifyMedia(item.series.title, item.series.tmdbId)}`} className="font-semibold  text-foreground">
                                     {item.series.title}
                                 </Link>
                             }

@@ -1,7 +1,6 @@
 
-import { ExtendedMovieCard } from "@/components/MovieCard";
+import { ExtendedMediaCard } from "@/components/MediaCard";
 import { MediaItem, MediaItemType } from "@/lib/types/media";
-import { Movie } from "@/lib/types/movie";
 
 type MovieTabsProps = {
     mediaType: MediaItemType;
@@ -20,32 +19,32 @@ export default function Favorite({ mediaType, media }: MovieTabsProps) {
             {mediaType === "movie" &&
                 <div className="max-w-[90vw] overflow-auto flex flex-row gap-3 md:gap-4">
                     {media.slice(0, 5).map((item, index) => (
-                        <>
+                        <div key={index}>
                             {item.movie &&
-                                <ExtendedMovieCard 
-                                    key={index}
-                                    movie={item.movie}
+                                <ExtendedMediaCard 
+                                    mediaItemType="movie"
+                                    mediaItem={item.movie}
                                     rating={item.rating ?? 0} 
                                     seenCount={item.seenCount}
                                 />
                             }
-                        </>
+                        </div>
                     ))}
                 </div>
             }
             {mediaType === "series" &&
                 <div className="max-w-[90vw] overflow-auto flex flex-row gap-3 md:gap-4">
                     {media.slice(0, 5).map((item, index) => (
-                        <>
+                        <div key={index}>
                             {item.series &&
-                                <ExtendedMovieCard 
-                                    key={index}
-                                    movie={item.series}
+                                <ExtendedMediaCard 
+                                    mediaItemType="series"
+                                    mediaItem={item.series}
                                     rating={item.rating ?? 0} 
                                     seenCount={item.seenCount}
                                 />
                             }
-                        </>
+                        </div>
                     ))}
                 </div>
             }

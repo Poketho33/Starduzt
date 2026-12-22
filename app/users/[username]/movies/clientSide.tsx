@@ -5,7 +5,7 @@ import { notFound, usePathname, useSearchParams } from "next/navigation";
 import { trpc } from "@/trpc/client";
 import { getValidPage, getValidOrder, getValidSelectValues } from "@/lib/types/movieSorting";
     
-import { ExtendedMovieCard } from "@/components/MovieCard";
+import { ExtendedMovieCard } from "@/components/MediaCard";
 import { AddToSelectionButton, ChangeOrderButton } from "@/components/MovieListButtons";
 
 type Props = {

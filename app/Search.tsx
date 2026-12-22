@@ -7,9 +7,10 @@ import useDebounce from '@/components/debounce';
 import { usernameSchema } from '@/lib/validation/username';
 import Link from 'next/link';
 import { searchType, zodSearchType } from '@/lib/types/searchType';
-import { slugifyMovie } from '@/lib/tmdb/slugifyMovie';
-import { MovieByIdPartial } from '@/lib/types/movie';
-import { SeriesByIdPartial } from '@/lib/types/series';
+import { slugifyMedia } from '@/lib/tmdb/slugifyMedia';
+
+import type { MovieByIdPartial } from '@/lib/types/movie';
+import type { SeriesByIdPartial } from '@/lib/types/series';
 
 
 
@@ -86,7 +87,7 @@ export default function ClientSide(){
               .sort((a: MovieByIdPartial, b: MovieByIdPartial) => b.popularity - a.popularity)
               .map((m: MovieByIdPartial) => ({
                   key: `movie-${m.id}`,
-                  href: `/movies/${slugifyMovie(m.title, m.id)}`,
+                  href: `/movies/${slugifyMedia(m.title, m.id)}`,
                   title: m.title,
                   subtitle: m.release_date?.split("-")[0],
                   image: m.poster_path ? `https://image.tmdb.org/t/p/w92${m.poster_path}` : null,
@@ -99,7 +100,7 @@ export default function ClientSide(){
               .sort((a: SeriesByIdPartial, b: SeriesByIdPartial) => b.popularity - a.popularity)
               .map((m: SeriesByIdPartial) => ({
                   key: `movie-${m.id}`,
-                  href: `/series/${slugifyMovie(m.name, m.id)}`,
+                  href: `/series/${slugifyMedia(m.name, m.id)}`,
                   title: m.name,
                   subtitle: m.first_air_date?.split("-")[0],
                   image: m.poster_path ? `https://image.tmdb.org/t/p/w92${m.poster_path}` : null,

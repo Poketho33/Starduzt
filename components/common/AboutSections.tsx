@@ -4,7 +4,7 @@ import Image from 'next/image';
 import type { Collection, Credits, MovieLogoPartial, TMDBVideo } from "@/lib/types/movie";
 import { use, useLayoutEffect, useState } from 'react';
 
-import MovieCard from '../MovieCard';
+import MovieCard from '../MediaCard';
 import { ArrowSVG } from '../commonSVG';
 
 
@@ -273,7 +273,8 @@ export function Collection({ movieCollectionPromise } : CollectionProps ){
                 {collection.parts.map((part) => (
                     <MovieCard
                         key={part.id}
-                        movie={{
+                        mediaItemType="movie"
+                        mediaItem={{
                             tmdbId: part.id,
                             title: part.title,
                             imgURL: part.poster_path,

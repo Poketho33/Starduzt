@@ -4,7 +4,7 @@ import { cache } from "react";
 import { notFound, redirect } from "next/navigation";
 import { TRPCError } from "@trpc/server";
 import { trpc } from "@/trpc/server";
-import { slugifyMovie } from '@/lib/tmdb/slugifyMovie';
+import { slugifyMedia } from '@/lib/tmdb/slugifyMedia';
 
 import SeriesTabs from '@/components/common/series/SeriesTabs';
 import Hero from '@/components/common/series/Hero';
@@ -22,7 +22,7 @@ export async function generateMetadata({ params }: Props, ): Promise<Metadata> {
   if (isNaN(id)) return {};
 
   const series = await getSeries(id);
-  const url = `/series/${slugifyMovie(series.name, series.id)}`;
+  const url = `/series/${slugifyMedia(series.name, series.id)}`;
 
   return {
     title: series.name,
@@ -54,7 +54,7 @@ export default async function SeriesPage({ params, }: Props) {
     if (isNaN(id)) notFound();
 
     const seriesDetails = await getSeries(id);
-    const correctSlug = slugifyMovie(seriesDetails.name, seriesDetails.id);
+    const correctSlug = slugifyMedia(seriesDetails.name, seriesDetails.id);
     if (slug !== correctSlug) {
         redirect(`/series/${correctSlug}`);
     }

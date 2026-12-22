@@ -6,6 +6,7 @@ import Image from "next/image";
 import useDebounce from './debounce';
 
 import type { Movie, MovieByIdPartial } from '@/lib/types/movie';
+
 import { CrossSVG } from './commonSVG';
 
 type Props = {

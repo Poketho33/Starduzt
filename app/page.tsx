@@ -3,10 +3,10 @@ import 'server-only';
 import { trpc } from '@/trpc/server';
 import type { Metadata } from 'next';
 import { connection } from 'next/server';
+import { Suspense } from 'react';
 
 import Search from './Search';
 import Trending from './Trending';
-import { Suspense } from 'react';
 import { Loader } from '@/components/Loader';
 import FeaturedUsers from './FeaturedUsers';
 

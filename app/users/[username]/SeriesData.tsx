@@ -1,13 +1,13 @@
 "use client"
 
 import Link from 'next/link';
-// import Link from 'next/link';
 
-import { PersonalSelectionSeries } from './PersonalSelection';
+import PersonalSelection from './PersonalSelection';
 import Favorite from './Favorite';
 import WatchList from './WatchList';
 import RecentMovies from './RecentMovies';
-import { Series } from '@/lib/types/series';
+
+import type { Series } from '@/lib/types/series';
 
 type Props = {
     username: string;
@@ -45,7 +45,7 @@ export default function SeriesData({ username, userProfile }: Props) {
             {/* personal selection */}
             <div>
                 <p className="font-notable pb-4 text-lg md:text-2xl">Personal selection</p>
-                <PersonalSelectionSeries series={userProfile.personalSelectionSeries ?? []} />
+                <PersonalSelection mediaItemType="series" media={userProfile.personalSelectionSeries ?? []} />
             </div>
 
             {/* favorites */}
@@ -60,22 +60,22 @@ export default function SeriesData({ username, userProfile }: Props) {
             </div>
 
             {/* watchlist */}
-            {/* <div>
+            <div>
                 <div className="flex items-center pb-4 font-bold gap-x-10">
                     <p className="font-notable text-lg md:text-2xl">Watchlist ({userProfile.profileSeries.watchlistCount})</p>
                     <Link href={`/users/${encodeURIComponent(username)}/movies?select=watchlisted&page=1&order=watchlistedAt_desc`} className="text-gray-400 underline">see all</Link>
                 </div>
-                <WatchList movies={userProfile.profileSeries.watchlist ?? []} />
-            </div> */}
+                <WatchList mediaType="series" media={userProfile.profileSeries.watchlist ?? []} />
+            </div>
                 
             {/* recent movies */}
-            {/* <div className="">
+            <div className="">
                 <div className="flex items-center pb-4 font-bold gap-x-10">
                     <p className="font-notable text-lg md:text-2xl">Recently watched</p>
                     <Link href={`/users/${encodeURIComponent(username)}/movies?select=seen&order=seenAt_desc&page=1`} className="text-gray-400 underline">see all</Link>
                 </div>
-                <RecentMovies movies={userProfile.profileSeries.seen ?? []} />
-            </div> */}
+                <RecentMovies mediaType="series" media={userProfile.profileSeries.seen ?? []} />
+            </div>
         </div>
     )
 }

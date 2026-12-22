@@ -4,7 +4,7 @@ import { notFound, usePathname, useSearchParams } from "next/navigation";
 import { trpc } from '@/trpc/client';
 
 
-import MovieCard from '@/components/MovieCard';
+import MovieCard from '@/components/MediaCard';
 import { Loader } from '@/components/Loader';
 import MoviesData from './MoviesData';
 import SeriesData from "./SeriesData";
@@ -80,7 +80,7 @@ export default function ClientSide({ username, }: Props) {
                             <p className="text-gray-400 text-xs md:text-sm">current obsession</p>
                             <div className="text-sm md:text-base md:text-lg font-bold">{userProfile.obsession.title}</div>
                         </div>
-                        <MovieCard movie={userProfile.obsession} size="xxs"/>
+                        <MovieCard mediaItemType="movie" mediaItem={userProfile.obsession} size="xxs"/>
                     </div>
                 }
             </div>

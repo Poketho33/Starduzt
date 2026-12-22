@@ -1,11 +1,12 @@
 import Image from 'next/image';
 import Link from 'next/link';
 
-import { slugifyMovie } from '@/lib/tmdb/slugifyMovie';
-import { Movie } from '@/lib/types/movie';
+import { slugifyMedia } from '@/lib/tmdb/slugifyMedia';
+import { imageLoaderPoster } from '@/lib/tmdb/imageLoader';
+import { type MediaItem, type MediaItemType, MediaItemTypeMapToLink } from '@/lib/types/media';
+
 import { HeartSVG, IconsListSVG } from './commonSVG';
 import { CornerCounter } from './counterSVG';
-import { imageLoaderPoster } from '@/lib/tmdb/imageLoader';
 
 const size = ["xxs", "xs", "sm", "md", "lg"] as const;
 export type sizeTypes = (typeof size)[number];
@@ -26,28 +27,31 @@ const imageSizes: Record<sizeTypes, string> = {
     lg: "240px",
 };
 
-type MovieCardProps = {
-    movie: Movie;
+type Props = {
+    mediaItemType: MediaItemType;
+    mediaItem: MediaItem;
     size?: sizeTypes;
 };
 
-export default function MovieCard({ movie, size = "md" }: MovieCardProps) {
-    const movieLink = slugifyMovie(movie.title, movie.tmdbId);
+
+
+export default function MediaCard({ mediaItemType, mediaItem, size = "md" }: Props) {
+    const movieLink = slugifyMedia(mediaItem.title, mediaItem.tmdbId);
 
     return (
-        <Link href={`/movies/${movieLink}`} className={`${sizeClasses[size]} aspect-2/3 rounded-md overflow-hidden relative block`}>
-            {movie.imgURL ? (
+        <Link href={`/${MediaItemTypeMapToLink[mediaItemType]}/${movieLink}`} className={`${sizeClasses[size]} aspect-2/3 rounded-md overflow-hidden relative block`}>
+            {mediaItem.imgURL ? (
                 <Image
                     loader={imageLoaderPoster}
-                    src={movie.imgURL}
-                    alt={`${movie.title} poster`}
+                    src={mediaItem.imgURL}
+                    alt={`${mediaItem.title} poster`}
                     fill
                     sizes={`${imageSizes[size]}`}
                     className='object-cover'
                 />
             ) : (
                 <div className="size-full p-2 flex text-center items-center justify-center bg-gray-900 text-gray-400 text-xs select-none">
-                    {movie.title} (No Image)
+                    {mediaItem.title} (No Image)
                 </div>
             )}
         </Link>
@@ -55,7 +59,7 @@ export default function MovieCard({ movie, size = "md" }: MovieCardProps) {
 }
 
 
-type ExtendedMovieCardProps = MovieCardProps & {
+type ExtendedProps = Props & {
     favorited?: boolean;
     rating?: number;
     seenCount?: number;
@@ -76,12 +80,13 @@ const extendedIconListClasses: Record<sizeTypes, string> = {
     lg: "w-[240px]",
 };
 
-export function ExtendedMovieCard({ movie, size = "md", favorited = false, rating = 0, seenCount = 0 }: ExtendedMovieCardProps){
+export function ExtendedMediaCard({ mediaItemType, mediaItem, size = "md", favorited = false, rating = 0, seenCount = 0 }: ExtendedProps){
 
     return (
         <div>
-            <MovieCard 
-                movie={movie}
+            <MediaCard 
+                mediaItemType={mediaItemType}
+                mediaItem={mediaItem}
                 size={size}
             />
             <div className="flex flex-row items-center justify-start mt-1 pl-1 gap-1 lg:gap-2">

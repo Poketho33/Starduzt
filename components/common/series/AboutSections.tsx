@@ -6,7 +6,7 @@ import { use, useLayoutEffect, useState } from 'react';
 import type { Collection, MovieLogoPartial, TMDBVideo } from "@/lib/types/movie";
 import type { SeriesByIdPartial, SeriesCredits } from '@/lib/types/series';
 
-import MovieCard from '../../MovieCard';
+import MovieCard from '../../MediaCard';
 import { ArrowSVG } from '../../commonSVG';
 
 

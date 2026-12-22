@@ -7,3 +7,8 @@ export type MediaItem = {
 
 export const zodMediaItemType = ["movie", "series"] as const;
 export type MediaItemType = (typeof zodMediaItemType)[number];
+
+export const MediaItemTypeMapToLink: Record<MediaItemType, string> = {
+    movie: "movies",
+    series: "series"
+}

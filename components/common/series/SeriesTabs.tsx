@@ -2,12 +2,11 @@
 
 import React, { useState, useRef, useEffect, Suspense } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
-import type { Collection, Credits, MovieByIdPartial, MovieLogoPartial, TMDBVideo } from "@/lib/types/movie";
 
-import AboutMovie from "./AboutSeries";
-import { SeriesByIdPartial, SeriesCredits } from "@/lib/types/series";
+import type { Collection, Credits, MovieByIdPartial, MovieLogoPartial, TMDBVideo } from "@/lib/types/movie";
+import type { SeriesByIdPartial, SeriesCredits } from "@/lib/types/series";
+
 import AboutSeries from "./AboutSeries";
-// import Availability from "./Availability";
 import CreditsSection from "./Credits";
 import Availability from "./Availability";
 

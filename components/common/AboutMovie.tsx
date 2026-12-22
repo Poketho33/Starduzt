@@ -2,13 +2,13 @@
 
 import { Suspense } from 'react';
 import Image from 'next/image';
-import type { Collection as CollectionType, Credits, MovieByIdPartial, MovieLogoPartial, TMDBVideo } from "@/lib/types/movie";
+import { imageLoaderPoster } from '@/lib/tmdb/imageLoader';
 
 import Awards from './Awards';
 import { Logo, CoreCrew, Videos, CoreCast, Collection } from './AboutSections';
 
 import type { TabKey } from './MovieTabs';
-import { imageLoaderPoster } from '@/lib/tmdb/imageLoader';
+import type { Collection as CollectionType, Credits, MovieByIdPartial, MovieLogoPartial, TMDBVideo } from "@/lib/types/movie";
 
 type MovieTabsProps = {
     setActiveTab: (tab: TabKey) => void;
