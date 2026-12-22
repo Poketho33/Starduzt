@@ -122,7 +122,7 @@ export default function MovieList({ username }: Props) {
                         >
 
                             <ExtendedMediaCard
-                                mediaItemType="movie" 
+                                mediaItemType="series" 
                                 mediaItem={item.series}
                                 rating={item.rating ?? 0}
                                 favorited={item.favorite}
