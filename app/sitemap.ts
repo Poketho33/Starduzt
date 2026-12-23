@@ -33,8 +33,8 @@ export default async function sitemap(props: {
     if (id === "static") {
         return [
             { url: BASE, changeFrequency: "daily", priority: 1 },
-            { url: `${BASE}/legal/terms`, changeFrequency: "yearly", priority: 1000 },
-            { url: `${BASE}/legal/privacy`, changeFrequency: "yearly", priority: 1000 },
+            { url: `${BASE}/legal/terms`, changeFrequency: "yearly", priority: 0.1 },
+            { url: `${BASE}/legal/privacy`, changeFrequency: "yearly", priority: 0.1 },
         ];
     }
 
