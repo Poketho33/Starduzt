@@ -1,0 +1,363 @@
+[
+  {
+    "id": "table.UserFollow",
+    "label": "Create table \"UserFollow\"",
+    "summary": "Creates table \"UserFollow\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "UserFollow"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"UserFollow\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"UserFollow\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"UserFollow\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"UserFollow\"",
+        "sql": "CREATE TABLE \"public\".\"UserFollow\" (\n  \"followerId\" text NOT NULL,\n  \"followingId\" text NOT NULL,\n  PRIMARY KEY (\"followerId\", \"followingId\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"UserFollow\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"UserFollow\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"UserFollow\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "column.public.UserProfile.seriesId",
+    "label": "Add column \"seriesId\" to \"UserProfile\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "seriesId",
+        "table": "UserProfile"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"seriesId\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "UserProfile",
+          "seriesId"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"seriesId\" on \"UserProfile\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"seriesId\"",
+        "sql": "ALTER TABLE \"public\".\"UserProfile\" ADD COLUMN \"seriesId\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"seriesId\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "UserProfile",
+          "seriesId"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"seriesId\" on \"UserProfile\""
+        }
+      },
+      {
+        "description": "verify column \"seriesId\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "UserProfile",
+          "seriesId",
+          "text"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.UserFollow.UserFollow_followerId_idx_2aa6c62d",
+    "label": "Create index \"UserFollow_followerId_idx_2aa6c62d\" on \"UserFollow\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "UserFollow_followerId_idx_2aa6c62d",
+        "table": "UserFollow"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"UserFollow_followerId_idx_2aa6c62d\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"UserFollow_followerId_idx_2aa6c62d\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"UserFollow_followerId_idx_2aa6c62d\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"UserFollow_followerId_idx_2aa6c62d\"",
+        "sql": "CREATE INDEX \"UserFollow_followerId_idx_2aa6c62d\" ON \"public\".\"UserFollow\" (\"followerId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"UserFollow_followerId_idx_2aa6c62d\" exists on \"UserFollow\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"UserFollow_followerId_idx_2aa6c62d\"",
+          "i",
+          "I",
+          "\"public\".\"UserFollow\"",
+          "btree",
+          "[\"followerId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.UserFollow.UserFollow_followingId_idx_1cf16645",
+    "label": "Create index \"UserFollow_followingId_idx_1cf16645\" on \"UserFollow\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "UserFollow_followingId_idx_1cf16645",
+        "table": "UserFollow"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"UserFollow_followingId_idx_1cf16645\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"UserFollow_followingId_idx_1cf16645\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"UserFollow_followingId_idx_1cf16645\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"UserFollow_followingId_idx_1cf16645\"",
+        "sql": "CREATE INDEX \"UserFollow_followingId_idx_1cf16645\" ON \"public\".\"UserFollow\" (\"followingId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"UserFollow_followingId_idx_1cf16645\" exists on \"UserFollow\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"UserFollow_followingId_idx_1cf16645\"",
+          "i",
+          "I",
+          "\"public\".\"UserFollow\"",
+          "btree",
+          "[\"followingId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.UserFollow.UserFollow_followerId_fkey",
+    "label": "Add foreign key \"UserFollow_followerId_fkey\" on \"UserFollow\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "UserFollow_followerId_fkey",
+        "table": "UserFollow"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"UserFollow_followerId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "UserFollow_followerId_fkey",
+          "public",
+          "\"public\".\"UserFollow\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"UserFollow_followerId_fkey\" on \"UserFollow\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"UserFollow_followerId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"UserFollow\"\nADD CONSTRAINT \"UserFollow_followerId_fkey\"\nFOREIGN KEY (\"followerId\")\nREFERENCES \"public\".\"UserProfile\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"UserFollow_followerId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "UserFollow_followerId_fkey",
+          "public",
+          "\"public\".\"UserFollow\"",
+          "f",
+          "[\"followerId\"]",
+          "\"public\".\"UserProfile\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.UserFollow.UserFollow_followingId_fkey",
+    "label": "Add foreign key \"UserFollow_followingId_fkey\" on \"UserFollow\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "UserFollow_followingId_fkey",
+        "table": "UserFollow"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"UserFollow_followingId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "UserFollow_followingId_fkey",
+          "public",
+          "\"public\".\"UserFollow\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"UserFollow_followingId_fkey\" on \"UserFollow\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"UserFollow_followingId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"UserFollow\"\nADD CONSTRAINT \"UserFollow_followingId_fkey\"\nFOREIGN KEY (\"followingId\")\nREFERENCES \"public\".\"UserProfile\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"UserFollow_followingId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "UserFollow_followingId_fkey",
+          "public",
+          "\"public\".\"UserFollow\"",
+          "f",
+          "[\"followingId\"]",
+          "\"public\".\"UserProfile\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.UserProfile.UserProfile_seriesId_fkey",
+    "label": "Add foreign key \"UserProfile_seriesId_fkey\" on \"UserProfile\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "UserProfile_seriesId_fkey",
+        "table": "UserProfile"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"UserProfile_seriesId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "UserProfile_seriesId_fkey",
+          "public",
+          "\"public\".\"UserProfile\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"UserProfile_seriesId_fkey\" on \"UserProfile\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"UserProfile_seriesId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"UserProfile\"\nADD CONSTRAINT \"UserProfile_seriesId_fkey\"\nFOREIGN KEY (\"seriesId\")\nREFERENCES \"public\".\"Series\" (\"id\")\nON DELETE SET NULL\nON UPDATE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"UserProfile_seriesId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "UserProfile_seriesId_fkey",
+          "public",
+          "\"public\".\"UserProfile\"",
+          "f",
+          "[\"seriesId\"]",
+          "\"public\".\"Series\"",
+          "[\"id\"]",
+          "n",
+          "c"
+        ]
+      }
+    ]
+  }
+]

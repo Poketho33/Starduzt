@@ -66,7 +66,7 @@ export default function SettingsPage() {
 
     return (
         <div className="flex flex-col items-center">         
-            <div className="relative w-fit flex gap-2 md:gap-4 mt-4 mb-12 pb-2">
+            <div className="relative w-fit flex justify-center gap-2 md:gap-4 mt-4 mb-12 pb-2 flex-wrap md:flex-nowrap">
                 {TABS.map((key) => (
                     <button
                         key={key}
@@ -74,8 +74,8 @@ export default function SettingsPage() {
                         onClick={() => setActiveTab(key)}
                         onMouseEnter={() => setHoverTab(key)}
                         onMouseLeave={() => setHoverTab(null)}
-                        className={`pb-2 px-2 md:px-3 font-bold ${
-                            activeTab === key ? "text-foreground" : "text-gray-400"
+                        className={`py-2 px-3 font-bold rounded-full ${
+                            activeTab === key ? "text-foreground bg-secondary md:bg-transparent" : "text-gray-400"
                         }`}
                     >
                         {key}
@@ -83,7 +83,7 @@ export default function SettingsPage() {
                 ))}
 
                 <span
-                    className="absolute bottom-0 h-[2px] transition-all duration-300 bg-secondary"
+                    className="hidden md:block absolute bottom-0 h-[2px] transition-all duration-300 bg-secondary"
                     style={{
                         width: underlineStyle.width,
                         left: underlineStyle.left,

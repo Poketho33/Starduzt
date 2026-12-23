@@ -62,7 +62,7 @@ export default function Hero({ series }: Props) {
                     <div className="flex flex-col md:flex-row gap-2 md:items-center">
                         <p className="mr-3 text-sm md:text-base">
                             {`${yearStart} - ${yearEnd}`}
-                            {` • ${numSeasons} seasons`}
+                            {` • ${numSeasons} ${numSeasons === 1 ? "season" : "seasons"}`}
                         </p>
                         <div className="flex flex-row flex-wrap gap-2 items-center">
                             {series.genres && series.genres.map((genre: Genre) => (

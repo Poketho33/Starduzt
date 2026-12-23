@@ -19,7 +19,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'972c0c33744750991cd4d55065b5c0d7b7b54e38f98222478765787b658ac6b8'>;
+  StorageHashBase<'3a33159345f4ad0a7d1331d4ea56b50e0a4e7f178f35153a2d031ee34a93912e'>;
 export type ExecutionHash =
   ExecutionHashBase<'a08eabab3b9db6bf3b14a356bc405c39fd2876b92ec254cf69f8cfa62573fec5'>;
 export type ProfileHash =
@@ -387,9 +387,18 @@ export namespace Models {
     imgURL: FieldOutputTypes['public']['Series']['imgURL'];
     title: FieldOutputTypes['public']['Series']['title'];
     tmdbId: FieldOutputTypes['public']['Series']['tmdbId'];
+    activityBy: public_Activity[];
+    obsessionBy: public_UserProfile[];
     profileSeries: public_ProfileSeries[];
     selectedBy: public_UserSeriesSelection[];
-    readonly [RelationKeys]?: 'profileSeries' | 'selectedBy';
+    readonly [RelationKeys]?: 'activityBy' | 'obsessionBy' | 'profileSeries' | 'selectedBy';
+  };
+  export type public_UserFollow = {
+    followerId: FieldOutputTypes['public']['UserFollow']['followerId'];
+    followingId: FieldOutputTypes['public']['UserFollow']['followingId'];
+    follower: public_UserProfile;
+    following: public_UserProfile;
+    readonly [RelationKeys]?: 'follower' | 'following';
   };
   export type public_UserMovieSelection = {
     id: FieldOutputTypes['public']['UserMovieSelection']['id'];
@@ -408,11 +417,15 @@ export namespace Models {
     image: FieldOutputTypes['public']['UserProfile']['image'];
     mood: FieldOutputTypes['public']['UserProfile']['mood'];
     movieId: FieldOutputTypes['public']['UserProfile']['movieId'];
+    seriesId: FieldOutputTypes['public']['UserProfile']['seriesId'];
     updatedAt: FieldOutputTypes['public']['UserProfile']['updatedAt'];
     userId: FieldOutputTypes['public']['UserProfile']['userId'];
     username: FieldOutputTypes['public']['UserProfile']['username'];
     activities: public_Activity[];
+    followers: public_UserFollow[];
+    following: public_UserFollow[];
     obsession: public_Movie | null;
+    obsessionSeries: public_Series | null;
     personalSelection: public_UserMovieSelection[];
     personalSelectionSeries: public_UserSeriesSelection[];
     profileMovies: public_ProfileMovie[];
@@ -420,7 +433,10 @@ export namespace Models {
     user: neon_auth_user;
     readonly [RelationKeys]?:
       | 'activities'
+      | 'followers'
+      | 'following'
       | 'obsession'
+      | 'obsessionSeries'
       | 'personalSelection'
       | 'personalSelectionSeries'
       | 'profileMovies'
@@ -448,6 +464,7 @@ export declare const models: {
     ProfileMovie: Models.public_ProfileMovie;
     ProfileSeries: Models.public_ProfileSeries;
     Series: Models.public_Series;
+    UserFollow: Models.public_UserFollow;
     UserMovieSelection: Models.public_UserMovieSelection;
     UserProfile: Models.public_UserProfile;
     UserSeriesSelection: Models.public_UserSeriesSelection;
@@ -980,6 +997,64 @@ type ContractBase = Omit<
               indexes: readonly [];
               foreignKeys: readonly [];
             };
+            readonly UserFollow: {
+              columns: {
+                readonly followerId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly followingId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['followerId', 'followingId'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'UserFollow_followerId_idx_2aa6c62d';
+                  readonly prefix: 'UserFollow_followerId_idx';
+                  readonly columns: readonly ['followerId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'UserFollow_followingId_idx_1cf16645';
+                  readonly prefix: 'UserFollow_followingId_idx';
+                  readonly columns: readonly ['followingId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'UserFollow';
+                    readonly columns: readonly ['followerId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'UserProfile';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'UserFollow';
+                    readonly columns: readonly ['followingId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'UserProfile';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
             readonly UserMovieSelection: {
               columns: {
                 readonly id: {
@@ -1096,6 +1171,12 @@ type ContractBase = Omit<
                   readonly nullable: true;
                   readonly many: false;
                 };
+                readonly seriesId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
                 readonly updatedAt: {
                   readonly dataType: 'pg/timestamptz';
                   readonly codecId: 'pg/timestamptz-date@1';
@@ -1150,6 +1231,19 @@ type ContractBase = Omit<
                     readonly columns: readonly ['id'];
                   };
                   readonly name: 'UserProfile_movieId_fkey';
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'UserProfile';
+                    readonly columns: readonly ['seriesId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Series';
+                    readonly columns: readonly ['id'];
+                  };
+                  readonly name: 'UserProfile_seriesId_fkey';
                 },
               ];
             };
@@ -1248,6 +1342,10 @@ type ContractBase = Omit<
       readonly model: 'ProfileSeries';
     };
     readonly Series: { readonly namespace: 'public' & NamespaceId; readonly model: 'Series' };
+    readonly UserFollow: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'UserFollow';
+    };
     readonly UserMovieSelection: {
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'UserMovieSelection';
@@ -1648,6 +1746,28 @@ type ContractBase = Omit<
               };
             };
             readonly relations: {
+              readonly activityBy: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Activity';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['seriesId'];
+                };
+              };
+              readonly obsessionBy: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'UserProfile';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['seriesId'];
+                };
+              };
               readonly profileSeries: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
@@ -1679,6 +1799,52 @@ type ContractBase = Omit<
                 readonly imgURL: { readonly column: 'imgURL' };
                 readonly title: { readonly column: 'title' };
                 readonly tmdbId: { readonly column: 'tmdbId' };
+              };
+            };
+          };
+          readonly UserFollow: {
+            readonly fields: {
+              readonly followerId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly followingId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: {
+              readonly follower: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'UserProfile';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['followerId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly following: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'UserProfile';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['followingId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'UserFollow';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly followerId: { readonly column: 'followerId' };
+                readonly followingId: { readonly column: 'followingId' };
               };
             };
           };
@@ -1772,6 +1938,10 @@ type ContractBase = Omit<
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
+              readonly seriesId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
               readonly updatedAt: {
                 readonly nullable: false;
                 readonly type: {
@@ -1801,6 +1971,28 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['userProfileId'];
                 };
               };
+              readonly followers: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'UserFollow';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['followingId'];
+                };
+              };
+              readonly following: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'UserFollow';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['followerId'];
+                };
+              };
               readonly obsession: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
@@ -1810,6 +2002,18 @@ type ContractBase = Omit<
                 readonly nullable: true;
                 readonly on: {
                   readonly localFields: readonly ['movieId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly obsessionSeries: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Series';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['seriesId'];
                   readonly targetFields: readonly ['id'];
                 };
               };
@@ -1881,6 +2085,7 @@ type ContractBase = Omit<
                 readonly image: { readonly column: 'image' };
                 readonly mood: { readonly column: 'mood' };
                 readonly movieId: { readonly column: 'movieId' };
+                readonly seriesId: { readonly column: 'seriesId' };
                 readonly updatedAt: { readonly column: 'updatedAt' };
                 readonly userId: { readonly column: 'userId' };
                 readonly username: { readonly column: 'username' };

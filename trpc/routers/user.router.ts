@@ -14,6 +14,7 @@ import { getFeaturedUsers } from "@/lib/user/featured";
 import { GetUser } from "@/lib/user/user";
 import { getSeriesDetails } from "@/lib/tmdb/getSeries";
 import { GetProfileSeries, RemoveStatusFromProfileSeries, SetStatusInProfileSeries } from "@/lib/user/profileSeries";
+import { FollowUser, IsFollowingUser, UnfollowUser } from "@/lib/user/follow";
 
 export const userRouter = createTRPCRouter({
 
@@ -175,4 +176,35 @@ export const userRouter = createTRPCRouter({
       return await runProcedure(() => GetUserProfileSeries({ username: input.username, page: input.page, select: input.select, order: input.order }));
     }),
 
+
+  // follow
+  followUser: protectedProcedure
+    .input(
+      z.object({
+        userId: z.string(),
+      })
+    )
+    .mutation(async ({ ctx, input }) => {
+      return await runProcedure(() => FollowUser({ userId: ctx.user.id, userIdToFollow: input.userId }));
+    }),
+
+  isFollowingUser: protectedProcedure
+    .input(
+      z.object({
+        userId: z.string(),
+      })
+    )
+    .query(async ({ ctx, input }) => {
+      return await runProcedure(() => IsFollowingUser({ userId: ctx.user.id, userIdToFollow: input.userId }));
+    }),
+
+  unfollowUser: protectedProcedure
+    .input(
+      z.object({
+        userId: z.string(),
+      })
+    )
+    .mutation(async ({ ctx, input }) => {
+      return await runProcedure(() => UnfollowUser({ userId: ctx.user.id, userIdToFollow: input.userId }));
+    }),
 });
