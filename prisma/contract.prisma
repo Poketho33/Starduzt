@@ -23,18 +23,23 @@ model UserProfile {
   bio                       String?
   mood                      String?
   movieId                   String?
+  seriesId                  String?
 
   // movies
   personalSelection         UserMovieSelection[]
   obsession                 Movie?                @relation("Obsession", fields: [movieId], references: [id], onDelete: SetNull, onUpdate: Cascade, map: "UserProfile_movieId_fkey", index: false)
   profileMovies             ProfileMovie[]
-  profileSeries             ProfileSeries[]
 
   // series
   personalSelectionSeries   UserSeriesSelection[]
-
+  obsessionSeries           Series?                @relation("ObsessionSeries", fields: [seriesId], references: [id], onDelete: SetNull, onUpdate: Cascade, map: "UserProfile_seriesId_fkey", index: false)
+  profileSeries             ProfileSeries[]
 
   activities                Activity[]
+
+  // following
+  following                 UserFollow[]          @relation("Follower")
+  followers                 UserFollow[]          @relation("Following")
 
   canBeFeatured             Boolean               @default(false)
 
@@ -112,10 +117,10 @@ model Series {
   imgURL              String?
 
   selectedBy          UserSeriesSelection[]
-  // obsessionBy         UserProfile[]        @relation("Obsession")
+  obsessionBy         UserProfile[]        @relation("ObsessionSeries")
   profileSeries       ProfileSeries[]
   
-  // activityBy          Activity[]
+  activityBy          Activity[]
 
   @@map("Series")
 }
@@ -194,4 +199,16 @@ model Activity {
   @@index([movieId])
   @@index([seriesId])
   @@map("Activity")
+}
+
+model UserFollow {
+  followerId                String
+  followingId               String
+
+  follower                  UserProfile           @relation("Follower", fields: [followerId], references: [id], onDelete: Cascade)
+  following                 UserProfile           @relation("Following", fields: [followingId], references: [id], onDelete: Cascade)
+
+  @@id([followerId, followingId])
+  @@index([followingId])
+  @@map("UserFollow")
 }

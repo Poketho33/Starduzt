@@ -14,6 +14,7 @@ import { getFeaturedUsers } from "@/lib/user/featured";
 import { GetUser } from "@/lib/user/user";
 import { getSeriesDetails } from "@/lib/tmdb/getSeries";
 import { GetProfileSeries, RemoveStatusFromProfileSeries, SetStatusInProfileSeries } from "@/lib/user/profileSeries";
+import { FollowUser } from "@/lib/user/follow";
 
 export const userRouter = createTRPCRouter({
 
@@ -173,6 +174,18 @@ export const userRouter = createTRPCRouter({
     )
     .query(async ({ input }) => {
       return await runProcedure(() => GetUserProfileSeries({ username: input.username, page: input.page, select: input.select, order: input.order }));
+    }),
+
+
+  // follow
+  followUser: protectedProcedure
+    .input(
+      z.object({
+        userId: z.string(),
+      })
+    )
+    .mutation(async ({ ctx, input }) => {
+      return await runProcedure(() => FollowUser({ userId: ctx.user.id, userIdToFollow: input.userId }));
     }),
 
 });

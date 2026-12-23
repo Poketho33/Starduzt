@@ -24,6 +24,10 @@
       "model": "Series",
       "namespace": "public"
     },
+    "UserFollow": {
+      "model": "UserFollow",
+      "namespace": "public"
+    },
     "UserMovieSelection": {
       "model": "UserMovieSelection",
       "namespace": "public"
@@ -656,6 +660,36 @@
               }
             },
             "relations": {
+              "activityBy": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "seriesId"
+                  ]
+                },
+                "to": {
+                  "model": "Activity",
+                  "namespace": "public"
+                }
+              },
+              "obsessionBy": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "seriesId"
+                  ]
+                },
+                "to": {
+                  "model": "UserProfile",
+                  "namespace": "public"
+                }
+              },
               "profileSeries": {
                 "cardinality": "1:N",
                 "on": {
@@ -704,6 +738,70 @@
               },
               "namespaceId": "public",
               "table": "Series"
+            }
+          },
+          "UserFollow": {
+            "fields": {
+              "followerId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "followingId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "follower": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "followerId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "UserProfile",
+                  "namespace": "public"
+                }
+              },
+              "following": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "followingId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "UserProfile",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "followerId": {
+                  "column": "followerId"
+                },
+                "followingId": {
+                  "column": "followingId"
+                }
+              },
+              "namespaceId": "public",
+              "table": "UserFollow"
             }
           },
           "UserMovieSelection": {
@@ -844,6 +942,13 @@
                   "kind": "scalar"
                 }
               },
+              "seriesId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
               "updatedAt": {
                 "nullable": false,
                 "type": {
@@ -885,6 +990,36 @@
                   "namespace": "public"
                 }
               },
+              "followers": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "followingId"
+                  ]
+                },
+                "to": {
+                  "model": "UserFollow",
+                  "namespace": "public"
+                }
+              },
+              "following": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "followerId"
+                  ]
+                },
+                "to": {
+                  "model": "UserFollow",
+                  "namespace": "public"
+                }
+              },
               "obsession": {
                 "cardinality": "N:1",
                 "nullable": true,
@@ -898,6 +1033,22 @@
                 },
                 "to": {
                   "model": "Movie",
+                  "namespace": "public"
+                }
+              },
+              "obsessionSeries": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "seriesId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Series",
                   "namespace": "public"
                 }
               },
@@ -1000,6 +1151,9 @@
                 },
                 "movieId": {
                   "column": "movieId"
+                },
+                "seriesId": {
+                  "column": "seriesId"
                 },
                 "updatedAt": {
                   "column": "updatedAt"
@@ -1754,6 +1908,87 @@
                 }
               ]
             },
+            "UserFollow": {
+              "columns": {
+                "followerId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "followingId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "UserFollow_followerId_idx_2aa6c62d"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "followerId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "UserFollow"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "UserProfile"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "UserFollow_followingId_idx_1cf16645"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "followingId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "UserFollow"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "UserProfile"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "followerId"
+                  ],
+                  "name": "UserFollow_followerId_idx_2aa6c62d",
+                  "prefix": "UserFollow_followerId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "followingId"
+                  ],
+                  "name": "UserFollow_followingId_idx_1cf16645",
+                  "prefix": "UserFollow_followingId_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "followerId",
+                  "followingId"
+                ]
+              },
+              "uniques": []
+            },
             "UserMovieSelection": {
               "columns": {
                 "id": {
@@ -1878,6 +2113,11 @@
                   "dataType": "pg/text",
                   "nullable": true
                 },
+                "seriesId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
                 "updatedAt": {
                   "codecId": "pg/timestamptz-date@1",
                   "dataType": "pg/timestamptz",
@@ -1937,6 +2177,25 @@
                     ],
                     "namespaceId": "public",
                     "tableName": "Movie"
+                  }
+                },
+                {
+                  "name": "UserProfile_seriesId_fkey",
+                  "onDelete": "setNull",
+                  "onUpdate": "cascade",
+                  "source": {
+                    "columns": [
+                      "seriesId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "UserProfile"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Series"
                   }
                 }
               ],
@@ -2060,7 +2319,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "972c0c33744750991cd4d55065b5c0d7b7b54e38f98222478765787b658ac6b8"
+    "storageHash": "3a33159345f4ad0a7d1331d4ea56b50e0a4e7f178f35153a2d031ee34a93912e"
   },
   "execution": {
     "executionHash": "a08eabab3b9db6bf3b14a356bc405c39fd2876b92ec254cf69f8cfa62573fec5",

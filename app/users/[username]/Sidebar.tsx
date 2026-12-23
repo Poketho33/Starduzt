@@ -6,6 +6,7 @@ import { getProfile } from "./getProfile";
 
 import Activities from './Activities';
 import EditButton from './EditButton';
+import FollowButton from './FollowButton';
 
 type paramsType = {
     usernamePromise: Promise<{ username: string }>;
@@ -43,6 +44,7 @@ export default async function Sidebar({ usernamePromise }: paramsType) {
                     </div>
 
                     <EditButton userId={userProfile.userId} />
+                    <FollowButton userId={userProfile.userId} />
 
                     <div className="flex flex-row space-x-1 my-4 text-gray-300">
                         <p className="text-sm">1 follower</p>
