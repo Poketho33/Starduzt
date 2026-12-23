@@ -11,9 +11,9 @@ export default function SidebarSkeleton() {
                     <div className="w-full h-[50px] bg-gray-700 rounded-md mt-1 animate-pulse"></div>
 
                     <div className="flex flex-row space-x-1 my-4 text-gray-300">
-                        <p className="text-sm">1 follower</p>
+                        <p className="text-sm">- follower</p>
                         <p className="">⋅</p>
-                        <p className="text-sm">1 following</p>
+                        <p className="text-sm">- following</p>
                     </div>                    
                 </div>
             </div>
