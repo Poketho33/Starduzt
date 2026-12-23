@@ -58,22 +58,22 @@ export default function Hero({ movie }: Props) {
                     <h1 className='font-bold text-xl sm:text-2xl md:text-3xl xl:text-4xl lg:max-w-[50%] line-clamp-3 mb-4 pb-1 overflow-hidden text-pretty font-notable'>{movie.title}</h1>
                     
                     <div className="flex flex-col md:flex-row gap-2 md:items-center">
-                        <p className="mr-3 text-sm md:text-base">
+                        <h3 className="mr-3 text-sm md:text-base">
                             {year}
                             {runtimeFormatted ? ` • ${runtimeFormatted}` : ""}
-                        </p>
+                        </h3>
                         <div className="flex flex-row flex-wrap gap-2 items-center">
                             {movie.genres && movie.genres.map((genre: Genre) => (
-                                <p
+                                <h3
                                     key={genre.id}
                                     className="bg-secondary inline-block text-gray-100 p-[6px] rounded-lg text-xs sm:text-sm md:text-base font-medium bg-opacity-0"
                                 >
                                     {genre.name}
-                                </p>
+                                </h3>
                             ))}
                         </div>
                     </div>
-                    <p className='md:max-w-[40%] lg:max-w-[30%] text-sm md:text-base font-semibold text-gray-400 mt-2  md:mt-4'>{movie.tagline}</p>
+                    <h3 className='md:max-w-[40%] lg:max-w-[30%] text-sm md:text-base font-semibold text-gray-400 mt-2  md:mt-4'>{movie.tagline}</h3>
                 </div>
                 
                 {movie.poster_path ? (
