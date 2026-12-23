@@ -13,7 +13,7 @@ export default function Footer() {
 
             <div className="flex flex-col gap-2 md:gap-4">
                 <h2 className="font-notable text-lg md:text-2xl">More</h2>
-                    <Link href="https://github.com/Poketho33/Starduzt" target="_blank" className="text-base md:text-lg font-semibold">
+                    <Link href="https://github.com/Poketho33/Starduzt" target="_blank" className="text-base md:text-lg font-semibold w-fit">
                         <svg className="size-6 md:size-7 lg:size-8 fill-foreground" viewBox="0 0 20 20" version="1.1" xmlns="http://www.w3.org/2000/svg" >
                             <g transform="translate(-140.000000, -7559.000000)">
                                 <g transform="translate(56.000000, 160.000000)">
