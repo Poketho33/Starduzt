@@ -161,6 +161,12 @@ export async function GetUserProfile({ username, } : { username: string; }) {
             )
             .limit(40) // merge activities, so need more
         )
+        .include("followers", (fs) => 
+            fs.count()
+        )
+        .include("following", (fi) => 
+            fi.count()
+        )
         .first();
 
     if (!profile) {
