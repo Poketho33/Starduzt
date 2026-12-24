@@ -1,0 +1,143 @@
+'use client'
+
+import { keepPreviousData } from "@tanstack/react-query";
+import { notFound, usePathname, useSearchParams } from "next/navigation";
+import { trpc } from "@/trpc/client";
+import { getValidPage } from "@/lib/types/movieSorting";
+    
+import { ExtendedMediaCard } from "@/components/MediaCard";
+import { AddToSelectionButton, ChangeOrderButton } from "@/components/MovieListButtons";
+
+type Props = {
+    username: string;
+}
+
+// gets 1 ... page -1, page, page +1 ...  lastPage
+function getPageItems(page: number, pageCount: number): (number | "…")[] {
+  const pages = [...new Set([1, page - 1, page, page + 1, pageCount])]
+    .filter((p) => p >= 1 && p <= pageCount)
+    .sort((a, b) => a - b);
+
+  const items: (number | "…")[] = [];
+  pages.forEach((p, i) => {
+    const prev = pages[i - 1];
+    if (prev !== undefined) {
+      if (p - prev === 2) items.push(prev + 1); // gap of one page: show it, not "…"
+      else if (p - prev > 2) items.push("…");
+    }
+    items.push(p);
+  });
+  return items;
+}
+
+export default function MovieList({ username }: Props) {
+    const pathname = usePathname();
+    const searchParams = useSearchParams();
+
+    // valid values have default on parse issues
+    const page = getValidPage(searchParams.get("page"));
+
+    const update = (changes: { page?: number; order?: string; select?: string[] }) => {
+        const params = new URLSearchParams(searchParams.toString());
+        params.set("page", String(changes.page ?? 1));
+        window.history.pushState(null, "", `${pathname}?${params.toString()}`);
+    };
+
+    const { data, isPending, isPlaceholderData } = trpc.user.getFollowers.useQuery(
+        { username },
+        { placeholderData: keepPreviousData }
+    );
+
+    if(isPending){
+        return (
+            <div className='flex flex-col space-y-4 items-center justify-center xl:items-start pt-4 xl:pt-20'>                
+                <div className="h-8 w-8 animate-spin rounded-full border-2 border-neutral-600 border-t-transparent" />
+            </div>
+        )
+    }
+
+    if(!data?.followers) notFound();
+
+    if(data.followers.length === 0) return (
+        <div className="flex flex-col space-y-4 items-center justify-center xl:items-start pt-4 xl:pt-20">
+            {username} does not follow anyone.
+        </div>
+    );
+
+    return (
+        <div className='flex flex-col space-y-4 items-center xl:items-start pt-4 xl:pt-20'>
+            <div className="flex justify-between w-full max-w-[90vw]">               
+                {/* Page numbering */}
+                {/* <div className="flex gap-2 text-xs sm:text-sm md:text-base">
+                    {getPageItems(page, data.pageCount).map((item, i) =>
+                        item === "…" ? (
+                            <span key={`gap-${i}`} className="grid size-8 place-items-center text-gray-400">
+                                …
+                            </span>
+                        ) : (
+                            <button
+                                key={item}
+                                aria-label={`Select page ${item}`}
+                                onClick={() => update({ page: item })}
+                                aria-current={item === page ? "page" : undefined}
+                                className={`size-6 md:size-8 rounded-md font-bold ${item === page ? "bg-secondary" : "bg-gray-700 hover:bg-tertiary transition-colors duration-150"}`}
+                            >
+                                {item}
+                            </button>
+                        )
+                    )}
+                </div> */}
+            </div>
+
+            <div className="bg-gray-500 w-full h-[2px]"></div>
+
+            <div className="relative w-full">
+                <div 
+                    aria-busy={isPlaceholderData}
+                    className={`grid grid-cols-4 md:grid-cols-6 gap-2 md:gap-4 transition-opacity duration-150 
+                        ${isPlaceholderData ? "opacity-50" : "opacity-100"}
+                    `}
+                >
+                    {data.followers.map((item) => 
+                        <div 
+                            className="min-w-0 w-full"
+                            key={item.followerId}
+                        >
+
+                            {item.follower?.username}
+                        </div>
+                    )}
+                </div>
+
+                {/* Page numbering */}
+                {/* <div className="flex gap-2 w-full items-center justify-center pt-10">
+                    {getPageItems(page, data.pageCount).map((item, i) =>
+                        item === "…" ? (
+                        <span key={`gap-${i}`} className="grid size-8 place-items-center text-gray-400">
+                            …
+                        </span>
+                        ) : (
+                        <button
+                            key={item}
+                            onClick={() => update({ page: item })}
+                            aria-current={item === page ? "page" : undefined}
+                            className={`size-8 rounded-md font-bold ${item === page ? "bg-secondary" : "bg-gray-700"}`}
+                        >
+                            {item}
+                        </button>
+                        )
+                    )}
+                </div> */}
+
+                {/* spinner overlay */}
+                <div
+                    className={`pointer-events-none absolute inset-0 flex justify-center pt-24 transition-opacity duration-200 
+                        ${isPlaceholderData ? "opacity-100 delay-700 visible" : "opacity-0 invisible"}
+                    `}
+                >
+                    <div className="h-8 w-8 animate-spin rounded-full border-2 border-neutral-400 border-t-transparent" />
+                </div>
+            </div>
+        </div>
+    )
+}

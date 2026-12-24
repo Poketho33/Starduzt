@@ -127,3 +127,46 @@ export async function IsFollowingUser({
 
     return !!isFollowing;
 }
+
+
+export async function GetFollowers({
+    username,  
+} : {
+    username: string;
+}){
+    const profile = await db.orm.public.UserProfile
+        .where((p) => p.username.ilike(username))
+        .include("followers", (fs) => 
+            fs.include("follower", (f) => 
+                f.select("username", "bio", "image")
+            )
+        )
+        .first();
+    
+    if (!profile) {
+        throw new TRPCError({ code: "NOT_FOUND", message: "User to follow not found" });
+    }
+
+    return profile;
+}
+
+export async function GetFollowing({
+    username,  
+} : {
+    username: string;
+}){
+    const profile = await db.orm.public.UserProfile
+        .where((p) => p.username.ilike(username))
+        .include("following", (fi) => 
+            fi.include("following", (f) => 
+                f.select("username", "bio", "image")
+            )
+        )
+        .first();
+    
+    if (!profile) {
+        throw new TRPCError({ code: "NOT_FOUND", message: "User to follow not found" });
+    }
+
+    return profile;
+}
