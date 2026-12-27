@@ -7,6 +7,7 @@ import { getProfile } from "./getProfile";
 import Activities from './Activities';
 import EditButton from './EditButton';
 import FollowButton from './FollowButton';
+import Link from 'next/link';
 
 type paramsType = {
     usernamePromise: Promise<{ username: string }>;
@@ -47,9 +48,9 @@ export default async function Sidebar({ usernamePromise }: paramsType) {
                     <FollowButton userId={userProfile.userId} />
 
                     <div className="flex flex-row space-x-1 my-4 text-gray-300">
-                        <p className="text-sm">{userProfile.followers} {userProfile.followers === 1 ? "follower" : "followers"}</p>
+                        <Link href={`/users/${username}/followers`} className="text-sm hover:text-secondary transition-text duration-150">{userProfile.followers} {userProfile.followers === 1 ? "follower" : "followers"}</Link>
                         <p className="">⋅</p>
-                        <p className="text-sm">{userProfile.following} following</p>
+                        <Link href={`/users/${username}/following`} className="text-sm hover:text-secondary transition-text duration-150">{userProfile.following} following</Link>
                     </div>                    
                 </div>
 

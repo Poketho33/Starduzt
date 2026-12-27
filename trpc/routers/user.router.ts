@@ -14,7 +14,7 @@ import { getFeaturedUsers } from "@/lib/user/featured";
 import { GetUser } from "@/lib/user/user";
 import { getSeriesDetails } from "@/lib/tmdb/getSeries";
 import { GetProfileSeries, RemoveStatusFromProfileSeries, SetStatusInProfileSeries } from "@/lib/user/profileSeries";
-import { FollowUser, IsFollowingUser, UnfollowUser } from "@/lib/user/follow";
+import { FollowUser, GetFollowers, GetFollowing, IsFollowingUser, UnfollowUser } from "@/lib/user/follow";
 
 export const userRouter = createTRPCRouter({
 
@@ -82,7 +82,7 @@ export const userRouter = createTRPCRouter({
     .input(
       z.object({
         username: getProfileWithUsernameSchema,
-        page: z.int().positive(),
+        page: z.int().positive().max(1000),
         select: z.array(z.enum(zodMovieSortingSelectTypes)).min(1, "Pick at least one")  
           .transform((arr) => [...new Set(arr)]), // drop duplicates
         order: z.enum(zodMovieSortingOrderTypes),
@@ -207,4 +207,27 @@ export const userRouter = createTRPCRouter({
     .mutation(async ({ ctx, input }) => {
       return await runProcedure(() => UnfollowUser({ userId: ctx.user.id, userIdToFollow: input.userId }));
     }),
+
+  getFollowers: baseProcedure
+    .input(
+      z.object({
+        username: getProfileWithUsernameSchema,
+        page: z.int().positive().max(1000),
+      })
+    )
+    .query(async ({ input }) => {
+      return await runProcedure(() => GetFollowers({ username: input.username, page: input.page }));
+    }),
+
+  getFollowing: baseProcedure
+    .input(
+      z.object({
+        username: getProfileWithUsernameSchema,
+        page: z.int().positive().max(1000),
+      })
+    )
+    .query(async ({ input }) => {
+      return await runProcedure(() => GetFollowing({ username: input.username, page: input.page }));
+    }),
+
 });

@@ -2,7 +2,7 @@
 export const DEFAULT_ORDER: movieSortingOrderTypes = "seenAt_desc";
 export const DEFAULT_SELECT: movieSortingSelectTypes[] = ["seen"];
 export const DEFAULT_PAGE = 1;
-export const MAX_PAGE = 10_000;
+export const MAX_PAGE = 1_000;
 
 
 // Select
