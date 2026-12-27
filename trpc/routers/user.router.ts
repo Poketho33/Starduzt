@@ -82,7 +82,7 @@ export const userRouter = createTRPCRouter({
     .input(
       z.object({
         username: getProfileWithUsernameSchema,
-        page: z.int().positive(),
+        page: z.int().positive().max(1000),
         select: z.array(z.enum(zodMovieSortingSelectTypes)).min(1, "Pick at least one")  
           .transform((arr) => [...new Set(arr)]), // drop duplicates
         order: z.enum(zodMovieSortingOrderTypes),
@@ -212,19 +212,22 @@ export const userRouter = createTRPCRouter({
     .input(
       z.object({
         username: getProfileWithUsernameSchema,
+        page: z.int().positive().max(1000),
       })
     )
     .query(async ({ input }) => {
-      return await runProcedure(() => GetFollowers({ username: input.username }));
+      return await runProcedure(() => GetFollowers({ username: input.username, page: input.page }));
     }),
 
   getFollowing: baseProcedure
     .input(
       z.object({
         username: getProfileWithUsernameSchema,
+        page: z.int().positive().max(1000),
       })
     )
     .query(async ({ input }) => {
-      return await runProcedure(() => GetFollowing({ username: input.username }));
+      return await runProcedure(() => GetFollowing({ username: input.username, page: input.page }));
     }),
+
 });

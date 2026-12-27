@@ -129,44 +129,66 @@ export async function IsFollowingUser({
 }
 
 
+const PAGE_SIZE = 20;
+
 export async function GetFollowers({
     username,  
+    page, 
 } : {
     username: string;
+    page: number;
 }){
     const profile = await db.orm.public.UserProfile
         .where((p) => p.username.ilike(username))
-        .include("followers", (fs) => 
-            fs.include("follower", (f) => 
-                f.select("username", "bio", "image")
-            )
+        .select("id")
+        .include("followers", (fs) =>
+            fs.combine({
+                total: fs.count(),
+                items: fs
+                    .include("follower", (f) => f.select("username", "bio", "image"))
+                    .limit(PAGE_SIZE)
+                    .offset((page - 1) * PAGE_SIZE),
+            })
         )
         .first();
     
     if (!profile) {
-        throw new TRPCError({ code: "NOT_FOUND", message: "User to follow not found" });
+        throw new TRPCError({ code: "NOT_FOUND", message: "User not found" });
     }
 
-    return profile;
+    return {
+        pageCount: Math.max(1, Math.ceil(profile.followers.total / PAGE_SIZE)),
+        followers: profile.followers.items
+    };
 }
 
 export async function GetFollowing({
-    username,  
+    username, 
+    page, 
 } : {
     username: string;
+    page: number;
 }){
     const profile = await db.orm.public.UserProfile
         .where((p) => p.username.ilike(username))
-        .include("following", (fi) => 
-            fi.include("following", (f) => 
-                f.select("username", "bio", "image")
-            )
+        .select("id")
+        .include("following", (fi) =>
+            fi.combine({
+                total: fi.count(),
+                items: fi
+                    .include("following", (f) => f.select("username", "bio", "image"))
+                    .limit(PAGE_SIZE)
+                    .offset((page - 1) * PAGE_SIZE),
+            })
         )
         .first();
     
     if (!profile) {
-        throw new TRPCError({ code: "NOT_FOUND", message: "User to follow not found" });
+        throw new TRPCError({ code: "NOT_FOUND", message: "User not found" });
     }
 
-    return profile;
+    return {
+        pageCount: Math.max(1, Math.ceil(profile.following.total / PAGE_SIZE)),
+        following: profile.following.items
+    };
 }

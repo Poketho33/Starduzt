@@ -1,12 +1,11 @@
 'use client'
 
 import { keepPreviousData } from "@tanstack/react-query";
-import { notFound, usePathname, useSearchParams } from "next/navigation";
+import { notFound, usePathname, useRouter, useSearchParams } from "next/navigation";
 import { trpc } from "@/trpc/client";
 import { getValidPage } from "@/lib/types/movieSorting";
-    
-import { ExtendedMediaCard } from "@/components/MediaCard";
-import { AddToSelectionButton, ChangeOrderButton } from "@/components/MovieListButtons";
+import Image from "next/image";
+import Link from "next/link";
 
 type Props = {
     username: string;
@@ -30,21 +29,23 @@ function getPageItems(page: number, pageCount: number): (number | "…")[] {
   return items;
 }
 
-export default function MovieList({ username }: Props) {
+export default function FollowersList({ username }: Props) {
+    const router = useRouter();
+
     const pathname = usePathname();
     const searchParams = useSearchParams();
 
     // valid values have default on parse issues
     const page = getValidPage(searchParams.get("page"));
 
-    const update = (changes: { page?: number; order?: string; select?: string[] }) => {
+    const update = (changes: { page?: number }) => {
         const params = new URLSearchParams(searchParams.toString());
         params.set("page", String(changes.page ?? 1));
-        window.history.pushState(null, "", `${pathname}?${params.toString()}`);
+        router.replace(`${pathname}?${params.toString()}`);
     };
 
-    const { data, isPending, isPlaceholderData } = trpc.user.getFollowers.useQuery(
-        { username },
+    const { data, isPending, isError, error, isPlaceholderData } = trpc.user.getFollowers.useQuery(
+        { username, page },
         { placeholderData: keepPreviousData }
     );
 
@@ -56,22 +57,32 @@ export default function MovieList({ username }: Props) {
         )
     }
 
-    if(!data?.followers) notFound();
+    if (isError) {
+        if (error.data?.code === "NOT_FOUND") notFound();
+        return <div>Couldn't load followers list. Please try again.</div>;
+    }
 
-    if(data.followers.length === 0) return (
-        <div className="flex flex-col space-y-4 items-center justify-center xl:items-start pt-4 xl:pt-20">
-            {username} does not follow anyone.
-        </div>
-    );
+    if (!data) return null;
+
+    if (data.followers.length === 0) {
+        return (
+            <div className="...">
+                {page > 1
+                    ? `No more results on page ${page}.`
+                    : `${username} does not have any followers.`
+                }
+            </div>
+        );
+    }
 
     return (
         <div className='flex flex-col space-y-4 items-center xl:items-start pt-4 xl:pt-20'>
-            <div className="flex justify-between w-full max-w-[90vw]">               
+            <div className="w-full flex items-center justify-center">               
                 {/* Page numbering */}
-                {/* <div className="flex gap-2 text-xs sm:text-sm md:text-base">
-                    {getPageItems(page, data.pageCount).map((item, i) =>
+                <div className="flex gap-2 text-xs sm:text-sm md:text-base">
+                    {data.pageCount > 1 && getPageItems(page, data.pageCount).map((item, i) =>
                         item === "…" ? (
-                            <span key={`gap-${i}`} className="grid size-8 place-items-center text-gray-400">
+                            <span key={`gap-${i}`} className="flex items-center justify-center size-6 md:size-8 text-gray-400">
                                 …
                             </span>
                         ) : (
@@ -86,7 +97,7 @@ export default function MovieList({ username }: Props) {
                             </button>
                         )
                     )}
-                </div> */}
+                </div>
             </div>
 
             <div className="bg-gray-500 w-full h-[2px]"></div>
@@ -94,26 +105,42 @@ export default function MovieList({ username }: Props) {
             <div className="relative w-full">
                 <div 
                     aria-busy={isPlaceholderData}
-                    className={`grid grid-cols-4 md:grid-cols-6 gap-2 md:gap-4 transition-opacity duration-150 
+                    className={`flex flex-col gap-4 md:gap-6 transition-opacity duration-150 
                         ${isPlaceholderData ? "opacity-50" : "opacity-100"}
                     `}
                 >
                     {data.followers.map((item) => 
-                        <div 
-                            className="min-w-0 w-full"
-                            key={item.followerId}
+                        <Link
+                            href={`/users/${encodeURIComponent(item.follower!.username)}`} 
+                            className="min-w-0 w-full flex items-center gap-4 md:gap-6"
+                            key={item.followingId}
                         >
-
-                            {item.follower?.username}
-                        </div>
+                            <div className="relative shrink-0 size-20 rounded-full overflow-hidden">
+                                {item.follower?.image ?
+                                    <Image 
+                                        src={item.follower?.image}
+                                        alt={`${item.follower?.username}'s avatar`}
+                                        fill
+                                        unoptimized
+                                    />
+                                :
+                                    <div className="size-full bg-gray-700"></div>
+                                }
+                            </div>
+                            
+                            <div className="">
+                                <h3 className="font-bold">{item.follower?.username}</h3>
+                                <p className="text-sm line-clamp-2">{item.follower?.bio}</p>
+                            </div>
+                        </Link>
                     )}
                 </div>
 
                 {/* Page numbering */}
-                {/* <div className="flex gap-2 w-full items-center justify-center pt-10">
-                    {getPageItems(page, data.pageCount).map((item, i) =>
+                <div className="flex gap-2 w-full items-center justify-center pt-10">
+                    {data.pageCount > 1 && getPageItems(page, data.pageCount).map((item, i) =>
                         item === "…" ? (
-                        <span key={`gap-${i}`} className="grid size-8 place-items-center text-gray-400">
+                        <span key={`gap-${i}`} className="flex items-center justify-center size-6 md:size-8 text-gray-400">
                             …
                         </span>
                         ) : (
@@ -127,7 +154,7 @@ export default function MovieList({ username }: Props) {
                         </button>
                         )
                     )}
-                </div> */}
+                </div>
 
                 {/* spinner overlay */}
                 <div

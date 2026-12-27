@@ -17,8 +17,8 @@ type Props = {
 };
 
 export const metadata: Metadata = {
-    title: "Following",
-    description: "Find which people this user is following.",
+    title: "Followers",
+    description: "Find which people are following this user.",
 }
 
 export default async function UserMoviesPage({ params, searchParams, }: Props ) {
@@ -31,8 +31,7 @@ export default async function UserMoviesPage({ params, searchParams, }: Props ) 
     // valid values have default on parse issues
     const validPage = getValidPage(page);
 
-
-    // await trpc.user.getUserProfileSeries.prefetch({ username: name, page: validPage, select: validSelect, order: validOrder });
+    await trpc.user.getFollowers.prefetch({ username: name, page: validPage });
     
     return (
         <HydrateClient>

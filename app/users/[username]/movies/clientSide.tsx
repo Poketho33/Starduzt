@@ -82,7 +82,7 @@ export default function MovieList({ username }: Props) {
                 <div className="flex gap-2 text-xs sm:text-sm md:text-base">
                     {getPageItems(page, data.pageCount).map((item, i) =>
                         item === "…" ? (
-                            <span key={`gap-${i}`} className="grid size-8 place-items-center text-gray-400">
+                            <span key={`gap-${i}`} className="flex items-center justify-center size-6 md:size-8 text-gray-400">
                                 …
                             </span>
                         ) : (
@@ -137,7 +137,7 @@ export default function MovieList({ username }: Props) {
                 <div className="flex gap-2 w-full items-center justify-center pt-10">
                     {getPageItems(page, data.pageCount).map((item, i) =>
                         item === "…" ? (
-                        <span key={`gap-${i}`} className="grid size-8 place-items-center text-gray-400">
+                        <span key={`gap-${i}`} className="flex items-center justify-center size-6 md:size-8 text-gray-400">
                             …
                         </span>
                         ) : (

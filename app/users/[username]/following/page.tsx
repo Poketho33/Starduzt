@@ -32,7 +32,7 @@ export default async function UserMoviesPage({ params, searchParams, }: Props ) 
     const validPage = getValidPage(page);
 
 
-    // await trpc.user.getUserProfileSeries.prefetch({ username: name, page: validPage, select: validSelect, order: validOrder });
+    await trpc.user.getFollowing.prefetch({ username: name, page: validPage });
     
     return (
         <HydrateClient>
