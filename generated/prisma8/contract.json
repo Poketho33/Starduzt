@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "1",
+  "formatVersion": 1,
   "targetFamily": "sql",
   "target": "postgres",
   "profileHash": "5aaa921c27d4fbe2d8f7d96710e892d093f96bd7398b02b19475faba0daedd36",

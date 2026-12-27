@@ -21,7 +21,7 @@ export async function SetStatusInProfileSeries({
     rating?: number;
 }) {
     const series = await db.orm.public.Series.upsert({
-        conflictOn: { tmdbId: tmdbId },
+        conflictOn: ["tmdbId"],
         update: { 
             imgURL: posterPath,
             title: title,
@@ -50,7 +50,7 @@ export async function SetStatusInProfileSeries({
             case "favorited": 
                 await tx.orm.public.ProfileSeries
                     .upsert({
-                        conflictOn: { userProfileId: profile.id, seriesId: series.id },
+                        conflictOn: ["userProfileId", "seriesId"],
                         create: {
                             userProfileId: profile.id, 
                             seriesId: series.id,
@@ -65,7 +65,7 @@ export async function SetStatusInProfileSeries({
             case "watchlisted": 
                 await tx.orm.public.ProfileSeries
                     .upsert({
-                        conflictOn: { userProfileId: profile.id, seriesId: series.id },
+                        conflictOn: ["userProfileId", "seriesId"],
                         create: {
                             userProfileId: profile.id, 
                             seriesId: series.id,
@@ -86,7 +86,7 @@ export async function SetStatusInProfileSeries({
                     
                 await tx.orm.public.ProfileSeries
                     .upsert({
-                        conflictOn: { userProfileId: profile.id, seriesId: series.id },
+                        conflictOn: ["userProfileId", "seriesId"],
                         create: {
                             userProfileId: profile.id, 
                             seriesId: series.id,
@@ -111,7 +111,7 @@ export async function SetStatusInProfileSeries({
             case "rating":
                 await tx.orm.public.ProfileSeries
                     .upsert({
-                        conflictOn: { userProfileId: profile.id, seriesId: series.id },
+                        conflictOn: ["userProfileId", "seriesId"],
                         create: {
                             userProfileId: profile.id, 
                             seriesId: series.id,
@@ -217,7 +217,7 @@ export async function RemoveStatusFromProfileSeries({
             const deleteRewatch = await tx.orm.public.Activity
                 .where({ userProfileId: profile.id, seriesId: seriesId, type: "rewatched" })
                 .orderBy((a) => a.createdAt.desc())
-                .delete();
+                .deleteFirst();
             
             if(deleteRewatch){
                 await tx.orm.public.ProfileSeries

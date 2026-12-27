@@ -21,9 +21,11 @@
     "@neon/env": "^1.4.8",
     "@neondatabase/auth": "0.7.0-beta",
     "@neondatabase/serverless": "^1.1.0",
-    "@prisma/orm-family-sql": "8.0.0-rc.28",
-    "@prisma/orm-postgres": "8.0.0-rc.28",
-    "@prisma/orm-postgres-contrib": "8.0.0-rc.28",
+
+    "@prisma/orm-family-sql": "8.0.1",
+    "@prisma/orm-postgres": "8.0.1",
+    "@prisma/orm-postgres-contrib": "8.0.1",
+
     "@tailwindcss/postcss": "^4.3.3",
     "@tanstack/react-query": "^5.104.0",
     "@vercel/blob": "^2.9.0",
@@ -57,7 +59,7 @@
     "eslint": "^10.11.0",
     "eslint-config-next": "15.1.7",
     "prettier": "^3.9.9",
-    "prisma": "8.0.0-rc.28",
+    "prisma": "8.0.1",
     "tsx": "^4.23.15",
     "turbo": "^2.11.6",
     "typescript": "^7.0.2"

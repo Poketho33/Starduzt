@@ -78,7 +78,7 @@ export async function UnfollowUser({
             followerId: currentProfile.id,
             followingId: profileToFollow.id,
         })
-        .delete();
+        .deleteFirst();
 
     if(!removal){
         throw new TRPCError({ code: "BAD_REQUEST", message: "UserFollow could not be found" });
