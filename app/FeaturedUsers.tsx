@@ -2,22 +2,16 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { use } from "react";
+import { useSuspenseQuery } from '@tanstack/react-query';
+import { useTRPC } from '@/trpc/client';
 
-
-type FeaturedProps = {
-    featuredUsersPromise: Promise<{
-        username: string;
-        image: string | null;
-    }[]>;
-}
-
-export default function FeaturedUsers({ featuredUsersPromise } : FeaturedProps){
-    const featuredUsers = use(featuredUsersPromise);
+export default function FeaturedUsers(){
+    const trpc = useTRPC();
+    const { data } = useSuspenseQuery(trpc.user.getFeatured.queryOptions());
 
     return (
         <div className="flex flex-wrap gap-4 max-w-[min(100%,1200px)] overflow-x-auto">
-            {featuredUsers.map((u) => (
+            {data.map((u) => (
                 <Link href={`/users/${encodeURIComponent(u.username)}`} key={u.username} className="flex flex-col items-center gap-2">
                     <div className="relative min-w-15 min-h-15 size-15 md:min-w-25 md:min-h-25 md:size-25 rounded-full overflow-hidden">
                         {u.image ? 

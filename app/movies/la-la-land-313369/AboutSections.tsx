@@ -1,43 +1,59 @@
 'use client'
 
 import Image from 'next/image';
-import type { Credits, TMDBVideo } from "@/lib/types/movie";
-import { use, useLayoutEffect, useState } from 'react';
+import { useLayoutEffect, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { useTRPC } from '@/trpc/client';
+
 import { ArrowSVG } from '@/components/commonSVG';
+import { Loader } from '@/components/Loader';
 
 
-type CreditsProps = {
-    movieCreditsPromise: Promise<Credits>;
+type Props = {
+    tmdbId: number;
 }
 
+export function Videos({ tmdbId }: Props) {
+    const trpc = useTRPC();
+    const query = useQuery(trpc.tmdb.getVideos.queryOptions({ query: tmdbId }));
 
-
-type VideosProps = {
-    movieVideosPromise: Promise<TMDBVideo[]>;
-}
-
-export function Videos({ movieVideosPromise }: VideosProps) {
-    const videos = use(movieVideosPromise);
+    const videos = query.data ?? [];
 
     const trailer =
         videos.find(
-            (vid: TMDBVideo) =>
+            (vid) =>
                 vid.type === "Trailer" &&
                 vid.official === true
         ) ??
         videos.find(
-            (vid: TMDBVideo) =>
+            (vid) =>
                 vid.type === "Trailer"
         );
 
     const [hasClicked, setHasClicked] = useState(false);
     const [selectedKey, setSelectedKey] = useState<string | null>(null);
     const selected =
-        videos.find((v: TMDBVideo) => v.key === selectedKey) ?? trailer ?? null;
+        videos.find((v) => v.key === selectedKey) ?? trailer ?? null;
 
     useLayoutEffect(() => {
         return () => setHasClicked(false);
     }, [])
+
+    if(query.isPending){
+        return (
+            <div className="h-50 w-full flex items-center justify-center">
+                <Loader />
+            </div>
+        )
+    }
+
+    if(query.isError){
+        return (
+            <div className="h-50 w-full flex items-center justify-center">
+                Failed to load videos.
+            </div>
+        )
+    }
 
     if(videos.length === 0) return (
         <div className='h-50 w-full flex items-center justify-center'>
@@ -87,7 +103,7 @@ export function Videos({ movieVideosPromise }: VideosProps) {
 
                 <div className="relative">
                     <div className="absolute inset-0 flex flex-col gap-2 lg:gap-4 overflow-y-auto">
-                        {videos.map((video: TMDBVideo) => (
+                        {videos.map((video) => (
                             <button key={video.key} className="flex flex-row sm:flex-col gap-x-4">
                                 <div className="min-w-30 w-30 sm:w-full aspect-video relative" onClick={() => setSelectedKey(video.key)}>
                                     <Image
@@ -120,9 +136,27 @@ export function Videos({ movieVideosPromise }: VideosProps) {
 
 
 
-export function CoreCast({ movieCreditsPromise } : CreditsProps ) {
-    const credits = use(movieCreditsPromise);
-    const cast = credits.cast ?? [];
+export function CoreCast({ tmdbId } : Props ) {
+    const trpc = useTRPC();
+    const query = useQuery(trpc.tmdb.getCredits.queryOptions({ query: tmdbId }));
+
+    const cast = query.data?.cast ?? [];
+
+    if(query.isPending){
+        return (
+            <div className="h-25 w-full flex items-center justify-center">
+                <Loader />
+            </div>
+        )
+    }
+
+    if(query.isError){
+        return (
+            <div className="h-25 w-full flex items-center justify-center">
+                Failed to load videos.
+            </div>
+        )
+    }
 
     if(cast.length === 0) {
         return (

@@ -2,7 +2,8 @@
 
 import React, { useState, useRef, useEffect } from "react";
 import { notFound, usePathname, useSearchParams } from "next/navigation";
-import { trpc } from "@/trpc/client";
+import { useQuery } from "@tanstack/react-query";
+import { useTRPC } from '@/trpc/client';
 
 import ProfileSettings from "./ProfileSettings";
 import ProfileData from "./ProfileData";
@@ -19,7 +20,9 @@ const isTabKey = (v: string | null): v is TabKey =>
 
 
 export default function SettingsPage() { 
-    const { data, isLoading } = trpc.settings.getSettings.useQuery();
+    const trpc = useTRPC();
+
+    const { data, isLoading } = useQuery(trpc.settings.getSettings.queryOptions());
 
     const pathname = usePathname();
     const searchParams = useSearchParams();

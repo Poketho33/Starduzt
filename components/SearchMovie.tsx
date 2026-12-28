@@ -1,6 +1,7 @@
 "use client";
 
-import { trpc } from '@/trpc/client';
+import { useQuery } from '@tanstack/react-query';
+import { useTRPC } from '@/trpc/client';
 import { useState } from "react";
 import Image from "next/image";
 import useDebounce from './debounce';
@@ -15,13 +16,15 @@ type Props = {
 }
 
 export default function SearchMovie({ updateMovieId, goBack } : Props) {
+  const trpc = useTRPC();
+
   const [movieName, setMovieName] = useState("");
   const [debouncedName, setDebouncedNameNow] = useDebounce(movieName.trim(), 500);
 
-  const searchQuery = trpc.tmdb.searchMovieByName.useQuery(
-      { query: debouncedName },
-      { enabled: debouncedName.length > 0 }
-  );
+  const searchQuery = useQuery(trpc.tmdb.searchMovieByName.queryOptions(
+    { query: debouncedName },
+    { enabled: debouncedName.length > 0 }
+  ));
 
   const sortedResults = searchQuery.data?.results
     ? [...searchQuery.data.results].sort((a, b) => b.popularity - a.popularity)

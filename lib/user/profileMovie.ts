@@ -21,16 +21,16 @@ export async function SetStatusInProfileMovie({
     rating?: number;
 }) {
     const movie = await db.orm.public.Movie.upsert({
-        conflictOn: { tmdbId: movieTMDBId },
-        update: { 
-            imgURL: movieURL,
-            title: movieTitle,
-        },
+        conflictOn: ["tmdbId"],
         create: {
             tmdbId: movieTMDBId,
             title: movieTitle,
             imgURL: movieURL
-        }
+        },
+        update: { 
+            imgURL: movieURL,
+            title: movieTitle,
+        },
     });
 
     const now = new Date(Date.now());
@@ -50,7 +50,7 @@ export async function SetStatusInProfileMovie({
             case "favorited": 
                 await tx.orm.public.ProfileMovie
                     .upsert({
-                        conflictOn: { userProfileId: profile.id, movieId: movie.id },
+                        conflictOn: ["userProfileId", "movieId"],
                         create: {
                             userProfileId: profile.id, 
                             movieId: movie.id,
@@ -65,7 +65,7 @@ export async function SetStatusInProfileMovie({
             case "watchlisted": 
                 await tx.orm.public.ProfileMovie
                     .upsert({
-                        conflictOn: { userProfileId: profile.id, movieId: movie.id },
+                        conflictOn: ["userProfileId", "movieId"],
                         create: {
                             userProfileId: profile.id, 
                             movieId: movie.id,
@@ -86,7 +86,7 @@ export async function SetStatusInProfileMovie({
                     
                 await tx.orm.public.ProfileMovie
                     .upsert({
-                        conflictOn: { userProfileId: profile.id, movieId: movie.id },
+                        conflictOn: ["userProfileId", "movieId"],
                         create: {
                             userProfileId: profile.id, 
                             movieId: movie.id,
@@ -111,7 +111,7 @@ export async function SetStatusInProfileMovie({
             case "rating":
                 await tx.orm.public.ProfileMovie
                     .upsert({
-                        conflictOn: { userProfileId: profile.id, movieId: movie.id },
+                        conflictOn: ["userProfileId", "movieId"],
                         create: {
                             userProfileId: profile.id, 
                             movieId: movie.id,
@@ -209,7 +209,7 @@ export async function RemoveStatusFromProfileMovie({
             const deleteRewatch = await tx.orm.public.Activity
                 .where({ userProfileId: profile.id, movieId: movie.id, type: "rewatched" })
                 .orderBy((a) => a.createdAt.desc())
-                .delete();
+                .deleteFirst();
             
             if(deleteRewatch){
                 await tx.orm.public.ProfileMovie

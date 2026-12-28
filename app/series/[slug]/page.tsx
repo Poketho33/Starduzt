@@ -3,7 +3,7 @@ import 'server-only';
 import { cache } from "react";
 import { notFound, redirect } from "next/navigation";
 import { TRPCError } from "@trpc/server";
-import { trpc } from "@/trpc/server";
+import { caller } from "@/trpc/server";
 import { slugifyMedia } from '@/lib/tmdb/slugifyMedia';
 
 import SeriesTabs from '@/components/common/series/SeriesTabs';
@@ -41,7 +41,7 @@ export async function generateMetadata({ params }: Props, ): Promise<Metadata> {
 
 export const getSeries = cache(async (id: number) => {
     try {
-        return (await trpc.tmdb.getSeriesDetails({ query: id })) as SeriesByIdPartial;
+        return (await caller.tmdb.getSeriesDetails({ query: id })) as SeriesByIdPartial;
     } catch (e) {
         if (e instanceof TRPCError && (e.code === "NOT_FOUND" || e.code === "BAD_REQUEST")) notFound();
         throw e;
@@ -59,20 +59,10 @@ export default async function SeriesPage({ params, }: Props) {
         redirect(`/series/${correctSlug}`);
     }
 
-    // promises
-    const movieCreditsPromise = trpc.tmdb.getSeriesCredits({ query: id });
-    const movieLogoPromise = trpc.tmdb.getSeriesLogo({ query: id });
-    const movieVideosPromise = trpc.tmdb.getSeriesVideos({ query: id });
-
-    // console.log(seriesDetails);
-
     return (
         <div className="relative">
             <Hero series={seriesDetails} />
-            <SeriesTabs seriesDetails={seriesDetails} 
-                movieCreditsPromise={movieCreditsPromise} movieLogoPromise={movieLogoPromise} 
-                movieVideosPromise={movieVideosPromise}
-            />
+            <SeriesTabs seriesDetails={seriesDetails} />
         </div>
     );
 }

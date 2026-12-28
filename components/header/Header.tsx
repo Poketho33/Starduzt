@@ -1,6 +1,7 @@
 "use client";
 
-import { trpc } from '@/trpc/client';
+import { useQuery } from '@tanstack/react-query';
+import { useTRPC } from '@/trpc/client';
 import { authClient } from "@/lib/auth/client";
 import { useState } from "react";
 import Link from "next/link";
@@ -15,6 +16,8 @@ import Drawer from './Drawer';
 import Session from './Session';
 
 export default function Header() {
+  const trpc = useTRPC();
+  
   const {
     data: session,
     isPending,
@@ -28,10 +31,10 @@ export default function Header() {
   // drawer
   const [showDrawer, setShowDrawer] = useState(false);
 
-  const searchQuery = trpc.tmdb.searchMovieByName.useQuery(
+  const searchQuery = useQuery(trpc.tmdb.searchMovieByName.queryOptions(
       { query: debouncedName },
       { enabled: debouncedName.length > 0 }
-  );
+  ));
 
   const sortedResults = searchQuery.data?.results
     ? [...searchQuery.data.results].sort((a, b) => b.popularity - a.popularity)

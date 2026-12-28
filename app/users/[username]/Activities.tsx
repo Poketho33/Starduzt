@@ -1,12 +1,14 @@
+"use client"
 
 import { IconsListSVG } from "@/components/commonSVG";
 import { slugifyMedia } from "@/lib/tmdb/slugifyMedia";
-import type { activities } from "@/lib/types/activities";
 import Link from "next/link";
+import { useQuery } from '@tanstack/react-query';
+import { useTRPC } from '@/trpc/client';
 
 type activityProps = {
     username: string;
-} & activities;
+};
 
 function ordinal(n: number) {
     const s = ["th", "st", "nd", "rd"];
@@ -16,7 +18,16 @@ function ordinal(n: number) {
 
 const list = new Intl.ListFormat("en", { style: "long", type: "conjunction" });
 
-export default function Activities({ username, activities }: activityProps) {
+export default function Activities({ username}: activityProps) {
+    const trpc = useTRPC();
+
+    const query = useQuery(trpc.user.getUserProfile.queryOptions(
+        { username },
+    ));
+
+    const activities = query.data?.activities ?? [];
+    if (query.isPending) return null;
+    if (activities.length === 0) return <p className="text-xs text-gray-500 pt-2">No recent activity yet.</p>;
 
     return (
         <ul className='space-y-4 pt-2'>

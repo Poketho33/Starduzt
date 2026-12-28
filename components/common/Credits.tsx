@@ -1,18 +1,39 @@
 'use client'
 
 import Image from 'next/image';
-import type { Credits } from "@/lib/types/movie";
-import { use } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { useTRPC } from '@/trpc/client';
 
-type MovieTabsProps = {
-    movieCreditsPromise: Promise<Credits>;
-};
+import { Loader } from '../Loader';
 
-export default function Credits({ movieCreditsPromise }: MovieTabsProps) {
-    const credits = use(movieCreditsPromise);
+type Props = {
+    tmdbId: number;
+}
+
+export default function Credits({ tmdbId }: Props) {
+    const trpc = useTRPC();
+    const query = useQuery(trpc.tmdb.getCredits.queryOptions({ query: tmdbId }));
+
+    const credits = query.data;
 
     const crewNum = credits?.crew.length || 0;
     const castNum = credits?.cast.length || 0;
+
+    if(query.isPending){
+        return (
+            <div className="py-6 w-full flex items-center justify-center">
+                <Loader />
+            </div>
+        )
+    }
+
+    if(query.isError){
+        return (
+            <div className="py-6 w-full flex items-center justify-center">
+                Failed to load credits.
+            </div>
+        )
+    }
 
     return (
         <div className='flex flex-col sm:flex-row gap-6 md:gap-12 px-8 md:px-12 py-6 w-full'>

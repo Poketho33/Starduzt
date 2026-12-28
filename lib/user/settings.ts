@@ -28,7 +28,7 @@ export async function UpdateSettingsProfile({
 
     await db.orm.public.UserProfile
         .where({ userId })
-        .update({
+        .updateFirst({
             username,
             bio,
             mood,
@@ -63,7 +63,7 @@ export async function UpdateSettingsMovies({
         let obsessionMovie = null;
         if(obsession){
             obsessionMovie = await tx.orm.public.Movie.upsert({
-                conflictOn: { tmdbId: obsession.tmdbId },
+                conflictOn: ["tmdbId"],
                 update: { 
                     imgURL: obsession.imgURL,
                     title: obsession.title,
@@ -79,7 +79,7 @@ export async function UpdateSettingsMovies({
         const profile = await tx.orm.public.UserProfile
             .where({ userId })
             .select("id", "username")
-            .update({
+            .updateFirst({
                 movieId: obsessionMovie ? obsessionMovie.id : null,
             })
     
@@ -106,7 +106,7 @@ export async function UpdateSettingsMovies({
         const movieMap = new Map<number, string>();
         for (const item of personalSelection) {
             const movie = await tx.orm.public.Movie.upsert({
-                conflictOn: { tmdbId: item.movie.tmdbId },
+                conflictOn: ["tmdbId"],
                 update: {
                     title: item.movie.title,
                     imgURL: item.movie.imgURL,
@@ -130,7 +130,7 @@ export async function UpdateSettingsMovies({
             }
 
             await tx.orm.public.UserMovieSelection.upsert({
-                conflictOn: { userProfileId: profile.id, order: item.order },
+                conflictOn: ["userProfileId", "order"],
                 update: { movieId },
                 create: {
                     userProfileId: profile.id,
@@ -266,7 +266,7 @@ export async function UpdateSettingsSeries({
         const seriesMap = new Map<number, string>();
         for (const item of personalSelection) {
             const movie = await tx.orm.public.Series.upsert({
-                conflictOn: { tmdbId: item.series.tmdbId },
+                conflictOn: ["tmdbId"],
                 update: {
                     title: item.series.title,
                     imgURL: item.series.imgURL,
@@ -290,7 +290,7 @@ export async function UpdateSettingsSeries({
             }
 
             await tx.orm.public.UserSeriesSelection.upsert({
-                conflictOn: { userProfileId: profile.id, order: item.order },
+                conflictOn: ["userProfileId", "order"],
                 update: { seriesId: movieId },
                 create: {
                     userProfileId: profile.id,

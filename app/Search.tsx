@@ -1,6 +1,7 @@
 'use client'
 
-import { trpc } from '@/trpc/client';
+import { useQuery } from '@tanstack/react-query';
+import { useTRPC } from '@/trpc/client';
 import { useRef, useState } from "react";
 import Image from "next/image";
 import useDebounce from '@/components/debounce';
@@ -31,6 +32,8 @@ const placeholderMap: Record<searchType, string> = {
 
 // maybe add type "all" later, so that people can quickly find something (tmdb has all endpoint as well)
 export default function ClientSide(){
+    const trpc = useTRPC();
+
     // search type selection
     const [showSearchTypePopover, setShowSearchTypePopover] = useState(false);
     const searchTypePopoverRef = useRef<HTMLDivElement | null>(null);
@@ -55,20 +58,20 @@ export default function ClientSide(){
     })();
 
     // queries
-    const userQuery = trpc.user.searchUserByName.useQuery(
+    const userQuery = useQuery(trpc.user.searchUserByName.queryOptions(
         { username: debouncedInput },
         { enabled: userEnabled, retry: false }
-    );
+    ));
 
-    const movieQuery = trpc.tmdb.searchMovieByName.useQuery(
+    const movieQuery = useQuery(trpc.tmdb.searchMovieByName.queryOptions(
         { query: debouncedInput },
         { enabled: movieEnabled, retry: false }
-    );
+    ));
 
-    const seriesQuery = trpc.tmdb.searchSeriesByName.useQuery(
+    const seriesQuery = useQuery(trpc.tmdb.searchSeriesByName.queryOptions(
         { query: debouncedInput },
         { enabled: seriesEnabled, retry: false }
-    );
+    ));
 
     // normalize to reusable type
     const userItems: ResultItem[] = userEnabled

@@ -1,7 +1,8 @@
 "use client"
 
 import { authClient } from "@/lib/auth/client";
-import { trpc } from "@/trpc/client";
+import { useQuery } from '@tanstack/react-query';
+import { useTRPC } from '@/trpc/client';
 import Image from "next/image";
 import Link from "next/link";
 import { useRef, useState } from "react";
@@ -9,11 +10,13 @@ import { useRef, useState } from "react";
 import { ProfileSVG, SettingsSVG, SignOutSVG } from "../commonSVG";
 
 export default function Session(){
+    const trpc = useTRPC();
+
     const { data: session, isPending } = authClient.useSession();
-    const { data: profile, isLoading } = trpc.user.getUser.useQuery(
+    const { data: profile, isLoading } = useQuery(trpc.user.getUser.queryOptions(
         undefined,
         { enabled: !!session?.user?.id }
-    );
+    ));
 
     // profile items
     const profileItemsPopoverRef = useRef<HTMLDivElement | null>(null);

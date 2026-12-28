@@ -5,7 +5,8 @@ import { uploadAvatar } from "../actions/avatar";
 import { useCallback, useEffect, useId, useState, type ChangeEvent, type DragEvent } from "react";
 import Cropper, { type Area } from "react-easy-crop";
 import "react-easy-crop/react-easy-crop.css";
-import { trpc } from "@/trpc/client";
+import { useQueryClient } from "@tanstack/react-query";
+import { useTRPC } from '@/trpc/client';
 
 type Props = {
     goBack: () => void;
@@ -16,6 +17,9 @@ const ACCEPTED_TYPES = ["image/jpeg", "image/png", "image/webp"];
 const MAX_INPUT_BYTES = 15 * 1024 * 1024; // 15 MB max
 
 export default function AvatarUploader({ goBack, outputSize = 512 }: Props) {
+    const trpc = useTRPC();
+    const queryClient = useQueryClient();
+
     const inputId = useId();
     const [dragging, setDragging] = useState(false);
     const [file, setFile] = useState<File | null>(null);
@@ -28,9 +32,6 @@ export default function AvatarUploader({ goBack, outputSize = 512 }: Props) {
 
     const [pending, setPending] = useState(false);
     const [error, setError] = useState<string | null>(null);
-
-    // trpc
-    const utils = trpc.useUtils();
 
     // free the preview URL when it changes or the component unmounts
     useEffect(() => {
@@ -88,7 +89,7 @@ export default function AvatarUploader({ goBack, outputSize = 512 }: Props) {
             await uploadAvatar(formData);
 
             // tell all client sessions to refetch
-            await utils.user.getUser.invalidate();
+            queryClient.invalidateQueries({ queryKey: trpc.user.getUser.queryKey() });
             
             clear();
             goBack();

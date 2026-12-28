@@ -1,35 +1,37 @@
 'use client'
 
 import Image from 'next/image';
-import type { Collection, Credits, MovieLogoPartial, TMDBVideo } from "@/lib/types/movie";
-import { use, useLayoutEffect, useState } from 'react';
+import { useLayoutEffect, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { useTRPC } from '@/trpc/client';
 
 import MovieCard from '../MediaCard';
 import { ArrowSVG } from '../commonSVG';
+import { Loader } from '../Loader';
+import { DIRECTOR_JOBS, PersonRole, PRODUCER_JOBS, WRITER_JOBS } from '@/lib/types/credits';
 
 
 type LogoProps = {
-    movieLogoPromise: Promise<MovieLogoPartial | null>;
     movieTitle: string;
+    tmdbId: number;
 };
 
-export function Logo({ movieLogoPromise, movieTitle }: LogoProps) {
-    const logo = use(movieLogoPromise);
+export function Logo({ movieTitle, tmdbId }: LogoProps) {
+    const trpc = useTRPC();
+    const logo = useQuery(trpc.tmdb.getLogo.queryOptions({ query: tmdbId }));
 
-    if(!logo) return (
-        <div className="mr-10 mb-6 w-87.5 hidden lg:block"></div>
-    );
+    if(!logo.data) return null;
 
     return (
         <div
             className="relative mr-10 mb-6 max-w-full hidden lg:block"  
             style={{
-                width: `min(${21.875}rem, ${21.875 * logo.aspect_ratio}rem)`,
-                aspectRatio: logo.aspect_ratio,
+                width: `min(${21.875}rem, ${21.875 * logo.data.aspect_ratio}rem)`,
+                aspectRatio: logo.data.aspect_ratio,
             }}
         >
             <Image
-                src={`https://image.tmdb.org/t/p/w500${logo.file_path}`}
+                src={`https://image.tmdb.org/t/p/w500${logo.data.file_path}`}
                 alt={`${movieTitle} logo`}
                 fill
                 sizes="350px"
@@ -42,51 +44,44 @@ export function Logo({ movieLogoPromise, movieTitle }: LogoProps) {
 
 
 
-type CreditsProps = {
-    movieCreditsPromise: Promise<Credits>;
+type Props = {
+    tmdbId: number;
 }
 
-export function CoreCrew({ movieCreditsPromise } : CreditsProps ) {
-    const credits = use(movieCreditsPromise);
+export function CoreCrew({ tmdbId } : Props ) {
+    const trpc = useTRPC();
+    const query = useQuery(trpc.tmdb.getCredits.queryOptions({ query: tmdbId }));
 
-    const crew = credits.crew ?? [];
+    const crew = query.data?.crew ?? [];
 
-    const director = crew.find(p => p.job === "Director");
-
-    const writers = crew
+    const directors = crew
         .filter(p =>
-            ["Writer", "Screenplay", "Story"].includes(p.job)
-        )
-        .slice(0, 2);
+            DIRECTOR_JOBS.has(p.job)
+        );
 
-    const producer = crew.find(p => p.job === "Producer");
+    const people: PersonRole[] = directors.map((c) => ({
+        id: c.id,
+        name: c.name,
+        roles: [c.job],
+    }));
 
-    // Collect people
-    const people = [
-        director && { name: director.name, role: "Director" },
-        ...writers.map(w => ({ name: w.name, role: "Writer" })),
-        producer && { name: producer.name, role: "Producer" },
-    ].filter(Boolean) as { name: string; role: string }[];
 
-    // Group by name
-    const groupedPeople = Object.values(
-        people.reduce<Record<string, { name: string; roles: string[] }>>(
-            (acc, person) => {
-                if (!acc[person.name]) {
-                    acc[person.name] = { name: person.name, roles: [person.role] };
-                } else if (!acc[person.name].roles.includes(person.role)) {
-                    acc[person.name].roles.push(person.role);
-                }
-                return acc;
-            },
-            {}
-        )
-    );
+    for (const member of crew) {
+        const matchedJob = WRITER_JOBS.has(member.job) || PRODUCER_JOBS.has(member.job);
+        if (matchedJob) {
+            const person = people.find((p) => p.id === member.id);
+            if(person){
+                person.roles.push(member.job);
+            }else{
+                people.push({ name: member.name, roles: [member.job], id: member.id });
+            }
+        }
+    }
 
-    const keyPeople = groupedPeople.slice(0, 6).map(p => ({
+    const keyPeople = people.slice(0, 5).map(p => ({
         name: p.name,
         role: p.roles.join(", "),
-      }));
+    }));
 
     return (
         <div className="gap-2 md:gap-4 flex flex-wrap">
@@ -103,32 +98,47 @@ export function CoreCrew({ movieCreditsPromise } : CreditsProps ) {
 
 
 
-type VideosProps = {
-    movieVideosPromise: Promise<TMDBVideo[]>;
-}
+export function Videos({ tmdbId }: Props) {
+    const trpc = useTRPC();
+    const query = useQuery(trpc.tmdb.getVideos.queryOptions({ query: tmdbId }));
 
-export function Videos({ movieVideosPromise }: VideosProps) {
-    const videos = use(movieVideosPromise);
+    const videos = query.data ?? [];
 
     const trailer =
         videos.find(
-            (vid: TMDBVideo) =>
+            (vid) =>
                 vid.type === "Trailer" &&
                 vid.official === true
         ) ??
         videos.find(
-            (vid: TMDBVideo) =>
+            (vid) =>
                 vid.type === "Trailer"
         );
 
     const [hasClicked, setHasClicked] = useState(false);
     const [selectedKey, setSelectedKey] = useState<string | null>(null);
     const selected =
-        videos.find((v: TMDBVideo) => v.key === selectedKey) ?? trailer ?? null;
+        videos.find((v) => v.key === selectedKey) ?? trailer ?? null;
 
     useLayoutEffect(() => {
         return () => setHasClicked(false);
-    }, [])
+    }, []);
+
+    if(query.isPending){
+        return (
+            <div className="h-50 w-full flex items-center justify-center">
+                <Loader />
+            </div>
+        )
+    }
+
+    if(query.isError){
+        return (
+            <div className="h-50 w-full flex items-center justify-center">
+                Failed to load videos.
+            </div>
+        )
+    }
 
     if(videos.length === 0) return (
         <div className='h-50 w-full flex items-center justify-center'>
@@ -178,7 +188,7 @@ export function Videos({ movieVideosPromise }: VideosProps) {
 
                 <div className="relative">
                     <div className="absolute inset-0 flex flex-col gap-2 lg:gap-4 overflow-y-auto">
-                        {videos.map((video: TMDBVideo) => (
+                        {videos.map((video) => (
                             <button key={video.key} className="flex flex-row sm:flex-col gap-x-4">
                                 <div className="min-w-30 w-30 sm:w-full aspect-video relative" onClick={() => setSelectedKey(video.key)}>
                                     <Image
@@ -211,9 +221,27 @@ export function Videos({ movieVideosPromise }: VideosProps) {
 
 
 
-export function CoreCast({ movieCreditsPromise } : CreditsProps ) {
-    const credits = use(movieCreditsPromise);
-    const cast = credits.cast ?? [];
+export function CoreCast({ tmdbId } : Props ) {
+    const trpc = useTRPC();
+    const query = useQuery(trpc.tmdb.getCredits.queryOptions({ query: tmdbId }));
+
+    const cast = query.data?.cast ?? [];
+
+    if(query.isPending){
+        return (
+            <div className="h-25 w-full flex items-center justify-center">
+                <Loader />
+            </div>
+        )
+    }
+
+    if(query.isError){
+        return (
+            <div className="h-25 w-full flex items-center justify-center">
+                Failed to load videos.
+            </div>
+        )
+    }
 
     if(cast.length === 0) {
         return (
@@ -256,15 +284,17 @@ export function CoreCast({ movieCreditsPromise } : CreditsProps ) {
 }
 
 
-
 type CollectionProps = {
-    movieCollectionPromise: Promise<Collection>;
+    collectionId: number;
 }
 
-export function Collection({ movieCollectionPromise } : CollectionProps ){
-    const collection = use(movieCollectionPromise);
+export function Collection({ collectionId } : CollectionProps ){
+    const trpc = useTRPC();
+    const query = useQuery(trpc.tmdb.getCollection.queryOptions({ query: collectionId }));
 
-    if (!collection?.parts) return null;
+    const collection = query.data;
+
+    if (!collection?.parts || query.isError || collection.parts.length === 0) return null;
     
     return (
         <div className="px-4 sm:px-8 md:px-12 py-10 flex flex-col items-center gap-y-4 md:gap-y-8 w-full">

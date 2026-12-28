@@ -37,12 +37,14 @@ export type MovieColors = {
 // movie by id (TMDB) type
 export type Credits = {
     cast: Array<{
+        id: number;
         credit_id: string;
         name: string;
         character: string;
         profile_path?: string;
     }>;
     crew: Array<{
+        id: number;
         credit_id: string;
         name: string;
         job: string;

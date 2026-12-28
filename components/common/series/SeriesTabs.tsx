@@ -3,15 +3,14 @@
 import React, { useState, useRef, useEffect, Suspense } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 
-import type { Collection, Credits, MovieByIdPartial, MovieLogoPartial, TMDBVideo } from "@/lib/types/movie";
-import type { SeriesByIdPartial, SeriesCredits } from "@/lib/types/series";
+import type { SeriesByIdPartial } from "@/lib/types/series";
 
 import AboutSeries from "./AboutSeries";
 import CreditsSection from "./Credits";
 import Availability from "./Availability";
 
 // all available tabs
-export const TABS = ["about", "availability", "credits", "more_like_this"] as const;
+export const TABS = ["about", "availability", "credits", "community"] as const;
 export type TabKey = (typeof TABS)[number];
 
 export const isTabKey = (v: string | null): v is TabKey =>
@@ -19,12 +18,9 @@ export const isTabKey = (v: string | null): v is TabKey =>
 
 type SeriesTabsProps = {
     seriesDetails: SeriesByIdPartial;
-    movieCreditsPromise: Promise<SeriesCredits>;
-    movieLogoPromise: Promise<MovieLogoPartial | null>;
-    movieVideosPromise: Promise<TMDBVideo[]>;
 };
 
-export default function SeriesTabs({ seriesDetails, movieLogoPromise, movieCreditsPromise, movieVideosPromise }: SeriesTabsProps) {
+export default function SeriesTabs({ seriesDetails }: SeriesTabsProps) {
     // tab selection
     const pathname = usePathname();
     const searchParams = useSearchParams();
@@ -46,7 +42,7 @@ export default function SeriesTabs({ seriesDetails, movieLogoPromise, movieCredi
         about: useRef<HTMLButtonElement>(null),
         availability: useRef<HTMLButtonElement>(null),
         credits: useRef<HTMLButtonElement>(null),
-        more_like_this: useRef<HTMLButtonElement>(null),
+        community: useRef<HTMLButtonElement>(null),
     };
 
     useEffect(() => {
@@ -88,29 +84,19 @@ export default function SeriesTabs({ seriesDetails, movieLogoPromise, movieCredi
             />
 
             {activeTab === "about" &&
-                <AboutSeries setActiveTab={setActiveTab} seriesDetails={seriesDetails} 
-                    movieLogoPromise={movieLogoPromise} 
-                    movieCreditsPromise={movieCreditsPromise} 
-                    movieVideosPromise={movieVideosPromise} 
-                />
+                <AboutSeries setActiveTab={setActiveTab} seriesDetails={seriesDetails} />
             }
 
             {activeTab === "availability" &&
-                <Availability movie={seriesDetails} />
+                <Availability tmdbId={seriesDetails.id} />
             }
             
             {activeTab === "credits" &&
-                <Suspense fallback={
-                    <>
-                        <p className="">Loading credits...</p>
-                    </>
-                }>
-                    <CreditsSection movieCreditsPromise={movieCreditsPromise} />
-                </Suspense>
+                <CreditsSection tmdbId={seriesDetails.id} />
             }
 
-            {activeTab === "more_like_this" &&
-                <p>More like more_like_this content here...</p>
+            {activeTab === "community" &&
+                <p>Community content here, coming soon...</p>
             }
         </div>
     );

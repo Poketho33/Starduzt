@@ -1,16 +1,11 @@
 'use client'
 
-// import { Suspense } from 'react';
 import Image from 'next/image';
-import type { Collection as CollectionType, Credits, MovieByIdPartial, MovieLogoPartial, TMDBVideo } from "@/lib/types/movie";
-
-// import Awards from './Awards';
-// import { Logo, CoreCrew, Videos, CoreCast, Collection } from './AboutSections';
+import { imageLoaderPoster } from '@/lib/tmdb/imageLoader';
 
 import type { TabKey } from './SeriesTabs';
-import { imageLoaderPoster } from '@/lib/tmdb/imageLoader';
-import { SeriesByIdPartial, SeriesCredits } from '@/lib/types/series';
-import { Suspense } from 'react';
+import type { SeriesByIdPartial } from '@/lib/types/series';
+
 import { Logo } from '../AboutSections';
 import { CoreCast, CoreCrew, Videos } from './AboutSections';
 import Awards from './Awards';
@@ -18,13 +13,10 @@ import Awards from './Awards';
 type Props = {
     setActiveTab: (tab: TabKey) => void;
     seriesDetails: SeriesByIdPartial;
-    movieLogoPromise: Promise<MovieLogoPartial | null>;
-    movieCreditsPromise: Promise<SeriesCredits>;
-    movieVideosPromise: Promise<TMDBVideo[]>;
 };
 
 
-export default function AboutSeries({ setActiveTab, seriesDetails, movieLogoPromise, movieCreditsPromise, movieVideosPromise }: Props) {
+export default function AboutSeries({ setActiveTab, seriesDetails }: Props) {
 
     return (
         <>
@@ -53,40 +45,22 @@ export default function AboutSeries({ setActiveTab, seriesDetails, movieLogoProm
                         <p className=''>No description for this movie</p>
                     )}
 
-                    <Suspense fallback={
-                        <></>
-                    }>
-                        <CoreCrew seriesDetails={seriesDetails} movieCreditsPromise={movieCreditsPromise} />
-                    </Suspense>
+                    <CoreCrew seriesDetails={seriesDetails} tmdbId={seriesDetails.id} />
                 </div>
 
-                <Suspense fallback={
-                    <div className='w-87.5 hidden md:block'></div>
-                }>
-                    <Logo movieLogoPromise={movieLogoPromise} movieTitle={seriesDetails.name} />
-                </Suspense>
+                <div className="w-87.5 hidden lg:block">
+                    <Logo movieTitle={seriesDetails.name} tmdbId={seriesDetails.id} />
+                </div>
             </div>
 
             <div className="min-h-50 bg-secondary">
-                <Suspense fallback={
-                    <div className='h-50 w-full flex items-center justify-center'>
-                        <p className="text-center">Loading videos...</p>
-                    </div>
-                }>
-                    <Videos movieVideosPromise={movieVideosPromise} />
-                </Suspense>
+                <Videos tmdbId={seriesDetails.id} />
             </div>
 
             {/* Main Cast */}
             <div className="p-6 md:p-8 flex flex-col items-center gap-4 relative">
                 <h2 className="text-lg md:text-2xl font-notable">Core Cast</h2>
-                <Suspense fallback={
-                    <div>
-                        <p className="">Loading core cast...</p>
-                    </div>
-                }>
-                    <CoreCast movieCreditsPromise={movieCreditsPromise} />
-                </Suspense>
+                <CoreCast tmdbId={seriesDetails.id} />
                 <button onClick={() => setActiveTab("credits")} className="absolute bottom-4 right-10 md:right-25 border-b-2 text-sm md:text-base">Full Cast & Crew</button>
             </div>
 

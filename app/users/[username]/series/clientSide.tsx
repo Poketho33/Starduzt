@@ -1,8 +1,8 @@
 'use client'
 
-import { keepPreviousData } from "@tanstack/react-query";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { useTRPC } from '@/trpc/client';
 import { notFound, usePathname, useSearchParams } from "next/navigation";
-import { trpc } from "@/trpc/client";
 import { getValidPage, getValidOrder, getValidSelectValues } from "@/lib/types/movieSorting";
     
 import { ExtendedMediaCard } from "@/components/MediaCard";
@@ -31,6 +31,8 @@ function getPageItems(page: number, pageCount: number): (number | "…")[] {
 }
 
 export default function MovieList({ username }: Props) {
+    const trpc = useTRPC();
+
     const pathname = usePathname();
     const searchParams = useSearchParams();
 
@@ -50,10 +52,10 @@ export default function MovieList({ username }: Props) {
         window.history.pushState(null, "", `${pathname}?${params.toString()}`);
     };
 
-    const { data, isPending, isPlaceholderData } = trpc.user.getUserProfileSeries.useQuery(
+    const { data, isPending, isPlaceholderData } = useQuery(trpc.user.getUserProfileSeries.queryOptions(
         { username, page, select, order },
         { placeholderData: keepPreviousData }
-    );
+    ));
 
     if(isPending){
         return (
