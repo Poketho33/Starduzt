@@ -1,6 +1,5 @@
 'use client'
 
-import type { MovieByIdPartial } from "@/lib/types/movie";
 import { useMemo, useState } from "react";
 import Image from "next/image";
 import { useQuery } from '@tanstack/react-query';
@@ -12,12 +11,13 @@ import ISOcountries from "i18n-iso-countries";
 import en from "i18n-iso-countries/langs/en.json";
 
 import { polyfillCountryFlagEmojis } from "country-flag-emoji-polyfill";
+import { Loader } from "../Loader";
 
 polyfillCountryFlagEmojis();
 ISOcountries.registerLocale(en);
 
-type MovieTabsProps = {
-    movie: MovieByIdPartial;
+type Props = {
+    tmdbId: number;
 };
 
 function isoToFlagEmoji(iso: string) {
@@ -55,31 +55,43 @@ function groupProviders(results: Record<string, any> = {}) {
 }
 
 
-export default function Availability({ movie }: MovieTabsProps) {
+export default function Availability({ tmdbId }: Props) {
     const trpc = useTRPC();
 
     const [selected, setSelected] = useState<number[]>([8]);
 
     const query = useQuery(trpc.tmdb.getAvailability.queryOptions(
-        { query: movie.id },
-        { enabled: !!movie.id }
+        { query: tmdbId },
+        { enabled: !!tmdbId }
     ));
 
     
     const { countriesById, extraProviders } = useMemo(() => {
         const results = query.data?.results;
-        const { countriesById, extraProvidersUnsorted } = groupProviders(data?.results);
+        const { countriesById, extraProvidersUnsorted } = groupProviders(results);
 
         const extraProviders = extraProvidersUnsorted
             .sort((a, b) => (countriesById[b.id]?.length ?? 0) - (countriesById[a.id]?.length ?? 0));
         
-        // console.log(countriesById); 
-        // console.log(extraProviders); 
         return { countriesById, extraProviders };
-    }, [data]);
+    }, [query.data]);
     
     
-    if (isLoading) return <p className="">Loading...</p>
+    if(query.isPending){
+        return (
+            <div className="py-6 w-full flex items-center justify-center">
+                <Loader />
+            </div>
+        )
+    }
+
+    if(query.isError){
+        return (
+            <div className="py-6 w-full flex items-center justify-center">
+                Failed to load credits.
+            </div>
+        )
+    }
     
     const toggle = (id: number) =>
         setSelected((prev) =>

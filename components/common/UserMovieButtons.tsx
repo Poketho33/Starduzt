@@ -1,9 +1,9 @@
 'use client';
 
-import { trpc } from "@/trpc/client";
+import { useQuery, useMutation, useIsMutating, useQueryClient } from '@tanstack/react-query';
+import { useTRPC } from '@/trpc/client';
 import { authClient } from "@/lib/auth/client";
 import { useEffect, useState } from 'react';
-import { useIsMutating, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from "next/navigation";
 
 import FavoriteButton from '@/components/movieButtons/favorite';
@@ -16,7 +16,9 @@ type HeaderProps = {
 };
 
 export default function UserMovieButtons({ movieId } : HeaderProps) {
+    const trpc = useTRPC();
     const router = useRouter();
+    const queryClient = useQueryClient();
 
     const { data: session, isPending: isSessionPending } = authClient.useSession();
     const isLoggedIn = !!session;
@@ -28,8 +30,7 @@ export default function UserMovieButtons({ movieId } : HeaderProps) {
         return false;
     }
 
-    const utils = trpc.useUtils();
-    const queryClient = useQueryClient();
+    const profileMovieKey = trpc.user.getProfileMovie.queryKey({ tmdbId: movieId });
     const isMutating = useIsMutating();
 
     const mutationOptions = {
@@ -37,26 +38,23 @@ export default function UserMovieButtons({ movieId } : HeaderProps) {
         scope: { id: `profile-movie-${movieId}` },
         onMutate: async () => {
             // stop in-flight refetches from landing with stale data
-            await utils.user.getProfileMovie.cancel({ tmdbId: movieId });
+            await queryClient.cancelQueries({ queryKey: profileMovieKey });
         },
         onSettled: () => {
             // the current mutation still counts, so <= 1 means "I'm the last one"
             if (queryClient.isMutating() <= 1) {
-                utils.user.getProfileMovie.invalidate({ tmdbId: movieId });
+                queryClient.invalidateQueries({ queryKey: profileMovieKey });
             }
         },
     };
 
     // TRPC user states
-    const TRPC_SET_STATUS_IN_PROFILE_MOVIE =
-        trpc.user.setStatusInProfileMovie.useMutation(mutationOptions);
-    const TRPC_REMOVE_STATUS_FROM_PROFILE_MOVIE =
-        trpc.user.removeStatusFromProfileMovie.useMutation(mutationOptions);
+    const TRPC_SET_STATUS_IN_PROFILE_MOVIE = useMutation(trpc.user.setStatusInProfileMovie.mutationOptions(mutationOptions));
+    const TRPC_REMOVE_STATUS_FROM_PROFILE_MOVIE = useMutation(trpc.user.removeStatusFromProfileMovie.mutationOptions(mutationOptions));
 
-    const { data: data_profile, isLoading: isLoading_profile, isFetching } = trpc.user.getProfileMovie.useQuery(
-        { tmdbId: movieId },
-        { enabled: !!session && !!movieId }
-    );
+    const {
+        data: data_profile, isLoading: isLoading_profile, isFetching,
+    } = useQuery(trpc.user.getProfileMovie.queryOptions( { tmdbId: movieId }, { enabled: !!session && !!movieId }));
 
     // Button states
     const [favorite, setFavorite] = useState(false);

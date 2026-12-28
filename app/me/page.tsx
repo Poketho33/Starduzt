@@ -2,7 +2,7 @@ import "server-only";
 
 import { notFound, redirect } from "next/navigation";
 import { auth } from "@/lib/auth/server";
-import { trpc } from "@/trpc/server";
+import { caller } from "@/trpc/server";
 import { connection } from "next/server";
 
 import type { Metadata } from "next";
@@ -17,7 +17,7 @@ export default async function Me() {
     const { data } = await auth.getSession();
     if (!data?.user?.id) notFound();
     
-    const profile = await trpc.user.getUser();
+    const profile = await caller.user.getUser();
     if (!profile?.username) notFound();
 
     redirect(`/users/${encodeURIComponent(profile.username)}`);

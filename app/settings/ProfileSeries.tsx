@@ -1,6 +1,7 @@
 'use client'
 
-import { trpc } from '@/trpc/client';
+import { useMutation } from "@tanstack/react-query";
+import { useTRPC } from '@/trpc/client';
 import { useState, useRef } from 'react';
 import Image from 'next/image';
 import { getErrorMessage } from '@/lib/validation/error';
@@ -28,7 +29,9 @@ type ProfileFormProps = {
 
 
 export default function ProfileSeries({ profile }: {profile: ProfileFormProps}) { 
-    const TRPC_UPDATE_SETTINGS = trpc.settings.updateSettingsSeries.useMutation();
+    const trpc = useTRPC();
+
+    const TRPC_UPDATE_SETTINGS = useMutation(trpc.settings.updateSettingsSeries.mutationOptions());
 
     const canSubmit = !TRPC_UPDATE_SETTINGS.isPending;
     

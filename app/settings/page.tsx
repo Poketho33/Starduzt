@@ -1,6 +1,7 @@
 import 'server-only'
 
-import { HydrateClient, trpc } from '@/trpc/server';
+import { getQueryClient, HydrateClient, trpc } from '@/trpc/server';
+import { noop } from '@tanstack/react-query';
 import type { Metadata } from 'next';
 import { connection } from 'next/server';
 
@@ -16,9 +17,13 @@ export default async function UserPage({}: {}) {
     
     // add await connection or trpc context complains of cookies, maybe there is a better way of doing this?
     await connection();
+
+    const queryClient = getQueryClient();
     
     // maybe add an error check on the prefetch for unauthorized or other
-    await trpc.settings.getSettings.prefetch();
+    void queryClient
+        .query(trpc.settings.getSettings.queryOptions())
+        .catch(noop);
     
     return (
         <div className="py-25 md:py-35 xl:py-40 px-8 md:px-12">

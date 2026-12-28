@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useRef, useEffect, Suspense } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import type { MovieByIdPartial } from "@/lib/types/movie";
 
@@ -9,7 +9,7 @@ import Availability from "./Availability";
 import CreditsSection from "./Credits";
 
 // all available tabs
-export const TABS = ["about", "availability", "credits", "more_like_this"] as const;
+export const TABS = ["about", "availability", "credits", "community"] as const;
 export type TabKey = (typeof TABS)[number];
 
 export const isTabKey = (v: string | null): v is TabKey =>
@@ -41,7 +41,7 @@ export default function MovieTabs({ movieDetails }: MovieTabsProps) {
         about: useRef<HTMLButtonElement>(null),
         availability: useRef<HTMLButtonElement>(null),
         credits: useRef<HTMLButtonElement>(null),
-        more_like_this: useRef<HTMLButtonElement>(null),
+        community: useRef<HTMLButtonElement>(null),
     };
 
     useEffect(() => {
@@ -87,21 +87,15 @@ export default function MovieTabs({ movieDetails }: MovieTabsProps) {
             }
 
             {activeTab === "availability" &&
-                <Availability movie={movieDetails} />
+                <Availability tmdbId={movieDetails.id} />
             }
             
             {activeTab === "credits" &&
-                <Suspense fallback={
-                    <>
-                        <p className="">Loading credits...</p>
-                    </>
-                }>
-                    <CreditsSection />
-                </Suspense>
+                <CreditsSection tmdbId={movieDetails.id} />
             }
 
-            {activeTab === "more_like_this" &&
-                <p>More like more_like_this content here...</p>
+            {activeTab === "community" &&
+                <p>Community content here, coming soon...</p>
             }
         </div>
     );

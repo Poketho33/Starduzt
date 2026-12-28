@@ -1,6 +1,7 @@
 import 'server-only';
 
-import { caller } from '@/trpc/server';
+import { HydrateClient, getQueryClient, trpc } from '@/trpc/server';
+import { noop } from '@tanstack/react-query';
 import type { Metadata } from 'next';
 import { connection } from 'next/server';
 import { Suspense } from 'react';
@@ -19,9 +20,17 @@ export default async function Home() {
   // add await connection or trpc context complains of cookies, maybe there is a better way of doing this?
   await connection();
 
-  const trendingPromise = caller.tmdb.getTrending();
-  const trendingSeriesPromise = caller.tmdb.getTrendingSeries();
-  const featuredUsersPromise = caller.user.getFeatured();
+  const queryClient = getQueryClient();
+
+  void queryClient
+    .query(trpc.tmdb.getTrending.queryOptions())
+    .catch(noop);
+  void queryClient
+    .query(trpc.tmdb.getTrendingSeries.queryOptions())
+    .catch(noop);
+  void queryClient
+    .query(trpc.user.getFeatured.queryOptions())
+    .catch(noop);
 
   return (
       <div className="w-full py-25 md:py-35 lg:py-40 xl:py-50 px-8 md:px-12 space-y-20">
@@ -37,35 +46,41 @@ export default async function Home() {
 
         <div className="flex flex-col items-center gap-y-4">
           <h2 className="text-lg md:text-2xl font-notable">Trending Movies</h2>
-          <Suspense fallback={
-            <div className='w-full flex items-center justify-center'>
-              <Loader />
-            </div>
-          }>
-            <Trending mediaType="movie" trendingPromise={trendingPromise} />
-          </Suspense>
+          <HydrateClient>
+            <Suspense fallback={
+              <div className='w-full flex items-center justify-center'>
+                <Loader />
+              </div>
+            }>
+              <Trending mediaType="movie" />
+            </Suspense>
+          </HydrateClient>
         </div>
         
         <div className="flex flex-col items-center gap-y-4">
           <h2 className="text-lg md:text-2xl font-notable">Trending Series</h2>
-          <Suspense fallback={
-            <div className='w-full flex items-center justify-center'>
-              <Loader />
-            </div>
-          }>
-            <Trending mediaType="series" trendingPromise={trendingSeriesPromise} />
-          </Suspense>
+          <HydrateClient>
+            <Suspense fallback={
+              <div className='w-full flex items-center justify-center'>
+                <Loader />
+              </div>
+            }>
+              <Trending mediaType="series" />
+            </Suspense>
+          </HydrateClient>
         </div>
 
         <div className="flex flex-col items-center gap-y-4">
           <h2 className="text-lg md:text-2xl font-notable">Meet the community</h2>
-          <Suspense fallback={
-            <div className='w-full flex items-center justify-center'>
-              <Loader />
-            </div>
-          }>
-            <FeaturedUsers featuredUsersPromise={featuredUsersPromise} />
-          </Suspense>
+          <HydrateClient>
+            <Suspense fallback={
+              <div className='w-full flex items-center justify-center'>
+                <Loader />
+              </div>
+            }>
+              <FeaturedUsers />
+            </Suspense>
+          </HydrateClient>
         </div>
 
         {/* <div className="flex flex-col items-center gap-y-4">

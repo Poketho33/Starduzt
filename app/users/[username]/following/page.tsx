@@ -1,6 +1,7 @@
 import 'server-only'
 
-import { HydrateClient, trpc } from '@/trpc/server';
+import { getQueryClient, HydrateClient, trpc } from '@/trpc/server';
+import { noop } from '@tanstack/react-query';
 import { getValidPage } from '@/lib/types/movieSorting';
 import type { Metadata } from 'next';
 
@@ -24,6 +25,8 @@ export const metadata: Metadata = {
 export default async function UserMoviesPage({ params, searchParams, }: Props ) {
     await connection();
 
+    const queryClient = getQueryClient();
+
     const { username } = await params;
     const name = decodeURIComponent(username);
     const { page } = await searchParams;
@@ -31,8 +34,9 @@ export default async function UserMoviesPage({ params, searchParams, }: Props ) 
     // valid values have default on parse issues
     const validPage = getValidPage(page);
 
-
-    await trpc.user.getFollowing.prefetch({ username: name, page: validPage });
+    void queryClient
+        .query(trpc.user.getFollowing.queryOptions({ username: name, page: validPage }))
+        .catch(noop);
     
     return (
         <HydrateClient>

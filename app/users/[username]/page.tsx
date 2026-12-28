@@ -1,11 +1,12 @@
 import 'server-only'
 
-import { HydrateClient, trpc } from '@/trpc/server';
-
-import ClientSide from "./ClientSide";
+import { HydrateClient, getQueryClient, trpc } from '@/trpc/server';
 import { connection } from 'next/server';
 import { Metadata } from 'next';
 import { notFound } from 'next/navigation';
+import { getProfile } from './getProfile';
+
+import ClientSide from "./ClientSide";
 
 type Props = {
     params: Promise<{ username: string }>;
@@ -15,7 +16,7 @@ export async function generateMetadata({ params }: Props, ): Promise<Metadata> {
     const { username } = await params;
     const name = decodeURIComponent(username);
 
-    const { userProfile } = await trpc.user.getUserProfile({ username: name });
+    const { userProfile } = await getProfile(name);
 
     if(!userProfile?.username) notFound();
 
@@ -47,7 +48,15 @@ export default async function UserPage({ params, }: Props) {
     const { username } = await params;
     const name = decodeURIComponent(username);
 
-    await trpc.user.getUserProfile.prefetch({ username: name });
+    const profile = await getProfile(name);
+
+    if (!profile.userProfile) notFound();
+
+    const queryClient = getQueryClient();
+    queryClient.setQueryData(
+        trpc.user.getUserProfile.queryKey({ username: profile.userProfile.username }),
+        profile,
+    );
     
     return (
         <HydrateClient>

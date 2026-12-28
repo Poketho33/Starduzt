@@ -2,7 +2,7 @@
 
 import { Suspense } from 'react';
 import Image from 'next/image';
-import type { Credits, MovieByIdPartial, TMDBVideo } from "@/lib/types/movie";
+import type { MovieByIdPartial } from "@/lib/types/movie";
 import type { TabKey } from '@/components/common/MovieTabs';
 import { imageLoaderPoster } from '@/lib/tmdb/imageLoader';
 
@@ -14,12 +14,10 @@ import { Videos, CoreCast } from './AboutSections';
 type MovieTabsProps = {
     setActiveTab: (tab: TabKey) => void;
     movieDetails: MovieByIdPartial;
-    movieCreditsPromise: Promise<Credits>;
-    movieVideosPromise: Promise<TMDBVideo[]>;
 };
 
 
-export default function AboutMovie({ setActiveTab, movieDetails, movieCreditsPromise, movieVideosPromise }: MovieTabsProps) {
+export default function AboutMovie({ setActiveTab, movieDetails }: MovieTabsProps) {
 
     return (
         <div className='flex flex-col w-full'>
@@ -48,34 +46,18 @@ export default function AboutMovie({ setActiveTab, movieDetails, movieCreditsPro
                         <p className=''>No description for this movie</p>
                     )}
 
-                    <Suspense fallback={
-                        <></>
-                    }>
-                        <CoreCrew movieCreditsPromise={movieCreditsPromise} />
-                    </Suspense>
+                    <CoreCrew tmdbId={movieDetails.id}/>
                 </div>
             </div>
 
             <div className="min-h-50 py-12">
-                <Suspense fallback={
-                    <div className='h-50 w-full flex items-center justify-center'>
-                        <p className="text-center">Loading videos...</p>
-                    </div>
-                }>
-                    <Videos movieVideosPromise={movieVideosPromise} />
-                </Suspense>
+                <Videos tmdbId={movieDetails.id} />
             </div>
 
             {/* Main Cast */}
             <div className="flex flex-col items-center gap-4 relative">
                 <h2 className="text-lg md:text-3xl" style={{ fontFamily: "var(--font-limelight)" }} >Core Cast</h2>
-                <Suspense fallback={
-                    <div>
-                        <p className="">Loading core cast...</p>
-                    </div>
-                }>
-                    <CoreCast movieCreditsPromise={movieCreditsPromise} />
-                </Suspense>
+                <CoreCast tmdbId={movieDetails.id} />
                 <button onClick={() => setActiveTab("credits")} className="absolute bottom-4 right-10 md:right-25 border-b-2 text-sm md:text-base">Full Cast & Crew</button>
             </div>
 

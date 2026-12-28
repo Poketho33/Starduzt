@@ -1,9 +1,9 @@
 'use client';
 
-import { trpc } from "@/trpc/client";
+import { useQuery, useMutation, useIsMutating, useQueryClient } from '@tanstack/react-query';
+import { useTRPC } from '@/trpc/client';
 import { authClient } from "@/lib/auth/client";
 import { useEffect, useState } from 'react';
-import { useIsMutating, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from "next/navigation";
 
 import FavoriteButton from '@/components/movieButtons/favorite';
@@ -16,7 +16,9 @@ type HeaderProps = {
 };
 
 export default function UserSeriesButtons({ seriesId } : HeaderProps) {
+    const trpc = useTRPC();
     const router = useRouter();
+    const queryClient = useQueryClient();
 
     const { data: session, isPending: isSessionPending } = authClient.useSession();
     const isLoggedIn = !!session;
@@ -28,8 +30,7 @@ export default function UserSeriesButtons({ seriesId } : HeaderProps) {
         return false;
     }
 
-    const utils = trpc.useUtils();
-    const queryClient = useQueryClient();
+    const profileSeriesKey = trpc.user.getProfileSeries.queryKey({ tmdbId: seriesId });
     const isMutating = useIsMutating();
 
     const mutationOptions = {
@@ -37,26 +38,23 @@ export default function UserSeriesButtons({ seriesId } : HeaderProps) {
         scope: { id: `profile-series-${seriesId}` },
         onMutate: async () => {
             // stop in-flight refetches from landing with stale data
-            await utils.user.getProfileSeries.cancel({ tmdbId: seriesId });
+            await queryClient.cancelQueries({ queryKey: profileSeriesKey });
         },
         onSettled: () => {
             // the current mutation still counts, so <= 1 means "I'm the last one"
             if (queryClient.isMutating() <= 1) {
-                utils.user.getProfileSeries.invalidate({ tmdbId: seriesId });
+                queryClient.invalidateQueries({ queryKey: profileSeriesKey });
             }
         },
     };
 
     // TRPC user states
-    const TRPC_SET_STATUS_IN_PROFILE_SERIES =
-        trpc.user.setStatusInProfileSeries.useMutation(mutationOptions);
-    const TRPC_REMOVE_STATUS_FROM_PROFILE_SERIES =
-        trpc.user.removeStatusFromProfileSeries.useMutation(mutationOptions);
+    const TRPC_SET_STATUS_IN_PROFILE_SERIES = useMutation(trpc.user.setStatusInProfileSeries.mutationOptions(mutationOptions));
+    const TRPC_REMOVE_STATUS_FROM_PROFILE_SERIES = useMutation(trpc.user.removeStatusFromProfileSeries.mutationOptions(mutationOptions));
 
-    const { data: data_profile, isLoading: isLoading_profile, isFetching } = trpc.user.getProfileSeries.useQuery(
-        { tmdbId: seriesId },
-        { enabled: !!session && !!seriesId }
-    );
+    const { 
+        data: data_profile, isLoading: isLoading_profile, isFetching 
+    } = useQuery(trpc.user.getProfileSeries.queryOptions( { tmdbId: seriesId }, { enabled: !!session && !!seriesId }));
 
     // Button states
     const [favorite, setFavorite] = useState(false);

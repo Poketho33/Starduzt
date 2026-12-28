@@ -1,23 +1,24 @@
 'use client'
 
-import type { MovieByIdPartial } from "@/lib/types/movie";
-import { trpc } from '@/trpc/client';
+import { useQuery } from '@tanstack/react-query';
+import { useTRPC } from '@/trpc/client';
 import { useMemo, useState } from "react";
 import Image from "next/image";
 
-import { biggestFlatrateProviders, ProviderItem } from "@/lib/types/availability";
+import { biggestFlatrateProviders, type ProviderItem } from "@/lib/types/availability";
 
 import ISOcountries from "i18n-iso-countries";
 import en from "i18n-iso-countries/langs/en.json";
 
 import { polyfillCountryFlagEmojis } from "country-flag-emoji-polyfill";
-import { SeriesByIdPartial } from "@/lib/types/series";
+
+import { Loader } from '@/components/Loader';
 
 polyfillCountryFlagEmojis();
 ISOcountries.registerLocale(en);
 
-type MovieTabsProps = {
-    movie: SeriesByIdPartial;
+type Props = {
+    tmdbId: number;
 };
 
 function isoToFlagEmoji(iso: string) {
@@ -55,28 +56,43 @@ function groupProviders(results: Record<string, any> = {}) {
 }
 
 
-export default function Availability({ movie }: MovieTabsProps) {
+export default function Availability({ tmdbId }: Props) {
+    const trpc = useTRPC();
+
     const [selected, setSelected] = useState<number[]>([8]);
 
-    const { data, isLoading } = trpc.tmdb.getSeriesAvailability.useQuery(
-        { query: movie.id },
-        { enabled: !!movie.id }
-    );
+    const query = useQuery(trpc.tmdb.getSeriesAvailability.queryOptions(
+        { query: tmdbId },
+        { enabled: !!tmdbId }
+    ));
 
     
     const { countriesById, extraProviders } = useMemo(() => {
-        const { countriesById, extraProvidersUnsorted } = groupProviders(data?.results);
+        const results = query.data?.results;
+        const { countriesById, extraProvidersUnsorted } = groupProviders(results);
 
         const extraProviders = extraProvidersUnsorted
             .sort((a, b) => (countriesById[b.id]?.length ?? 0) - (countriesById[a.id]?.length ?? 0));
         
-        // console.log(countriesById); 
-        // console.log(extraProviders); 
         return { countriesById, extraProviders };
-    }, [data]);
+    }, [query.data]);
     
     
-    if (isLoading) return <p className="">Loading...</p>
+    if(query.isPending){
+        return (
+            <div className="py-6 w-full flex items-center justify-center">
+                <Loader />
+            </div>
+        )
+    }
+
+    if(query.isError){
+        return (
+            <div className="py-6 w-full flex items-center justify-center">
+                Failed to load credits.
+            </div>
+        )
+    }
     
     const toggle = (id: number) =>
         setSelected((prev) =>

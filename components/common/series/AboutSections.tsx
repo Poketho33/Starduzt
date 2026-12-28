@@ -1,37 +1,38 @@
 'use client'
 
 import Image from 'next/image';
-import { use, useLayoutEffect, useState } from 'react';
+import { useLayoutEffect, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { useTRPC } from '@/trpc/client';
 
-import type { Collection, MovieLogoPartial, TMDBVideo } from "@/lib/types/movie";
-import type { SeriesByIdPartial, SeriesCredits } from '@/lib/types/series';
+import type { SeriesByIdPartial } from '@/lib/types/series';
 
-import MovieCard from '../../MediaCard';
 import { ArrowSVG } from '../../commonSVG';
+import { Loader } from '@/components/Loader';
+import { PersonRole, WRITER_JOBS } from '@/lib/types/credits';
 
 
 type LogoProps = {
-    movieLogoPromise: Promise<MovieLogoPartial | null>;
     movieTitle: string;
+    tmdbId: number;
 };
 
-export function Logo({ movieLogoPromise, movieTitle }: LogoProps) {
-    const logo = use(movieLogoPromise);
+export function Logo({ movieTitle, tmdbId }: LogoProps) {
+    const trpc = useTRPC();
+    const logo = useQuery(trpc.tmdb.getSeriesLogo.queryOptions({ query: tmdbId }));
 
-    if(!logo) return (
-        <div className="mr-10 mb-6 w-87.5 hidden lg:block"></div>
-    );
+    if(!logo.data) return null;
 
     return (
         <div
             className="relative mr-10 mb-6 max-w-full hidden lg:block"  
             style={{
-                width: `min(${21.875}rem, ${21.875 * logo.aspect_ratio}rem)`,
-                aspectRatio: logo.aspect_ratio,
+                width: `min(${21.875}rem, ${21.875 * logo.data.aspect_ratio}rem)`,
+                aspectRatio: logo.data.aspect_ratio,
             }}
         >
             <Image
-                src={`https://image.tmdb.org/t/p/w500${logo.file_path}`}
+                src={`https://image.tmdb.org/t/p/w500${logo.data.file_path}`}
                 alt={`${movieTitle} logo`}
                 fill
                 sizes="350px"
@@ -43,21 +44,20 @@ export function Logo({ movieLogoPromise, movieTitle }: LogoProps) {
 }
 
 
-type CreditsProps = {
-    movieCreditsPromise: Promise<SeriesCredits>;
+type Props = {
+    tmdbId: number;
 }
 
-type CoreCrewProps = CreditsProps & {
+type CoreCrewProps = Props & {
     seriesDetails: SeriesByIdPartial;
 }
 
-type PersonRole = { id: number; name: string; roles: string[] };
-const WRITER_JOBS = new Set(["Writer", "Screenplay", "Story"]);
-// const PRODUCER_JOBS = new Set(["Executive Producer", "Producer"]);
-
-export function CoreCrew({ seriesDetails, movieCreditsPromise } : CoreCrewProps ) {
-    const credits = use(movieCreditsPromise);
+export function CoreCrew({ seriesDetails, tmdbId } : CoreCrewProps ) {
+    const trpc = useTRPC();
+    const query = useQuery(trpc.tmdb.getSeriesCredits.queryOptions({ query: tmdbId }));
     
+    const crew = query.data?.crew ?? [];
+
     const creators = seriesDetails.created_by ?? [];
     const people: PersonRole[] = creators.map((c) => ({
         id: c.id,
@@ -65,18 +65,15 @@ export function CoreCrew({ seriesDetails, movieCreditsPromise } : CoreCrewProps 
         roles: ["Creator"],
     }));
 
-    if (creators.length < 4) {
-        const crew = credits.crew ?? [];
 
-        for (const member of crew) {
-            const matchedJob = member.jobs.find((j) => WRITER_JOBS.has(j.job));
-            if (matchedJob) {
-                const person = people.find((p) => p.id === member.id);
-                if(person){
-                    person.roles.push(matchedJob.job);
-                }else{
-                    people.push({ name: member.name, roles: [matchedJob.job], id: member.id });
-                }
+    for (const member of crew) {
+        const matchedJob = member.jobs.find((j) => WRITER_JOBS.has(j.job));
+        if (matchedJob) {
+            const person = people.find((p) => p.id === member.id);
+            if(person){
+                person.roles.push(matchedJob.job);
+            }else{
+                people.push({ name: member.name, roles: [matchedJob.job], id: member.id });
             }
         }
     }
@@ -101,32 +98,53 @@ export function CoreCrew({ seriesDetails, movieCreditsPromise } : CoreCrewProps 
 
 
 
-type VideosProps = {
-    movieVideosPromise: Promise<TMDBVideo[]>;
-}
+export function Videos({ tmdbId }: Props) {
+    const trpc = useTRPC();
+    const query = useQuery(trpc.tmdb.getSeriesVideos.queryOptions({ query: tmdbId }));
 
-export function Videos({ movieVideosPromise }: VideosProps) {
-    const videos = use(movieVideosPromise);
+    const videos = query.data ?? [];
 
     const trailer =
         videos.find(
-            (vid: TMDBVideo) =>
+            (vid) =>
                 vid.type === "Trailer" &&
                 vid.official === true
         ) ??
         videos.find(
-            (vid: TMDBVideo) =>
+            (vid) =>
                 vid.type === "Trailer"
         );
 
     const [hasClicked, setHasClicked] = useState(false);
     const [selectedKey, setSelectedKey] = useState<string | null>(null);
     const selected =
-        videos.find((v: TMDBVideo) => v.key === selectedKey) ?? trailer ?? null;
+        videos.find((v) => v.key === selectedKey) ?? trailer ?? null;
 
     useLayoutEffect(() => {
         return () => setHasClicked(false);
-    }, [])
+    }, []);
+
+    if(query.isPending){
+        return (
+            <div className="h-50 w-full flex items-center justify-center">
+                <Loader />
+            </div>
+        )
+    }
+
+    if(query.isError){
+        return (
+            <div className="h-50 w-full flex items-center justify-center">
+                Failed to load videos.
+            </div>
+        )
+    }
+
+    if(videos.length === 0) return (
+        <div className='h-50 w-full flex items-center justify-center'>
+            <p className="text-center">No videos could be found</p>
+        </div>
+    )
 
     if(videos.length === 0) return (
         <div className='h-50 w-full flex items-center justify-center'>
@@ -176,7 +194,7 @@ export function Videos({ movieVideosPromise }: VideosProps) {
 
                 <div className="relative">
                     <div className="absolute inset-0 flex flex-col gap-2 lg:gap-4 overflow-y-auto">
-                        {videos.map((video: TMDBVideo) => (
+                        {videos.map((video) => (
                             <button key={video.key} className="flex flex-row sm:flex-col gap-x-4">
                                 <div className="min-w-30 w-30 sm:w-full aspect-video relative" onClick={() => setSelectedKey(video.key)}>
                                     <Image
@@ -209,9 +227,27 @@ export function Videos({ movieVideosPromise }: VideosProps) {
 
 
 
-export function CoreCast({ movieCreditsPromise } : CreditsProps ) {
-    const credits = use(movieCreditsPromise);
-    const cast = credits.cast ?? [];
+export function CoreCast({ tmdbId } : Props ) {
+    const trpc = useTRPC();
+    const query = useQuery(trpc.tmdb.getSeriesCredits.queryOptions({ query: tmdbId }));
+
+    const cast = query.data?.cast ?? [];
+
+    if(query.isPending){
+        return (
+            <div className="h-25 w-full flex items-center justify-center">
+                <Loader />
+            </div>
+        )
+    }
+
+    if(query.isError){
+        return (
+            <div className="h-25 w-full flex items-center justify-center">
+                Failed to load videos.
+            </div>
+        )
+    }
 
     if(cast.length === 0) {
         return (

@@ -1,6 +1,7 @@
 "use client";
 
-import { trpc } from '@/trpc/client';
+import { useQuery } from '@tanstack/react-query';
+import { useTRPC } from '@/trpc/client';
 import { useState } from "react";
 import Image from "next/image";
 import useDebounce from './debounce';
@@ -8,6 +9,7 @@ import useDebounce from './debounce';
 import type { Movie, MovieByIdPartial } from '@/lib/types/movie';
 
 import { CrossSVG } from './commonSVG';
+import { SeriesByIdPartial } from '@/lib/types/series';
 
 type Props = {
   goBack: () => void;
@@ -15,13 +17,15 @@ type Props = {
 }
 
 export default function SearchSeries({ updateMovieId, goBack } : Props) {
+  const trpc = useTRPC();
+
   const [movieName, setMovieName] = useState("");
   const [debouncedName, setDebouncedNameNow] = useDebounce(movieName.trim(), 500);
 
-  const searchQuery = trpc.tmdb.searchSeriesByName.useQuery(
-      { query: debouncedName },
-      { enabled: debouncedName.length > 0 }
-  );
+  const searchQuery = useQuery(trpc.tmdb.searchSeriesByName.queryOptions(
+    { query: debouncedName },
+    { enabled: debouncedName.length > 0 }
+  ));
 
   const sortedResults = searchQuery.data?.results
     ? [...searchQuery.data.results].sort((a, b) => b.popularity - a.popularity)
@@ -65,19 +69,19 @@ export default function SearchSeries({ updateMovieId, goBack } : Props) {
 
         {sortedResults.length > 0 && (
           <div className="overflow-y-auto custom-scrollbar flex flex-col gap-2 mt-4">
-            {sortedResults.map((movie: MovieByIdPartial) => {
-              const year = movie.release_date
-                ? movie.release_date.split("-")[0]
+            {sortedResults.map((movie: SeriesByIdPartial) => {
+              const year = movie.first_air_date
+                ? movie.first_air_date.split("-")[0]
                 : "unknown";
 
               return (
-                <button key={movie.id} onClick={() => { updateMovieId({ tmdbId: movie.id, title: movie.title, imgURL: movie.poster_path }); goBack(); }}>
+                <button key={movie.id} onClick={() => { updateMovieId({ tmdbId: movie.id, title: movie.name, imgURL: movie.poster_path }); goBack(); }}>
                   <div className="group flex flex-row px-2 pb-3 rounded-lg items-center gap-4 cursor-pointer">
                     <div className="min-w-15 md:min-w-20 aspect-2/3 relative">
                       {movie.poster_path ? (
                         <Image
                           src={`https://image.tmdb.org/t/p/w200${movie.poster_path}`}
-                          alt={`${movie.title} poster`}
+                          alt={`${movie.name} poster`}
                           fill
                           unoptimized
                           sizes="75px"
@@ -90,13 +94,13 @@ export default function SearchSeries({ updateMovieId, goBack } : Props) {
                       )}
                     </div>
                     <div className='flex flex-col items-start'>
-                      {movie.release_date && (
+                      {movie.first_air_date && (
                         <p className="inline-block text-foreground bg-secondary p-1 rounded-md text-xs sm:text-sm font-semibold">
                           {year}
                         </p>
                       )}
                       <h2 className="text-foreground text-base md:text-lg font-semibold mt-2 line-clamp-1">
-                        {movie.title}
+                        {movie.name}
                       </h2>
                       {movie.overview && (
                         <p className="pr-6 text-foreground text-xs md:text-sm line-clamp-2 text-start">

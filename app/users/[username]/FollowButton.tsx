@@ -1,46 +1,58 @@
 'use client'
 
 import { authClient } from "@/lib/auth/client";
-import { trpc } from "@/trpc/client";
-import { useEffect, useState } from "react";
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useTRPC } from '@/trpc/client';
 
 export default function FollowButton({ userId }: { userId: string }) {
-    const utils = trpc.useUtils();
+    const trpc = useTRPC();
+    const queryClient = useQueryClient();
+
     const { data: session, isPending: isSessionPending } = authClient.useSession();
-    
     const isOwnProfile = session?.user?.id === userId;
     const isLoggedIn = !!session?.user?.id;
 
-    const { data, isPending } = trpc.user.isFollowingUser.useQuery(
-        { userId },
-        { enabled: isLoggedIn && !isOwnProfile }
+    const isFollowingKey = trpc.user.isFollowingUser.queryKey({ userId });
+
+    const { data: isFollowing, isPending } = useQuery(
+        trpc.user.isFollowingUser.queryOptions(
+            { userId },
+            { enabled: isLoggedIn && !isOwnProfile }
+        )
     );
+
+    const makeToggleOptions = (nextValue: boolean) => ({
+        scope: { id: `follow-user-${userId}` },
+        onMutate: async () => {
+            await queryClient.cancelQueries({ queryKey: isFollowingKey });
+            const previous = queryClient.getQueryData<boolean>(isFollowingKey);
+            queryClient.setQueryData(isFollowingKey, nextValue);
+            return { previous };
+        },
+        onError: (_err: unknown, _vars: unknown, context?: { previous?: boolean }) => {
+            if (context?.previous !== undefined) {
+                queryClient.setQueryData(isFollowingKey, context.previous);
+            }
+        },
+        onSettled: () => {
+            queryClient.invalidateQueries({ queryKey: isFollowingKey });
+            // refresh profile sidebar
+            queryClient.invalidateQueries({ queryKey: trpc.user.getUserProfile.queryKey() });
+        },
+    });
     
-    const TRPC_FOLLOW_USER = trpc.user.followUser.useMutation({
-        onError: () => setIsFollowing(false),
-        onSuccess: () => utils.user.isFollowingUser.invalidate({ userId }),
-    });
-    const TRPC_UNFOLLOW_USER = trpc.user.unfollowUser.useMutation({
-        onError: () => setIsFollowing(true),
-        onSuccess: () => utils.user.isFollowingUser.invalidate({ userId }),
-    });
+    const TRPC_FOLLOW_USER = useMutation(
+        trpc.user.followUser.mutationOptions(makeToggleOptions(true))
+    );
+    const TRPC_UNFOLLOW_USER = useMutation(
+        trpc.user.unfollowUser.mutationOptions(makeToggleOptions(false))
+    );
 
-    const [isFollowing, setIsFollowing] = useState(false);
-
-    useEffect(() => {
-        if (data !== undefined) {
-            setIsFollowing(data);
-        }
-    }, [data]);
-
-    function handleFavoriteToggle() {
-        const nextIsFollowing = !isFollowing;
-        setIsFollowing(nextIsFollowing);
-
-        if (nextIsFollowing) {
-            TRPC_FOLLOW_USER.mutate({ userId });
-        } else {
+    function handleFollowToggle() {
+        if (isFollowing) {
             TRPC_UNFOLLOW_USER.mutate({ userId });
+        } else {
+            TRPC_FOLLOW_USER.mutate({ userId });
         }
     }
     
@@ -50,7 +62,7 @@ export default function FollowButton({ userId }: { userId: string }) {
 
     return (
         <button 
-            onClick={handleFavoriteToggle}
+            onClick={handleFollowToggle}
             disabled={isMutating}
             className="block text-center hover:bg-gray-700 disabled:opacity-60 transition-colors duration-150 border-2 border-gray-600 mt-6 w-full py-2 rounded-xl text-sm max-w-70"
         >

@@ -1,6 +1,7 @@
 'use client'
 
-import { trpc } from '@/trpc/client';
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useTRPC } from '@/trpc/client';
 import { useState, useRef } from 'react';
 import useDebounce from '@/components/debounce';
 import Image from 'next/image';
@@ -18,12 +19,13 @@ type ProfileFormProps = {
     mood: string | null;
 }
 
-export default function SettingsPage({ profile }: {profile: ProfileFormProps}) { 
-    const utils = trpc.useUtils();
+export default function SettingsPage({ profile }: {profile: ProfileFormProps}) {
+    const trpc = useTRPC();
+    const queryClient = useQueryClient();
 
-    const TRPC_UPDATE_SETTINGS = trpc.settings.updateSettingsProfile.useMutation({
-        onSuccess: () => utils.user.getUser.invalidate(),
-    });
+    const TRPC_UPDATE_SETTINGS = useMutation(trpc.settings.updateSettingsProfile.mutationOptions({
+        onSuccess: () => queryClient.invalidateQueries({ queryKey: trpc.user.getUser.queryKey() }),
+    }));
     
     // username
     const [name, setName] = useState(profile.username);
@@ -37,10 +39,10 @@ export default function SettingsPage({ profile }: {profile: ProfileFormProps}) {
         debouncedParsedName.success &&
         debouncedParsedName.data.toLowerCase() === profile.username.toLowerCase();
 
-    const TRPC_IS_NAME_TAKEN = trpc.settings.getNameTaken.useQuery(
+    const TRPC_IS_NAME_TAKEN = useQuery(trpc.settings.getNameTaken.queryOptions(
         { username: debouncedName },
         { enabled: debouncedParsedName.success && !isOwnName, retry: false }
-    );
+    ));
 
     const nameError =
         localErrorName ||

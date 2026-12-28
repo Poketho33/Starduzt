@@ -2,7 +2,7 @@ import "server-only";
 
 import { TRPCError } from "@trpc/server";
 
-export async function SearchByUrl({ tmdbUrl } : { tmdbUrl: string }) {
+export async function SearchByUrl<T>({ tmdbUrl } : { tmdbUrl: string }): Promise<T> {
     try {
         const res = await fetch(tmdbUrl, {
             method: "GET",
@@ -19,7 +19,7 @@ export async function SearchByUrl({ tmdbUrl } : { tmdbUrl: string }) {
             });
         }
 
-        return await res.json();
+        return (await res.json()) as T;
     } catch (error: unknown) {
         if (error instanceof TRPCError) {
             throw error;

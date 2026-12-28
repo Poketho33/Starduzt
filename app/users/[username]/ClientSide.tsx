@@ -1,8 +1,8 @@
 "use client"
 
 import { notFound, usePathname, useSearchParams } from "next/navigation";
-import { trpc } from '@/trpc/client';
-
+import { useSuspenseQuery } from '@tanstack/react-query';
+import { useTRPC } from '@/trpc/client';
 
 import MediaCard from '@/components/MediaCard';
 import { Loader } from '@/components/Loader';
@@ -21,7 +21,11 @@ const isTabKey = (v: string | null): v is TabKey =>
     TABS.includes(v as TabKey);
 
 export default function ClientSide({ username, }: Props) {
-    const { data, isLoading } = trpc.user.getUserProfile.useQuery({ username });
+    const trpc = useTRPC();
+
+    const { data } = useSuspenseQuery(trpc.user.getUserProfile.queryOptions(
+        { username },
+    ));
 
     const pathname = usePathname();
     const searchParams = useSearchParams();
@@ -34,14 +38,6 @@ export default function ClientSide({ username, }: Props) {
         params.set("tab", tab);
         window.history.replaceState(null, "", `${pathname}?${params.toString()}`);
     };
-
-    if(isLoading){
-        return (
-            <div className='flex space-y-4 items-center justify-center pt-4 xl:pt-12'>                
-                <Loader />
-            </div>
-        )
-    }
 
     if (!data?.userProfile) notFound();
     const userProfile = data.userProfile;

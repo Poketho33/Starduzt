@@ -1,8 +1,8 @@
 'use client'
 
-import { keepPreviousData } from "@tanstack/react-query";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { useTRPC } from '@/trpc/client';
 import { notFound, usePathname, useRouter, useSearchParams } from "next/navigation";
-import { trpc } from "@/trpc/client";
 import { getValidPage } from "@/lib/types/movieSorting";
 import Image from "next/image";
 import Link from "next/link";
@@ -30,6 +30,8 @@ function getPageItems(page: number, pageCount: number): (number | "…")[] {
 }
 
 export default function FollowersList({ username }: Props) {
+    const trpc = useTRPC();
+
     const router = useRouter();
 
     const pathname = usePathname();
@@ -44,10 +46,10 @@ export default function FollowersList({ username }: Props) {
         router.replace(`${pathname}?${params.toString()}`);
     };
 
-    const { data, isPending, isError, error, isPlaceholderData } = trpc.user.getFollowers.useQuery(
+    const { data, isPending, isError, error, isPlaceholderData } = useQuery(trpc.user.getFollowers.queryOptions(
         { username, page },
         { placeholderData: keepPreviousData }
-    );
+    ));
 
     if(isPending){
         return (
