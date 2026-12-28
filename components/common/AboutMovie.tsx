@@ -13,14 +13,10 @@ import type { Collection as CollectionType, Credits, MovieByIdPartial, MovieLogo
 type MovieTabsProps = {
     setActiveTab: (tab: TabKey) => void;
     movieDetails: MovieByIdPartial;
-    movieLogoPromise: Promise<MovieLogoPartial | null>;
-    movieCreditsPromise: Promise<Credits>;
-    movieVideosPromise: Promise<TMDBVideo[]>;
-    movieCollectionPromise: Promise<CollectionType> | null;
 };
 
 
-export default function AboutMovie({ setActiveTab, movieDetails, movieLogoPromise, movieCreditsPromise, movieVideosPromise, movieCollectionPromise }: MovieTabsProps) {
+export default function AboutMovie({ setActiveTab, movieDetails }: MovieTabsProps) {
 
     return (
         <>
@@ -52,14 +48,14 @@ export default function AboutMovie({ setActiveTab, movieDetails, movieLogoPromis
                     <Suspense fallback={
                         <></>
                     }>
-                        <CoreCrew movieCreditsPromise={movieCreditsPromise} />
+                        <CoreCrew />
                     </Suspense>
                 </div>
 
                 <Suspense fallback={
                     <div className='w-87.5 hidden md:block'></div>
                 }>
-                    <Logo movieLogoPromise={movieLogoPromise} movieTitle={movieDetails.title} />
+                    <Logo movieTitle={movieDetails.title} />
                 </Suspense>
             </div>
 
@@ -69,7 +65,7 @@ export default function AboutMovie({ setActiveTab, movieDetails, movieLogoPromis
                         <p className="text-center">Loading videos...</p>
                     </div>
                 }>
-                    <Videos movieVideosPromise={movieVideosPromise} />
+                    <Videos />
                 </Suspense>
             </div>
 
@@ -81,7 +77,7 @@ export default function AboutMovie({ setActiveTab, movieDetails, movieLogoPromis
                         <p className="">Loading core cast...</p>
                     </div>
                 }>
-                    <CoreCast movieCreditsPromise={movieCreditsPromise} />
+                    <CoreCast />
                 </Suspense>
                 <button onClick={() => setActiveTab("credits")} className="absolute bottom-4 right-10 md:right-25 border-b-2 text-sm md:text-base">Full Cast & Crew</button>
             </div>

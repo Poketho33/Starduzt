@@ -185,7 +185,7 @@ importers:
         version: 1.4.8
       '@neondatabase/auth':
         specifier: 0.7.0-beta
-        version: 0.7.0-beta(ef20f416691129629676ac28b0285c5a)
+        version: 0.7.0-beta(9b99d0fe2343f821e88e3fafc67cc00d)
       '@neondatabase/serverless':
         specifier: ^1.1.0
         version: 1.1.0
@@ -202,8 +202,11 @@ importers:
         specifier: ^4.3.3
         version: 4.3.3
       '@tanstack/react-query':
-        specifier: ^5.104.0
-        version: 5.104.0(react@19.3.0)
+        specifier: ^5.108.10
+        version: 5.108.10(@types/react@19.3.0)(react@19.3.0)
+      '@trpc/tanstack-react-query':
+        specifier: ^11.37.2
+        version: 11.37.2(@tanstack/react-query@5.108.10(@types/react@19.3.0)(react@19.3.0))(@trpc/client@11.37.2(@trpc/server@11.37.2(@types/ws@8.18.2)(next@16.4.6(@types/node@20.19.43)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(typescript@7.0.2))(typescript@7.0.2))(@trpc/server@11.37.2(@types/ws@8.18.2)(next@16.4.6(@types/node@20.19.43)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(typescript@7.0.2))(react@19.3.0)(typescript@7.0.2)
       '@vercel/blob':
         specifier: ^2.9.0
         version: 2.9.0
@@ -253,8 +256,8 @@ importers:
         specifier: ^0.2.0
         version: 0.2.0
       zod:
-        specifier: ^4.6.5
-        version: 4.6.5
+        specifier: ^4.6.7
+        version: 4.6.7
     devDependencies:
       '@eslint/eslintrc':
         specifier: ^3.3.7
@@ -263,17 +266,11 @@ importers:
         specifier: ^7.10.0
         version: 7.10.0
       '@trpc/client':
-        specifier: ^11.19.0
-        version: 11.19.0(@trpc/server@11.19.0(typescript@7.0.2))(typescript@7.0.2)
-      '@trpc/next':
-        specifier: ^11.19.0
-        version: 11.19.0(@tanstack/react-query@5.104.0(react@19.3.0))(@trpc/client@11.19.0(@trpc/server@11.19.0(typescript@7.0.2))(typescript@7.0.2))(@trpc/react-query@11.19.0(@tanstack/react-query@5.104.0(react@19.3.0))(@trpc/client@11.19.0(@trpc/server@11.19.0(typescript@7.0.2))(typescript@7.0.2))(@trpc/server@11.19.0(typescript@7.0.2))(react@19.3.0)(typescript@7.0.2))(@trpc/server@11.19.0(typescript@7.0.2))(next@16.4.6(@types/node@20.19.43)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(typescript@7.0.2)
-      '@trpc/react-query':
-        specifier: ^11.19.0
-        version: 11.19.0(@tanstack/react-query@5.104.0(react@19.3.0))(@trpc/client@11.19.0(@trpc/server@11.19.0(typescript@7.0.2))(typescript@7.0.2))(@trpc/server@11.19.0(typescript@7.0.2))(react@19.3.0)(typescript@7.0.2)
+        specifier: ^11.37.2
+        version: 11.37.2(@trpc/server@11.37.2(@types/ws@8.18.2)(next@16.4.6(@types/node@20.19.43)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(typescript@7.0.2))(typescript@7.0.2)
       '@trpc/server':
-        specifier: ^11.19.0
-        version: 11.19.0(typescript@7.0.2)
+        specifier: ^11.37.2
+        version: 11.37.2(@types/ws@8.18.2)(next@16.4.6(@types/node@20.19.43)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(typescript@7.0.2)
       '@types/node':
         specifier: ^20.19.43
         version: 20.19.43
@@ -294,7 +291,7 @@ importers:
         version: 3.10.2
       prisma:
         specifier: 8.0.1
-        version: 8.0.1(@effect/platform-bun@4.2.0(effect@4.2.0))(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.4.0))(@types/node@20.19.43)(@types/pg@8.20.4)(@types/react@19.3.0)(arktype@2.2.10)(magicast@0.5.5)(pg@8.22.0)(redis@6.4.0)(temporal-polyfill@1.0.9)(tsx@4.23.15)(typescript@7.0.2)(vite@8.3.2(@types/node@20.19.43)(esbuild@0.28.2)(jiti@1.21.7)(tsx@4.23.15)(yaml@2.9.1))(ws@8.22.0)(zod@4.6.5)
+        version: 8.0.1(@effect/platform-bun@4.2.0(effect@4.2.0))(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.4.0))(@types/node@20.19.43)(@types/pg@8.20.4)(@types/react@19.3.0)(arktype@2.2.10)(magicast@0.5.5)(pg@8.22.0)(redis@6.4.0)(temporal-polyfill@1.0.9)(tsx@4.23.15)(typescript@7.0.2)(vite@8.3.2(@types/node@20.19.43)(esbuild@0.28.2)(jiti@1.21.7)(tsx@4.23.15)(yaml@2.9.1))(ws@8.22.0)(zod@4.6.7)
       tsx:
         specifier: ^4.23.15
         version: 4.23.15
@@ -2778,13 +2775,17 @@ packages:
   '@tailwindcss/postcss@4.3.3':
     resolution: {integrity: sha512-JTSZZGQi1AyKirbLN3azmjVzef92tcX7h+iSqPdaeStyFpGpDlKvvpxeOE8njhbUanbRwr3z8DyzhICWnMtQeg==}
 
-  '@tanstack/query-core@5.104.0':
-    resolution: {integrity: sha512-JrC2r/JQlXt7khBSdUpsgxNvybzOg+aITa+ARRMlP2AFo93Y8vIqz077rp+e61mJetSZ0T6AJbwW1JHer1vrPQ==}
+  '@tanstack/query-core@5.108.10':
+    resolution: {integrity: sha512-/zvNRtTcdAwooC1zwUYbKBGS+/hEb2cBDqYK7fNjVIa4MiNlURN6LL4Eagb3ZQexJoIGcgSq8j2rW4SyFMFGEg==}
 
-  '@tanstack/react-query@5.104.0':
-    resolution: {integrity: sha512-e1TZmDCQnWIfiDVryIHeA6Idj+Lfx1hORLOhXS/l5wcgvtVD4yYqbTDl378sGQKIi2cSgb0TEMC9cKK8GGoJEw==}
+  '@tanstack/react-query@5.108.10':
+    resolution: {integrity: sha512-HkZpBMJxoi8ueAC2Zyz3QjcOIB6I0S6F2fkF07tH4M0SigD84rr+5VrIcavhfXgP9ihm67RE8WOiP53EpgzM6w==}
     peerDependencies:
+      '@types/react': ^18 || ^19
       react: ^18 || ^19
+    peerDependenciesMeta:
+      '@types/react':
+        optional: true
 
   '@tokenizer/token@0.3.0':
     resolution: {integrity: sha512-OvjF+z51L3ov0OyAU0duzsYuvO01PH7x4t6DJx+guahgTnBHkhJdG7soQeTSFLWN3efnHyibZ4Z8l2EuWwJN3A==}
@@ -2820,44 +2821,40 @@ packages:
     peerDependencies:
       react: '*'
 
-  '@trpc/client@11.19.0':
-    resolution: {integrity: sha512-0MKkPq6MejsKB5Opca1Rl22KVIaqo2+A1EiXyZ8EGUsl9TLrPdpGn+Usux20TZKFwnSC2+wI/WilqNJaP4ODfw==}
-    hasBin: true
+  '@trpc/client@11.37.2':
+    resolution: {integrity: sha512-OjypqhC9UFWAKAkZ0uLHNlnNti7bsClL0rJJb6YAz6igwLY1hWFhCxA81Cf/YIpLjy7L1MlpuwtW164UDxhrnA==}
     peerDependencies:
-      '@trpc/server': 11.19.0
+      '@trpc/server': 11.37.2
       typescript: '>=5.7.2'
 
-  '@trpc/next@11.19.0':
-    resolution: {integrity: sha512-6rSzxEm87zZP3XM4KZakhUTMFrrqs+eVV9zqyX5Xpu03s7VhXfvDYQ/ampnZ5NxL5wrvcl14jV2QYeJ6FSzBJw==}
-    hasBin: true
+  '@trpc/server@11.37.2':
+    resolution: {integrity: sha512-JiDQhI5lFWBf2x0uBEVFrKCLaaBGMSCBgM92SCOWH11SHcfw57Uh8GUpV9veYQ7r7y17lrIxOachtxE3kPZt5A==}
     peerDependencies:
-      '@tanstack/react-query': ^5.59.15
-      '@trpc/client': 11.19.0
-      '@trpc/react-query': 11.19.0
-      '@trpc/server': 11.19.0
+      '@types/aws-lambda': '*'
+      '@types/express': '*'
+      '@types/ws': '*'
+      fastify: '*'
       next: '*'
-      react: '>=16.8.0'
-      react-dom: '>=16.8.0'
       typescript: '>=5.7.2'
     peerDependenciesMeta:
-      '@tanstack/react-query':
+      '@types/aws-lambda':
         optional: true
-      '@trpc/react-query':
+      '@types/express':
+        optional: true
+      '@types/ws':
+        optional: true
+      fastify:
+        optional: true
+      next:
         optional: true
 
-  '@trpc/react-query@11.19.0':
-    resolution: {integrity: sha512-TrqZBa/6weXX27mf0P2dMCI65duqO3B/wf9BkP1MezUWSUg7SRGJrIv6K8vjgjeHdafFBI1mmcqPEYXHF4AlVQ==}
+  '@trpc/tanstack-react-query@11.37.2':
+    resolution: {integrity: sha512-s6gHbiGfq9Sj/l1OVeRw1WT0YASRC90oHW5Gx/TS+2R3Xv8OI0syMjfR35oyCsZm7V04ur64r+7ArAaKuI0d2A==}
     peerDependencies:
-      '@tanstack/react-query': ^5.80.3
-      '@trpc/client': 11.19.0
-      '@trpc/server': 11.19.0
+      '@tanstack/react-query': ^5.106.0
+      '@trpc/client': 11.37.2
+      '@trpc/server': 11.37.2
       react: '>=18.2.0'
-      typescript: '>=5.7.2'
-
-  '@trpc/server@11.19.0':
-    resolution: {integrity: sha512-7C1goiDurz82yFKtZUbEzjXd0Rg/jyisaIZQhdvus+1l7E6mwcEYZXjZ1US/HF8kOyz1LERL8UN3bcboJtjcyQ==}
-    hasBin: true
-    peerDependencies:
       typescript: '>=5.7.2'
 
   '@turbo/darwin-64@2.11.6':
@@ -6545,8 +6542,8 @@ packages:
   zod@4.5.4:
     resolution: {integrity: sha512-sC95tT5iHHH9gtpj6A81kh+NEaRAUFN+qlUPDUbRfOMvNf5QCBqsb3WgvnpVtK5Y+4UfA6KqufotuTvMGiTlsA==}
 
-  zod@4.6.5:
-    resolution: {integrity: sha512-v5l/aFXZQeai4awLbOpSoHecE9UiMrnfx75tEXLjNonXVARxQ5mOeipTjROUchszUNCqnE+hqAMujRsRHsut2Q==}
+  zod@4.6.7:
+    resolution: {integrity: sha512-g8W2D2kU6a8untc053fX1uVBKzM7yqAxW/3zwk83+6RyF2+SKOuV+c0wBDhUwzV1PaGapmZH+rmcUzPf+3CGwg==}
 
 snapshots:
 
@@ -6583,13 +6580,13 @@ snapshots:
       '@babel/helper-string-parser': 7.29.7
       '@babel/helper-validator-identifier': 7.29.7
 
-  '@better-auth/api-key@1.7.7(@better-auth/core@1.7.6(@better-auth/utils@0.4.2)(@better-fetch/fetch@1.3.2)(better-call@1.4.0(zod@4.5.4))(jose@6.2.5)(kysely@0.29.6)(nanostores@1.5.4))(@better-auth/utils@0.4.2)(better-auth@1.7.6(mysql2@3.26.1(@types/node@20.19.43))(next@16.4.6(@types/node@20.19.43)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(pg@8.22.0)(prisma@8.0.1(@effect/platform-bun@4.2.0(effect@4.2.0))(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.4.0))(@types/node@20.19.43)(@types/pg@8.20.4)(@types/react@19.3.0)(arktype@2.2.10)(magicast@0.5.5)(pg@8.22.0)(redis@6.4.0)(temporal-polyfill@1.0.9)(tsx@4.23.15)(typescript@7.0.2)(vite@8.3.2(@types/node@20.19.43)(esbuild@0.28.2)(jiti@1.21.7)(tsx@4.23.15)(yaml@2.9.1))(ws@8.22.0)(zod@4.6.5))(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(vitest@5.0.3(@types/node@20.19.43)(vite@8.3.2(@types/node@20.19.43)(esbuild@0.28.2)(jiti@1.21.7)(tsx@4.23.15)(yaml@2.9.1))))(better-call@2.0.2(zod@4.5.4))':
+  '@better-auth/api-key@1.7.7(@better-auth/core@1.7.6(@better-auth/utils@0.4.2)(@better-fetch/fetch@1.3.2)(better-call@1.4.0(zod@4.5.4))(jose@6.2.5)(kysely@0.29.6)(nanostores@1.5.4))(@better-auth/utils@0.4.2)(better-auth@1.7.6(mysql2@3.26.1(@types/node@20.19.43))(next@16.4.6(@types/node@20.19.43)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(pg@8.22.0)(prisma@8.0.1(@effect/platform-bun@4.2.0(effect@4.2.0))(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.4.0))(@types/node@20.19.43)(@types/pg@8.20.4)(@types/react@19.3.0)(arktype@2.2.10)(magicast@0.5.5)(pg@8.22.0)(redis@6.4.0)(temporal-polyfill@1.0.9)(tsx@4.23.15)(typescript@7.0.2)(vite@8.3.2(@types/node@20.19.43)(esbuild@0.28.2)(jiti@1.21.7)(tsx@4.23.15)(yaml@2.9.1))(ws@8.22.0)(zod@4.6.7))(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(vitest@5.0.3(@types/node@20.19.43)(vite@8.3.2(@types/node@20.19.43)(esbuild@0.28.2)(jiti@1.21.7)(tsx@4.23.15)(yaml@2.9.1))))(better-call@2.0.2(zod@4.5.4))':
     dependencies:
       '@better-auth/core': 1.7.6(@better-auth/utils@0.4.2)(@better-fetch/fetch@1.3.2)(better-call@1.4.0(zod@4.5.4))(jose@6.2.5)(kysely@0.29.6)(nanostores@1.5.4)
       '@better-auth/utils': 0.4.2
-      better-auth: 1.7.6(mysql2@3.26.1(@types/node@20.19.43))(next@16.4.6(@types/node@20.19.43)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(pg@8.22.0)(prisma@8.0.1(@effect/platform-bun@4.2.0(effect@4.2.0))(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.4.0))(@types/node@20.19.43)(@types/pg@8.20.4)(@types/react@19.3.0)(arktype@2.2.10)(magicast@0.5.5)(pg@8.22.0)(redis@6.4.0)(temporal-polyfill@1.0.9)(tsx@4.23.15)(typescript@7.0.2)(vite@8.3.2(@types/node@20.19.43)(esbuild@0.28.2)(jiti@1.21.7)(tsx@4.23.15)(yaml@2.9.1))(ws@8.22.0)(zod@4.6.5))(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(vitest@5.0.3(@types/node@20.19.43)(vite@8.3.2(@types/node@20.19.43)(esbuild@0.28.2)(jiti@1.21.7)(tsx@4.23.15)(yaml@2.9.1)))
+      better-auth: 1.7.6(mysql2@3.26.1(@types/node@20.19.43))(next@16.4.6(@types/node@20.19.43)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(pg@8.22.0)(prisma@8.0.1(@effect/platform-bun@4.2.0(effect@4.2.0))(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.4.0))(@types/node@20.19.43)(@types/pg@8.20.4)(@types/react@19.3.0)(arktype@2.2.10)(magicast@0.5.5)(pg@8.22.0)(redis@6.4.0)(temporal-polyfill@1.0.9)(tsx@4.23.15)(typescript@7.0.2)(vite@8.3.2(@types/node@20.19.43)(esbuild@0.28.2)(jiti@1.21.7)(tsx@4.23.15)(yaml@2.9.1))(ws@8.22.0)(zod@4.6.7))(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(vitest@5.0.3(@types/node@20.19.43)(vite@8.3.2(@types/node@20.19.43)(esbuild@0.28.2)(jiti@1.21.7)(tsx@4.23.15)(yaml@2.9.1)))
       better-call: 2.0.2(zod@4.5.4)
-      zod: 4.6.5
+      zod: 4.6.7
 
   '@better-auth/core@1.7.6(@better-auth/utils@0.4.2)(@better-fetch/fetch@1.3.2)(better-call@1.4.0(zod@4.5.4))(jose@6.2.5)(kysely@0.29.6)(nanostores@1.5.4)':
     dependencies:
@@ -6601,7 +6598,7 @@ snapshots:
       jose: 6.2.5
       kysely: 0.29.6
       nanostores: 1.5.4
-      zod: 4.6.5
+      zod: 4.6.7
 
   '@better-auth/drizzle-adapter@1.7.6(@better-auth/core@1.7.6(@better-auth/utils@0.4.2)(@better-fetch/fetch@1.3.2)(better-call@1.4.0(zod@4.5.4))(jose@6.2.5)(kysely@0.29.6)(nanostores@1.5.4))(@better-auth/utils@0.4.2)':
     dependencies:
@@ -6625,34 +6622,34 @@ snapshots:
       '@better-auth/core': 1.7.6(@better-auth/utils@0.4.2)(@better-fetch/fetch@1.3.2)(better-call@1.4.0(zod@4.5.4))(jose@6.2.5)(kysely@0.29.6)(nanostores@1.5.4)
       '@better-auth/utils': 0.4.2
 
-  '@better-auth/oauth-provider@1.7.6(@better-auth/core@1.7.6(@better-auth/utils@0.4.2)(@better-fetch/fetch@1.3.2)(better-call@1.4.0(zod@4.5.4))(jose@6.2.5)(kysely@0.29.6)(nanostores@1.5.4))(@better-auth/utils@0.4.2)(@better-fetch/fetch@1.3.2)(better-auth@1.7.6(mysql2@3.26.1(@types/node@20.19.43))(next@16.4.6(@types/node@20.19.43)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(pg@8.22.0)(prisma@8.0.1(@effect/platform-bun@4.2.0(effect@4.2.0))(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.4.0))(@types/node@20.19.43)(@types/pg@8.20.4)(@types/react@19.3.0)(arktype@2.2.10)(magicast@0.5.5)(pg@8.22.0)(redis@6.4.0)(temporal-polyfill@1.0.9)(tsx@4.23.15)(typescript@7.0.2)(vite@8.3.2(@types/node@20.19.43)(esbuild@0.28.2)(jiti@1.21.7)(tsx@4.23.15)(yaml@2.9.1))(ws@8.22.0)(zod@4.6.5))(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(vitest@5.0.3(@types/node@20.19.43)(vite@8.3.2(@types/node@20.19.43)(esbuild@0.28.2)(jiti@1.21.7)(tsx@4.23.15)(yaml@2.9.1))))(better-call@1.4.0(zod@4.5.4))':
+  '@better-auth/oauth-provider@1.7.6(@better-auth/core@1.7.6(@better-auth/utils@0.4.2)(@better-fetch/fetch@1.3.2)(better-call@1.4.0(zod@4.5.4))(jose@6.2.5)(kysely@0.29.6)(nanostores@1.5.4))(@better-auth/utils@0.4.2)(@better-fetch/fetch@1.3.2)(better-auth@1.7.6(mysql2@3.26.1(@types/node@20.19.43))(next@16.4.6(@types/node@20.19.43)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(pg@8.22.0)(prisma@8.0.1(@effect/platform-bun@4.2.0(effect@4.2.0))(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.4.0))(@types/node@20.19.43)(@types/pg@8.20.4)(@types/react@19.3.0)(arktype@2.2.10)(magicast@0.5.5)(pg@8.22.0)(redis@6.4.0)(temporal-polyfill@1.0.9)(tsx@4.23.15)(typescript@7.0.2)(vite@8.3.2(@types/node@20.19.43)(esbuild@0.28.2)(jiti@1.21.7)(tsx@4.23.15)(yaml@2.9.1))(ws@8.22.0)(zod@4.6.7))(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(vitest@5.0.3(@types/node@20.19.43)(vite@8.3.2(@types/node@20.19.43)(esbuild@0.28.2)(jiti@1.21.7)(tsx@4.23.15)(yaml@2.9.1))))(better-call@1.4.0(zod@4.5.4))':
     dependencies:
       '@better-auth/core': 1.7.6(@better-auth/utils@0.4.2)(@better-fetch/fetch@1.3.2)(better-call@1.4.0(zod@4.5.4))(jose@6.2.5)(kysely@0.29.6)(nanostores@1.5.4)
       '@better-auth/utils': 0.4.2
       '@better-fetch/fetch': 1.3.2
-      better-auth: 1.7.6(mysql2@3.26.1(@types/node@20.19.43))(next@16.4.6(@types/node@20.19.43)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(pg@8.22.0)(prisma@8.0.1(@effect/platform-bun@4.2.0(effect@4.2.0))(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.4.0))(@types/node@20.19.43)(@types/pg@8.20.4)(@types/react@19.3.0)(arktype@2.2.10)(magicast@0.5.5)(pg@8.22.0)(redis@6.4.0)(temporal-polyfill@1.0.9)(tsx@4.23.15)(typescript@7.0.2)(vite@8.3.2(@types/node@20.19.43)(esbuild@0.28.2)(jiti@1.21.7)(tsx@4.23.15)(yaml@2.9.1))(ws@8.22.0)(zod@4.6.5))(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(vitest@5.0.3(@types/node@20.19.43)(vite@8.3.2(@types/node@20.19.43)(esbuild@0.28.2)(jiti@1.21.7)(tsx@4.23.15)(yaml@2.9.1)))
+      better-auth: 1.7.6(mysql2@3.26.1(@types/node@20.19.43))(next@16.4.6(@types/node@20.19.43)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(pg@8.22.0)(prisma@8.0.1(@effect/platform-bun@4.2.0(effect@4.2.0))(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.4.0))(@types/node@20.19.43)(@types/pg@8.20.4)(@types/react@19.3.0)(arktype@2.2.10)(magicast@0.5.5)(pg@8.22.0)(redis@6.4.0)(temporal-polyfill@1.0.9)(tsx@4.23.15)(typescript@7.0.2)(vite@8.3.2(@types/node@20.19.43)(esbuild@0.28.2)(jiti@1.21.7)(tsx@4.23.15)(yaml@2.9.1))(ws@8.22.0)(zod@4.6.7))(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(vitest@5.0.3(@types/node@20.19.43)(vite@8.3.2(@types/node@20.19.43)(esbuild@0.28.2)(jiti@1.21.7)(tsx@4.23.15)(yaml@2.9.1)))
       better-call: 1.4.0(zod@4.5.4)
       jose: 6.2.5
-      zod: 4.6.5
+      zod: 4.6.7
 
-  '@better-auth/passkey@1.7.6(@better-auth/core@1.7.6(@better-auth/utils@0.4.2)(@better-fetch/fetch@1.3.2)(better-call@1.4.0(zod@4.5.4))(jose@6.2.5)(kysely@0.29.6)(nanostores@1.5.4))(@better-auth/utils@0.4.2)(@better-fetch/fetch@1.3.2)(better-auth@1.7.6(mysql2@3.26.1(@types/node@20.19.43))(next@16.4.6(@types/node@20.19.43)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(pg@8.22.0)(prisma@8.0.1(@effect/platform-bun@4.2.0(effect@4.2.0))(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.4.0))(@types/node@20.19.43)(@types/pg@8.20.4)(@types/react@19.3.0)(arktype@2.2.10)(magicast@0.5.5)(pg@8.22.0)(redis@6.4.0)(temporal-polyfill@1.0.9)(tsx@4.23.15)(typescript@7.0.2)(vite@8.3.2(@types/node@20.19.43)(esbuild@0.28.2)(jiti@1.21.7)(tsx@4.23.15)(yaml@2.9.1))(ws@8.22.0)(zod@4.6.5))(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(vitest@5.0.3(@types/node@20.19.43)(vite@8.3.2(@types/node@20.19.43)(esbuild@0.28.2)(jiti@1.21.7)(tsx@4.23.15)(yaml@2.9.1))))(better-call@1.4.0(zod@4.5.4))(nanostores@1.5.4)':
+  '@better-auth/passkey@1.7.6(@better-auth/core@1.7.6(@better-auth/utils@0.4.2)(@better-fetch/fetch@1.3.2)(better-call@1.4.0(zod@4.5.4))(jose@6.2.5)(kysely@0.29.6)(nanostores@1.5.4))(@better-auth/utils@0.4.2)(@better-fetch/fetch@1.3.2)(better-auth@1.7.6(mysql2@3.26.1(@types/node@20.19.43))(next@16.4.6(@types/node@20.19.43)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(pg@8.22.0)(prisma@8.0.1(@effect/platform-bun@4.2.0(effect@4.2.0))(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.4.0))(@types/node@20.19.43)(@types/pg@8.20.4)(@types/react@19.3.0)(arktype@2.2.10)(magicast@0.5.5)(pg@8.22.0)(redis@6.4.0)(temporal-polyfill@1.0.9)(tsx@4.23.15)(typescript@7.0.2)(vite@8.3.2(@types/node@20.19.43)(esbuild@0.28.2)(jiti@1.21.7)(tsx@4.23.15)(yaml@2.9.1))(ws@8.22.0)(zod@4.6.7))(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(vitest@5.0.3(@types/node@20.19.43)(vite@8.3.2(@types/node@20.19.43)(esbuild@0.28.2)(jiti@1.21.7)(tsx@4.23.15)(yaml@2.9.1))))(better-call@1.4.0(zod@4.5.4))(nanostores@1.5.4)':
     dependencies:
       '@better-auth/core': 1.7.6(@better-auth/utils@0.4.2)(@better-fetch/fetch@1.3.2)(better-call@1.4.0(zod@4.5.4))(jose@6.2.5)(kysely@0.29.6)(nanostores@1.5.4)
       '@better-auth/utils': 0.4.2
       '@better-fetch/fetch': 1.3.2
       '@simplewebauthn/browser': 13.3.0
       '@simplewebauthn/server': 13.3.3
-      better-auth: 1.7.6(mysql2@3.26.1(@types/node@20.19.43))(next@16.4.6(@types/node@20.19.43)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(pg@8.22.0)(prisma@8.0.1(@effect/platform-bun@4.2.0(effect@4.2.0))(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.4.0))(@types/node@20.19.43)(@types/pg@8.20.4)(@types/react@19.3.0)(arktype@2.2.10)(magicast@0.5.5)(pg@8.22.0)(redis@6.4.0)(temporal-polyfill@1.0.9)(tsx@4.23.15)(typescript@7.0.2)(vite@8.3.2(@types/node@20.19.43)(esbuild@0.28.2)(jiti@1.21.7)(tsx@4.23.15)(yaml@2.9.1))(ws@8.22.0)(zod@4.6.5))(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(vitest@5.0.3(@types/node@20.19.43)(vite@8.3.2(@types/node@20.19.43)(esbuild@0.28.2)(jiti@1.21.7)(tsx@4.23.15)(yaml@2.9.1)))
+      better-auth: 1.7.6(mysql2@3.26.1(@types/node@20.19.43))(next@16.4.6(@types/node@20.19.43)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(pg@8.22.0)(prisma@8.0.1(@effect/platform-bun@4.2.0(effect@4.2.0))(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.4.0))(@types/node@20.19.43)(@types/pg@8.20.4)(@types/react@19.3.0)(arktype@2.2.10)(magicast@0.5.5)(pg@8.22.0)(redis@6.4.0)(temporal-polyfill@1.0.9)(tsx@4.23.15)(typescript@7.0.2)(vite@8.3.2(@types/node@20.19.43)(esbuild@0.28.2)(jiti@1.21.7)(tsx@4.23.15)(yaml@2.9.1))(ws@8.22.0)(zod@4.6.7))(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(vitest@5.0.3(@types/node@20.19.43)(vite@8.3.2(@types/node@20.19.43)(esbuild@0.28.2)(jiti@1.21.7)(tsx@4.23.15)(yaml@2.9.1)))
       better-call: 1.4.0(zod@4.5.4)
       nanostores: 1.5.4
-      zod: 4.6.5
+      zod: 4.6.7
 
-  '@better-auth/prisma-adapter@1.7.6(@better-auth/core@1.7.6(@better-auth/utils@0.4.2)(@better-fetch/fetch@1.3.2)(better-call@1.4.0(zod@4.5.4))(jose@6.2.5)(kysely@0.29.6)(nanostores@1.5.4))(@better-auth/utils@0.4.2)(prisma@8.0.1(@effect/platform-bun@4.2.0(effect@4.2.0))(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.4.0))(@types/node@20.19.43)(@types/pg@8.20.4)(@types/react@19.3.0)(arktype@2.2.10)(magicast@0.5.5)(pg@8.22.0)(redis@6.4.0)(temporal-polyfill@1.0.9)(tsx@4.23.15)(typescript@7.0.2)(vite@8.3.2(@types/node@20.19.43)(esbuild@0.28.2)(jiti@1.21.7)(tsx@4.23.15)(yaml@2.9.1))(ws@8.22.0)(zod@4.6.5))':
+  '@better-auth/prisma-adapter@1.7.6(@better-auth/core@1.7.6(@better-auth/utils@0.4.2)(@better-fetch/fetch@1.3.2)(better-call@1.4.0(zod@4.5.4))(jose@6.2.5)(kysely@0.29.6)(nanostores@1.5.4))(@better-auth/utils@0.4.2)(prisma@8.0.1(@effect/platform-bun@4.2.0(effect@4.2.0))(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.4.0))(@types/node@20.19.43)(@types/pg@8.20.4)(@types/react@19.3.0)(arktype@2.2.10)(magicast@0.5.5)(pg@8.22.0)(redis@6.4.0)(temporal-polyfill@1.0.9)(tsx@4.23.15)(typescript@7.0.2)(vite@8.3.2(@types/node@20.19.43)(esbuild@0.28.2)(jiti@1.21.7)(tsx@4.23.15)(yaml@2.9.1))(ws@8.22.0)(zod@4.6.7))':
     dependencies:
       '@better-auth/core': 1.7.6(@better-auth/utils@0.4.2)(@better-fetch/fetch@1.3.2)(better-call@1.4.0(zod@4.5.4))(jose@6.2.5)(kysely@0.29.6)(nanostores@1.5.4)
       '@better-auth/utils': 0.4.2
     optionalDependencies:
-      prisma: 8.0.1(@effect/platform-bun@4.2.0(effect@4.2.0))(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.4.0))(@types/node@20.19.43)(@types/pg@8.20.4)(@types/react@19.3.0)(arktype@2.2.10)(magicast@0.5.5)(pg@8.22.0)(redis@6.4.0)(temporal-polyfill@1.0.9)(tsx@4.23.15)(typescript@7.0.2)(vite@8.3.2(@types/node@20.19.43)(esbuild@0.28.2)(jiti@1.21.7)(tsx@4.23.15)(yaml@2.9.1))(ws@8.22.0)(zod@4.6.5)
+      prisma: 8.0.1(@effect/platform-bun@4.2.0(effect@4.2.0))(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.4.0))(@types/node@20.19.43)(@types/pg@8.20.4)(@types/react@19.3.0)(arktype@2.2.10)(magicast@0.5.5)(pg@8.22.0)(redis@6.4.0)(temporal-polyfill@1.0.9)(tsx@4.23.15)(typescript@7.0.2)(vite@8.3.2(@types/node@20.19.43)(esbuild@0.28.2)(jiti@1.21.7)(tsx@4.23.15)(yaml@2.9.1))(ws@8.22.0)(zod@4.6.7)
 
   '@better-auth/telemetry@1.7.6(@better-auth/core@1.7.6(@better-auth/utils@0.4.2)(@better-fetch/fetch@1.3.2)(better-call@1.4.0(zod@4.5.4))(jose@6.2.5)(kysely@0.29.6)(nanostores@1.5.4))(@better-auth/utils@0.4.2)(@better-fetch/fetch@1.3.2)':
     dependencies:
@@ -6728,21 +6725,21 @@ snapshots:
       fast-wrap-ansi: 0.2.2
       sisteransi: 1.0.5
 
-  '@daveyplate/better-auth-tanstack@1.3.6(@tanstack/query-core@5.104.0)(@tanstack/react-query@5.104.0(react@19.3.0))(better-auth@1.7.6(mysql2@3.26.1(@types/node@20.19.43))(next@16.4.6(@types/node@20.19.43)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(pg@8.22.0)(prisma@8.0.1(@effect/platform-bun@4.2.0(effect@4.2.0))(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.4.0))(@types/node@20.19.43)(@types/pg@8.20.4)(@types/react@19.3.0)(arktype@2.2.10)(magicast@0.5.5)(pg@8.22.0)(redis@6.4.0)(temporal-polyfill@1.0.9)(tsx@4.23.15)(typescript@7.0.2)(vite@8.3.2(@types/node@20.19.43)(esbuild@0.28.2)(jiti@1.21.7)(tsx@4.23.15)(yaml@2.9.1))(ws@8.22.0)(zod@4.6.5))(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(vitest@5.0.3(@types/node@20.19.43)(vite@8.3.2(@types/node@20.19.43)(esbuild@0.28.2)(jiti@1.21.7)(tsx@4.23.15)(yaml@2.9.1))))(react-dom@19.3.0(react@19.3.0))(react@19.3.0)':
+  '@daveyplate/better-auth-tanstack@1.3.6(@tanstack/query-core@5.108.10)(@tanstack/react-query@5.108.10(@types/react@19.3.0)(react@19.3.0))(better-auth@1.7.6(mysql2@3.26.1(@types/node@20.19.43))(next@16.4.6(@types/node@20.19.43)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(pg@8.22.0)(prisma@8.0.1(@effect/platform-bun@4.2.0(effect@4.2.0))(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.4.0))(@types/node@20.19.43)(@types/pg@8.20.4)(@types/react@19.3.0)(arktype@2.2.10)(magicast@0.5.5)(pg@8.22.0)(redis@6.4.0)(temporal-polyfill@1.0.9)(tsx@4.23.15)(typescript@7.0.2)(vite@8.3.2(@types/node@20.19.43)(esbuild@0.28.2)(jiti@1.21.7)(tsx@4.23.15)(yaml@2.9.1))(ws@8.22.0)(zod@4.6.7))(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(vitest@5.0.3(@types/node@20.19.43)(vite@8.3.2(@types/node@20.19.43)(esbuild@0.28.2)(jiti@1.21.7)(tsx@4.23.15)(yaml@2.9.1))))(react-dom@19.3.0(react@19.3.0))(react@19.3.0)':
     dependencies:
-      '@tanstack/query-core': 5.104.0
-      '@tanstack/react-query': 5.104.0(react@19.3.0)
-      better-auth: 1.7.6(mysql2@3.26.1(@types/node@20.19.43))(next@16.4.6(@types/node@20.19.43)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(pg@8.22.0)(prisma@8.0.1(@effect/platform-bun@4.2.0(effect@4.2.0))(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.4.0))(@types/node@20.19.43)(@types/pg@8.20.4)(@types/react@19.3.0)(arktype@2.2.10)(magicast@0.5.5)(pg@8.22.0)(redis@6.4.0)(temporal-polyfill@1.0.9)(tsx@4.23.15)(typescript@7.0.2)(vite@8.3.2(@types/node@20.19.43)(esbuild@0.28.2)(jiti@1.21.7)(tsx@4.23.15)(yaml@2.9.1))(ws@8.22.0)(zod@4.6.5))(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(vitest@5.0.3(@types/node@20.19.43)(vite@8.3.2(@types/node@20.19.43)(esbuild@0.28.2)(jiti@1.21.7)(tsx@4.23.15)(yaml@2.9.1)))
+      '@tanstack/query-core': 5.108.10
+      '@tanstack/react-query': 5.108.10(@types/react@19.3.0)(react@19.3.0)
+      better-auth: 1.7.6(mysql2@3.26.1(@types/node@20.19.43))(next@16.4.6(@types/node@20.19.43)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(pg@8.22.0)(prisma@8.0.1(@effect/platform-bun@4.2.0(effect@4.2.0))(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.4.0))(@types/node@20.19.43)(@types/pg@8.20.4)(@types/react@19.3.0)(arktype@2.2.10)(magicast@0.5.5)(pg@8.22.0)(redis@6.4.0)(temporal-polyfill@1.0.9)(tsx@4.23.15)(typescript@7.0.2)(vite@8.3.2(@types/node@20.19.43)(esbuild@0.28.2)(jiti@1.21.7)(tsx@4.23.15)(yaml@2.9.1))(ws@8.22.0)(zod@4.6.7))(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(vitest@5.0.3(@types/node@20.19.43)(vite@8.3.2(@types/node@20.19.43)(esbuild@0.28.2)(jiti@1.21.7)(tsx@4.23.15)(yaml@2.9.1)))
       react: 19.3.0
       react-dom: 19.3.0(react@19.3.0)
 
-  '@daveyplate/better-auth-ui@3.4.0(a186dea54ae80b853f0c358079336170)':
+  '@daveyplate/better-auth-ui@3.4.0(e001fa37ef806c469857e8e17f4ff4b8)':
     dependencies:
-      '@better-auth/api-key': 1.7.7(@better-auth/core@1.7.6(@better-auth/utils@0.4.2)(@better-fetch/fetch@1.3.2)(better-call@1.4.0(zod@4.5.4))(jose@6.2.5)(kysely@0.29.6)(nanostores@1.5.4))(@better-auth/utils@0.4.2)(better-auth@1.7.6(mysql2@3.26.1(@types/node@20.19.43))(next@16.4.6(@types/node@20.19.43)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(pg@8.22.0)(prisma@8.0.1(@effect/platform-bun@4.2.0(effect@4.2.0))(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.4.0))(@types/node@20.19.43)(@types/pg@8.20.4)(@types/react@19.3.0)(arktype@2.2.10)(magicast@0.5.5)(pg@8.22.0)(redis@6.4.0)(temporal-polyfill@1.0.9)(tsx@4.23.15)(typescript@7.0.2)(vite@8.3.2(@types/node@20.19.43)(esbuild@0.28.2)(jiti@1.21.7)(tsx@4.23.15)(yaml@2.9.1))(ws@8.22.0)(zod@4.6.5))(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(vitest@5.0.3(@types/node@20.19.43)(vite@8.3.2(@types/node@20.19.43)(esbuild@0.28.2)(jiti@1.21.7)(tsx@4.23.15)(yaml@2.9.1))))(better-call@2.0.2(zod@4.5.4))
-      '@better-auth/passkey': 1.7.6(@better-auth/core@1.7.6(@better-auth/utils@0.4.2)(@better-fetch/fetch@1.3.2)(better-call@1.4.0(zod@4.5.4))(jose@6.2.5)(kysely@0.29.6)(nanostores@1.5.4))(@better-auth/utils@0.4.2)(@better-fetch/fetch@1.3.2)(better-auth@1.7.6(mysql2@3.26.1(@types/node@20.19.43))(next@16.4.6(@types/node@20.19.43)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(pg@8.22.0)(prisma@8.0.1(@effect/platform-bun@4.2.0(effect@4.2.0))(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.4.0))(@types/node@20.19.43)(@types/pg@8.20.4)(@types/react@19.3.0)(arktype@2.2.10)(magicast@0.5.5)(pg@8.22.0)(redis@6.4.0)(temporal-polyfill@1.0.9)(tsx@4.23.15)(typescript@7.0.2)(vite@8.3.2(@types/node@20.19.43)(esbuild@0.28.2)(jiti@1.21.7)(tsx@4.23.15)(yaml@2.9.1))(ws@8.22.0)(zod@4.6.5))(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(vitest@5.0.3(@types/node@20.19.43)(vite@8.3.2(@types/node@20.19.43)(esbuild@0.28.2)(jiti@1.21.7)(tsx@4.23.15)(yaml@2.9.1))))(better-call@1.4.0(zod@4.5.4))(nanostores@1.5.4)
+      '@better-auth/api-key': 1.7.7(@better-auth/core@1.7.6(@better-auth/utils@0.4.2)(@better-fetch/fetch@1.3.2)(better-call@1.4.0(zod@4.5.4))(jose@6.2.5)(kysely@0.29.6)(nanostores@1.5.4))(@better-auth/utils@0.4.2)(better-auth@1.7.6(mysql2@3.26.1(@types/node@20.19.43))(next@16.4.6(@types/node@20.19.43)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(pg@8.22.0)(prisma@8.0.1(@effect/platform-bun@4.2.0(effect@4.2.0))(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.4.0))(@types/node@20.19.43)(@types/pg@8.20.4)(@types/react@19.3.0)(arktype@2.2.10)(magicast@0.5.5)(pg@8.22.0)(redis@6.4.0)(temporal-polyfill@1.0.9)(tsx@4.23.15)(typescript@7.0.2)(vite@8.3.2(@types/node@20.19.43)(esbuild@0.28.2)(jiti@1.21.7)(tsx@4.23.15)(yaml@2.9.1))(ws@8.22.0)(zod@4.6.7))(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(vitest@5.0.3(@types/node@20.19.43)(vite@8.3.2(@types/node@20.19.43)(esbuild@0.28.2)(jiti@1.21.7)(tsx@4.23.15)(yaml@2.9.1))))(better-call@2.0.2(zod@4.5.4))
+      '@better-auth/passkey': 1.7.6(@better-auth/core@1.7.6(@better-auth/utils@0.4.2)(@better-fetch/fetch@1.3.2)(better-call@1.4.0(zod@4.5.4))(jose@6.2.5)(kysely@0.29.6)(nanostores@1.5.4))(@better-auth/utils@0.4.2)(@better-fetch/fetch@1.3.2)(better-auth@1.7.6(mysql2@3.26.1(@types/node@20.19.43))(next@16.4.6(@types/node@20.19.43)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(pg@8.22.0)(prisma@8.0.1(@effect/platform-bun@4.2.0(effect@4.2.0))(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.4.0))(@types/node@20.19.43)(@types/pg@8.20.4)(@types/react@19.3.0)(arktype@2.2.10)(magicast@0.5.5)(pg@8.22.0)(redis@6.4.0)(temporal-polyfill@1.0.9)(tsx@4.23.15)(typescript@7.0.2)(vite@8.3.2(@types/node@20.19.43)(esbuild@0.28.2)(jiti@1.21.7)(tsx@4.23.15)(yaml@2.9.1))(ws@8.22.0)(zod@4.6.7))(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(vitest@5.0.3(@types/node@20.19.43)(vite@8.3.2(@types/node@20.19.43)(esbuild@0.28.2)(jiti@1.21.7)(tsx@4.23.15)(yaml@2.9.1))))(better-call@1.4.0(zod@4.5.4))(nanostores@1.5.4)
       '@better-fetch/fetch': 1.3.1
       '@captchafox/react': 1.13.0(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
-      '@daveyplate/better-auth-tanstack': 1.3.6(@tanstack/query-core@5.104.0)(@tanstack/react-query@5.104.0(react@19.3.0))(better-auth@1.7.6(mysql2@3.26.1(@types/node@20.19.43))(next@16.4.6(@types/node@20.19.43)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(pg@8.22.0)(prisma@8.0.1(@effect/platform-bun@4.2.0(effect@4.2.0))(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.4.0))(@types/node@20.19.43)(@types/pg@8.20.4)(@types/react@19.3.0)(arktype@2.2.10)(magicast@0.5.5)(pg@8.22.0)(redis@6.4.0)(temporal-polyfill@1.0.9)(tsx@4.23.15)(typescript@7.0.2)(vite@8.3.2(@types/node@20.19.43)(esbuild@0.28.2)(jiti@1.21.7)(tsx@4.23.15)(yaml@2.9.1))(ws@8.22.0)(zod@4.6.5))(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(vitest@5.0.3(@types/node@20.19.43)(vite@8.3.2(@types/node@20.19.43)(esbuild@0.28.2)(jiti@1.21.7)(tsx@4.23.15)(yaml@2.9.1))))(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
+      '@daveyplate/better-auth-tanstack': 1.3.6(@tanstack/query-core@5.108.10)(@tanstack/react-query@5.108.10(@types/react@19.3.0)(react@19.3.0))(better-auth@1.7.6(mysql2@3.26.1(@types/node@20.19.43))(next@16.4.6(@types/node@20.19.43)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(pg@8.22.0)(prisma@8.0.1(@effect/platform-bun@4.2.0(effect@4.2.0))(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.4.0))(@types/node@20.19.43)(@types/pg@8.20.4)(@types/react@19.3.0)(arktype@2.2.10)(magicast@0.5.5)(pg@8.22.0)(redis@6.4.0)(temporal-polyfill@1.0.9)(tsx@4.23.15)(typescript@7.0.2)(vite@8.3.2(@types/node@20.19.43)(esbuild@0.28.2)(jiti@1.21.7)(tsx@4.23.15)(yaml@2.9.1))(ws@8.22.0)(zod@4.6.7))(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(vitest@5.0.3(@types/node@20.19.43)(vite@8.3.2(@types/node@20.19.43)(esbuild@0.28.2)(jiti@1.21.7)(tsx@4.23.15)(yaml@2.9.1))))(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
       '@hcaptcha/react-hcaptcha': 2.2.0
       '@hookform/resolvers': 5.9.1(@standard-schema/spec@1.1.0)(ajv@8.20.0)(arktype@2.2.10)(effect@4.2.0)(react-hook-form@7.89.0(@types/react@19.3.0)(react@19.3.0))(typanion@3.14.0)(valibot@1.4.2(typescript@7.0.2))(zod@4.5.4)
       '@instantdb/react': 1.0.67(react@19.3.0)
@@ -6763,11 +6760,11 @@ snapshots:
       '@radix-ui/react-use-callback-ref': 1.1.4(@types/react@19.3.0)(react@19.3.0)
       '@radix-ui/react-use-layout-effect': 1.1.4(@types/react@19.3.0)(react@19.3.0)
       '@react-email/components': 1.0.12(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
-      '@tanstack/react-query': 5.104.0(react@19.3.0)
+      '@tanstack/react-query': 5.108.10(@types/react@19.3.0)(react@19.3.0)
       '@triplit/client': 1.0.50(typescript@7.0.2)
       '@triplit/react': 1.0.51(react@19.3.0)(typescript@7.0.2)
       '@wojtekmaj/react-recaptcha-v3': 0.1.4(@types/react@19.3.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
-      better-auth: 1.7.6(mysql2@3.26.1(@types/node@20.19.43))(next@16.4.6(@types/node@20.19.43)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(pg@8.22.0)(prisma@8.0.1(@effect/platform-bun@4.2.0(effect@4.2.0))(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.4.0))(@types/node@20.19.43)(@types/pg@8.20.4)(@types/react@19.3.0)(arktype@2.2.10)(magicast@0.5.5)(pg@8.22.0)(redis@6.4.0)(temporal-polyfill@1.0.9)(tsx@4.23.15)(typescript@7.0.2)(vite@8.3.2(@types/node@20.19.43)(esbuild@0.28.2)(jiti@1.21.7)(tsx@4.23.15)(yaml@2.9.1))(ws@8.22.0)(zod@4.6.5))(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(vitest@5.0.3(@types/node@20.19.43)(vite@8.3.2(@types/node@20.19.43)(esbuild@0.28.2)(jiti@1.21.7)(tsx@4.23.15)(yaml@2.9.1)))
+      better-auth: 1.7.6(mysql2@3.26.1(@types/node@20.19.43))(next@16.4.6(@types/node@20.19.43)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(pg@8.22.0)(prisma@8.0.1(@effect/platform-bun@4.2.0(effect@4.2.0))(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.4.0))(@types/node@20.19.43)(@types/pg@8.20.4)(@types/react@19.3.0)(arktype@2.2.10)(magicast@0.5.5)(pg@8.22.0)(redis@6.4.0)(temporal-polyfill@1.0.9)(tsx@4.23.15)(typescript@7.0.2)(vite@8.3.2(@types/node@20.19.43)(esbuild@0.28.2)(jiti@1.21.7)(tsx@4.23.15)(yaml@2.9.1))(ws@8.22.0)(zod@4.6.7))(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(vitest@5.0.3(@types/node@20.19.43)(vite@8.3.2(@types/node@20.19.43)(esbuild@0.28.2)(jiti@1.21.7)(tsx@4.23.15)(yaml@2.9.1)))
       better-call: 2.0.2(zod@4.5.4)
       bowser: 2.14.1
       class-variance-authority: 0.7.1
@@ -7478,19 +7475,19 @@ snapshots:
     dependencies:
       '@neon/sdk': 7.24.1
       jiti: 2.7.0
-      zod: 4.6.5
+      zod: 4.6.7
 
   '@neon/config@1.8.3':
     dependencies:
       '@neon/sdk': 7.0.0
       jiti: 2.7.0
-      zod: 4.6.5
+      zod: 4.6.7
 
   '@neon/env@1.4.8':
     dependencies:
       '@neon/config': 1.8.3
       yargs: 18.2.0
-      zod: 4.6.5
+      zod: 4.6.7
     optionalDependencies:
       '@napi-rs/keyring': 1.3.0
 
@@ -7505,16 +7502,16 @@ snapshots:
 
   '@neon/sdk@7.24.1': {}
 
-  '@neondatabase/auth-ui@0.4.0-beta(f5767f0ba0c03f0ba93ef8334cc59259)':
+  '@neondatabase/auth-ui@0.4.0-beta(1132cce97e689d186255e2aab20ec74e)':
     dependencies:
-      '@better-auth/passkey': 1.7.6(@better-auth/core@1.7.6(@better-auth/utils@0.4.2)(@better-fetch/fetch@1.3.2)(better-call@1.4.0(zod@4.5.4))(jose@6.2.5)(kysely@0.29.6)(nanostores@1.5.4))(@better-auth/utils@0.4.2)(@better-fetch/fetch@1.3.2)(better-auth@1.7.6(mysql2@3.26.1(@types/node@20.19.43))(next@16.4.6(@types/node@20.19.43)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(pg@8.22.0)(prisma@8.0.1(@effect/platform-bun@4.2.0(effect@4.2.0))(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.4.0))(@types/node@20.19.43)(@types/pg@8.20.4)(@types/react@19.3.0)(arktype@2.2.10)(magicast@0.5.5)(pg@8.22.0)(redis@6.4.0)(temporal-polyfill@1.0.9)(tsx@4.23.15)(typescript@7.0.2)(vite@8.3.2(@types/node@20.19.43)(esbuild@0.28.2)(jiti@1.21.7)(tsx@4.23.15)(yaml@2.9.1))(ws@8.22.0)(zod@4.6.5))(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(vitest@5.0.3(@types/node@20.19.43)(vite@8.3.2(@types/node@20.19.43)(esbuild@0.28.2)(jiti@1.21.7)(tsx@4.23.15)(yaml@2.9.1))))(better-call@1.4.0(zod@4.5.4))(nanostores@1.5.4)
+      '@better-auth/passkey': 1.7.6(@better-auth/core@1.7.6(@better-auth/utils@0.4.2)(@better-fetch/fetch@1.3.2)(better-call@1.4.0(zod@4.5.4))(jose@6.2.5)(kysely@0.29.6)(nanostores@1.5.4))(@better-auth/utils@0.4.2)(@better-fetch/fetch@1.3.2)(better-auth@1.7.6(mysql2@3.26.1(@types/node@20.19.43))(next@16.4.6(@types/node@20.19.43)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(pg@8.22.0)(prisma@8.0.1(@effect/platform-bun@4.2.0(effect@4.2.0))(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.4.0))(@types/node@20.19.43)(@types/pg@8.20.4)(@types/react@19.3.0)(arktype@2.2.10)(magicast@0.5.5)(pg@8.22.0)(redis@6.4.0)(temporal-polyfill@1.0.9)(tsx@4.23.15)(typescript@7.0.2)(vite@8.3.2(@types/node@20.19.43)(esbuild@0.28.2)(jiti@1.21.7)(tsx@4.23.15)(yaml@2.9.1))(ws@8.22.0)(zod@4.6.7))(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(vitest@5.0.3(@types/node@20.19.43)(vite@8.3.2(@types/node@20.19.43)(esbuild@0.28.2)(jiti@1.21.7)(tsx@4.23.15)(yaml@2.9.1))))(better-call@1.4.0(zod@4.5.4))(nanostores@1.5.4)
       '@better-auth/utils': 0.4.2
       '@captchafox/react': 1.13.0(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
-      '@daveyplate/better-auth-ui': 3.4.0(a186dea54ae80b853f0c358079336170)
+      '@daveyplate/better-auth-ui': 3.4.0(e001fa37ef806c469857e8e17f4ff4b8)
       '@hcaptcha/react-hcaptcha': 1.17.4(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
       '@hookform/resolvers': 5.9.1(@standard-schema/spec@1.1.0)(ajv@8.20.0)(arktype@2.2.10)(effect@4.2.0)(react-hook-form@7.89.0(@types/react@19.3.0)(react@19.3.0))(typanion@3.14.0)(valibot@1.4.2(typescript@7.0.2))(zod@4.5.4)
       '@marsidev/react-turnstile': 1.6.1(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
-      '@neondatabase/auth': 0.7.0-beta(ef20f416691129629676ac28b0285c5a)
+      '@neondatabase/auth': 0.7.0-beta(9b99d0fe2343f821e88e3fafc67cc00d)
       '@radix-ui/react-avatar': 1.2.6(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
       '@radix-ui/react-checkbox': 1.3.11(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
       '@radix-ui/react-context': 1.2.2(@types/react@19.3.0)(react@19.3.0)
@@ -7529,7 +7526,7 @@ snapshots:
       '@radix-ui/react-use-callback-ref': 1.1.4(@types/react@19.3.0)(react@19.3.0)
       '@radix-ui/react-use-layout-effect': 1.1.4(@types/react@19.3.0)(react@19.3.0)
       '@wojtekmaj/react-recaptcha-v3': 0.1.4(@types/react@19.3.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
-      better-auth: 1.7.6(mysql2@3.26.1(@types/node@20.19.43))(next@16.4.6(@types/node@20.19.43)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(pg@8.22.0)(prisma@8.0.1(@effect/platform-bun@4.2.0(effect@4.2.0))(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.4.0))(@types/node@20.19.43)(@types/pg@8.20.4)(@types/react@19.3.0)(arktype@2.2.10)(magicast@0.5.5)(pg@8.22.0)(redis@6.4.0)(temporal-polyfill@1.0.9)(tsx@4.23.15)(typescript@7.0.2)(vite@8.3.2(@types/node@20.19.43)(esbuild@0.28.2)(jiti@1.21.7)(tsx@4.23.15)(yaml@2.9.1))(ws@8.22.0)(zod@4.6.5))(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(vitest@5.0.3(@types/node@20.19.43)(vite@8.3.2(@types/node@20.19.43)(esbuild@0.28.2)(jiti@1.21.7)(tsx@4.23.15)(yaml@2.9.1)))
+      better-auth: 1.7.6(mysql2@3.26.1(@types/node@20.19.43))(next@16.4.6(@types/node@20.19.43)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(pg@8.22.0)(prisma@8.0.1(@effect/platform-bun@4.2.0(effect@4.2.0))(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.4.0))(@types/node@20.19.43)(@types/pg@8.20.4)(@types/react@19.3.0)(arktype@2.2.10)(magicast@0.5.5)(pg@8.22.0)(redis@6.4.0)(temporal-polyfill@1.0.9)(tsx@4.23.15)(typescript@7.0.2)(vite@8.3.2(@types/node@20.19.43)(esbuild@0.28.2)(jiti@1.21.7)(tsx@4.23.15)(yaml@2.9.1))(ws@8.22.0)(zod@4.6.7))(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(vitest@5.0.3(@types/node@20.19.43)(vite@8.3.2(@types/node@20.19.43)(esbuild@0.28.2)(jiti@1.21.7)(tsx@4.23.15)(yaml@2.9.1)))
       better-call: 1.4.0(zod@4.5.4)
       class-variance-authority: 0.7.1
       clsx: 2.1.1
@@ -7601,15 +7598,15 @@ snapshots:
       - vue
       - yup
 
-  '@neondatabase/auth@0.7.0-beta(ef20f416691129629676ac28b0285c5a)':
+  '@neondatabase/auth@0.7.0-beta(9b99d0fe2343f821e88e3fafc67cc00d)':
     dependencies:
       '@better-auth/core': 1.7.6(@better-auth/utils@0.4.2)(@better-fetch/fetch@1.3.2)(better-call@1.4.0(zod@4.5.4))(jose@6.2.5)(kysely@0.29.6)(nanostores@1.5.4)
-      '@better-auth/oauth-provider': 1.7.6(@better-auth/core@1.7.6(@better-auth/utils@0.4.2)(@better-fetch/fetch@1.3.2)(better-call@1.4.0(zod@4.5.4))(jose@6.2.5)(kysely@0.29.6)(nanostores@1.5.4))(@better-auth/utils@0.4.2)(@better-fetch/fetch@1.3.2)(better-auth@1.7.6(mysql2@3.26.1(@types/node@20.19.43))(next@16.4.6(@types/node@20.19.43)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(pg@8.22.0)(prisma@8.0.1(@effect/platform-bun@4.2.0(effect@4.2.0))(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.4.0))(@types/node@20.19.43)(@types/pg@8.20.4)(@types/react@19.3.0)(arktype@2.2.10)(magicast@0.5.5)(pg@8.22.0)(redis@6.4.0)(temporal-polyfill@1.0.9)(tsx@4.23.15)(typescript@7.0.2)(vite@8.3.2(@types/node@20.19.43)(esbuild@0.28.2)(jiti@1.21.7)(tsx@4.23.15)(yaml@2.9.1))(ws@8.22.0)(zod@4.6.5))(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(vitest@5.0.3(@types/node@20.19.43)(vite@8.3.2(@types/node@20.19.43)(esbuild@0.28.2)(jiti@1.21.7)(tsx@4.23.15)(yaml@2.9.1))))(better-call@1.4.0(zod@4.5.4))
+      '@better-auth/oauth-provider': 1.7.6(@better-auth/core@1.7.6(@better-auth/utils@0.4.2)(@better-fetch/fetch@1.3.2)(better-call@1.4.0(zod@4.5.4))(jose@6.2.5)(kysely@0.29.6)(nanostores@1.5.4))(@better-auth/utils@0.4.2)(@better-fetch/fetch@1.3.2)(better-auth@1.7.6(mysql2@3.26.1(@types/node@20.19.43))(next@16.4.6(@types/node@20.19.43)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(pg@8.22.0)(prisma@8.0.1(@effect/platform-bun@4.2.0(effect@4.2.0))(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.4.0))(@types/node@20.19.43)(@types/pg@8.20.4)(@types/react@19.3.0)(arktype@2.2.10)(magicast@0.5.5)(pg@8.22.0)(redis@6.4.0)(temporal-polyfill@1.0.9)(tsx@4.23.15)(typescript@7.0.2)(vite@8.3.2(@types/node@20.19.43)(esbuild@0.28.2)(jiti@1.21.7)(tsx@4.23.15)(yaml@2.9.1))(ws@8.22.0)(zod@4.6.7))(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(vitest@5.0.3(@types/node@20.19.43)(vite@8.3.2(@types/node@20.19.43)(esbuild@0.28.2)(jiti@1.21.7)(tsx@4.23.15)(yaml@2.9.1))))(better-call@1.4.0(zod@4.5.4))
       '@better-auth/utils': 0.4.2
       '@better-fetch/fetch': 1.3.2
-      '@neondatabase/auth-ui': 0.4.0-beta(f5767f0ba0c03f0ba93ef8334cc59259)
+      '@neondatabase/auth-ui': 0.4.0-beta(1132cce97e689d186255e2aab20ec74e)
       '@supabase/auth-js': 2.79.0
-      better-auth: 1.7.6(mysql2@3.26.1(@types/node@20.19.43))(next@16.4.6(@types/node@20.19.43)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(pg@8.22.0)(prisma@8.0.1(@effect/platform-bun@4.2.0(effect@4.2.0))(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.4.0))(@types/node@20.19.43)(@types/pg@8.20.4)(@types/react@19.3.0)(arktype@2.2.10)(magicast@0.5.5)(pg@8.22.0)(redis@6.4.0)(temporal-polyfill@1.0.9)(tsx@4.23.15)(typescript@7.0.2)(vite@8.3.2(@types/node@20.19.43)(esbuild@0.28.2)(jiti@1.21.7)(tsx@4.23.15)(yaml@2.9.1))(ws@8.22.0)(zod@4.6.5))(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(vitest@5.0.3(@types/node@20.19.43)(vite@8.3.2(@types/node@20.19.43)(esbuild@0.28.2)(jiti@1.21.7)(tsx@4.23.15)(yaml@2.9.1)))
+      better-auth: 1.7.6(mysql2@3.26.1(@types/node@20.19.43))(next@16.4.6(@types/node@20.19.43)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(pg@8.22.0)(prisma@8.0.1(@effect/platform-bun@4.2.0(effect@4.2.0))(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.4.0))(@types/node@20.19.43)(@types/pg@8.20.4)(@types/react@19.3.0)(arktype@2.2.10)(magicast@0.5.5)(pg@8.22.0)(redis@6.4.0)(temporal-polyfill@1.0.9)(tsx@4.23.15)(typescript@7.0.2)(vite@8.3.2(@types/node@20.19.43)(esbuild@0.28.2)(jiti@1.21.7)(tsx@4.23.15)(yaml@2.9.1))(ws@8.22.0)(zod@4.6.7))(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(vitest@5.0.3(@types/node@20.19.43)(vite@8.3.2(@types/node@20.19.43)(esbuild@0.28.2)(jiti@1.21.7)(tsx@4.23.15)(yaml@2.9.1)))
       better-call: 1.4.0(zod@4.5.4)
       jose: 6.2.5
       zod: 4.5.4
@@ -7843,10 +7840,10 @@ snapshots:
     transitivePeerDependencies:
       - magicast
 
-  '@prisma/composer-cli@0.47.0(@effect/platform-bun@4.2.0(effect@4.2.0))(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.4.0))(@prisma/cli-engine@0.12.5(@prisma/management-api-sdk@1.128.0)(magicast@0.5.5))(@types/react@19.3.0)(arktype@2.2.10)(vite@8.3.2(@types/node@20.19.43)(esbuild@0.28.2)(jiti@1.21.7)(tsx@4.23.15)(yaml@2.9.1))(ws@8.22.0)(zod@4.6.5)':
+  '@prisma/composer-cli@0.47.0(@effect/platform-bun@4.2.0(effect@4.2.0))(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.4.0))(@prisma/cli-engine@0.12.5(@prisma/management-api-sdk@1.128.0)(magicast@0.5.5))(@types/react@19.3.0)(arktype@2.2.10)(vite@8.3.2(@types/node@20.19.43)(esbuild@0.28.2)(jiti@1.21.7)(tsx@4.23.15)(yaml@2.9.1))(ws@8.22.0)(zod@4.6.7)':
     dependencies:
       '@prisma/cli-engine': 0.12.5(@prisma/management-api-sdk@1.128.0)(magicast@0.5.5)
-      '@prisma/composer': 0.47.0(@effect/platform-bun@4.2.0(effect@4.2.0))(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.4.0))(@types/react@19.3.0)(arktype@2.2.10)(vite@8.3.2(@types/node@20.19.43)(esbuild@0.28.2)(jiti@1.21.7)(tsx@4.23.15)(yaml@2.9.1))(ws@8.22.0)(zod@4.6.5)
+      '@prisma/composer': 0.47.0(@effect/platform-bun@4.2.0(effect@4.2.0))(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.4.0))(@types/react@19.3.0)(arktype@2.2.10)(vite@8.3.2(@types/node@20.19.43)(esbuild@0.28.2)(jiti@1.21.7)(tsx@4.23.15)(yaml@2.9.1))(ws@8.22.0)(zod@4.6.7)
       '@prisma/management-api-sdk': 1.128.0
       alchemy: 2.0.0-beta.88(@effect/platform-bun@4.2.0(effect@4.2.0))(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.4.0))(@types/react@19.3.0)(effect@4.2.0)(vite@8.3.2(@types/node@20.19.43)(esbuild@0.28.2)(jiti@1.21.7)(tsx@4.23.15)(yaml@2.9.1))(ws@8.22.0)
       effect: 4.2.0
@@ -7862,14 +7859,14 @@ snapshots:
       - ws
       - zod
 
-  '@prisma/composer-prisma-cloud@0.47.0(@prisma/cli-engine@0.12.5(@prisma/management-api-sdk@1.128.0)(magicast@0.5.5))(@prisma/orm-framework@8.0.1(typescript@7.0.2))(@prisma/orm-postgres@8.0.1(7ef0b01ac978774bd1a121205d61a903))(@types/pg@8.20.4)(@types/react@19.3.0)(magicast@0.5.5)(pg@8.22.0)(redis@6.4.0)(tsx@4.23.15)(typescript@7.0.2)(vite@8.3.2(@types/node@20.19.43)(esbuild@0.28.2)(jiti@1.21.7)(tsx@4.23.15)(yaml@2.9.1))(ws@8.22.0)(zod@4.6.5)':
+  '@prisma/composer-prisma-cloud@0.47.0(@prisma/cli-engine@0.12.5(@prisma/management-api-sdk@1.128.0)(magicast@0.5.5))(@prisma/orm-framework@8.0.1(typescript@7.0.2))(@prisma/orm-postgres@8.0.1(7ef0b01ac978774bd1a121205d61a903))(@types/pg@8.20.4)(@types/react@19.3.0)(magicast@0.5.5)(pg@8.22.0)(redis@6.4.0)(tsx@4.23.15)(typescript@7.0.2)(vite@8.3.2(@types/node@20.19.43)(esbuild@0.28.2)(jiti@1.21.7)(tsx@4.23.15)(yaml@2.9.1))(ws@8.22.0)(zod@4.6.7)':
     dependencies:
       '@distilled.cloud/core': 1.0.0-rc.24(effect@4.2.0)
       '@distilled.cloud/prisma': 1.0.0-rc.24(effect@4.2.0)
       '@effect/platform-bun': 4.2.0(effect@4.2.0)
       '@effect/platform-node': 4.2.0(effect@4.2.0)(redis@6.4.0)
       '@effect/platform-node-shared': 4.2.0(effect@4.2.0)
-      '@prisma/composer': 0.47.0(@effect/platform-bun@4.2.0(effect@4.2.0))(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.4.0))(@types/react@19.3.0)(arktype@2.2.10)(vite@8.3.2(@types/node@20.19.43)(esbuild@0.28.2)(jiti@1.21.7)(tsx@4.23.15)(yaml@2.9.1))(ws@8.22.0)(zod@4.6.5)
+      '@prisma/composer': 0.47.0(@effect/platform-bun@4.2.0(effect@4.2.0))(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.4.0))(@types/react@19.3.0)(arktype@2.2.10)(vite@8.3.2(@types/node@20.19.43)(esbuild@0.28.2)(jiti@1.21.7)(tsx@4.23.15)(yaml@2.9.1))(ws@8.22.0)(zod@4.6.7)
       '@prisma/compute-sdk': 0.53.0(@prisma/management-api-sdk@1.128.0)
       '@prisma/dev': 0.25.2(typescript@7.0.2)(vite@8.3.2(@types/node@20.19.43)(esbuild@0.28.2)(jiti@1.21.7)(tsx@4.23.15)(yaml@2.9.1))
       '@prisma/management-api-sdk': 1.128.0
@@ -7918,7 +7915,7 @@ snapshots:
       - vue-tsc
       - zod
 
-  '@prisma/composer@0.47.0(@effect/platform-bun@4.2.0(effect@4.2.0))(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.4.0))(@types/react@19.3.0)(arktype@2.2.10)(vite@8.3.2(@types/node@20.19.43)(esbuild@0.28.2)(jiti@1.21.7)(tsx@4.23.15)(yaml@2.9.1))(ws@8.22.0)(zod@4.6.5)':
+  '@prisma/composer@0.47.0(@effect/platform-bun@4.2.0(effect@4.2.0))(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.4.0))(@types/react@19.3.0)(arktype@2.2.10)(vite@8.3.2(@types/node@20.19.43)(esbuild@0.28.2)(jiti@1.21.7)(tsx@4.23.15)(yaml@2.9.1))(ws@8.22.0)(zod@4.6.7)':
     dependencies:
       '@prisma/management-api-sdk': 1.128.0
       '@standard-schema/spec': 1.1.0
@@ -7928,7 +7925,7 @@ snapshots:
       esbuild: 0.28.2
     optionalDependencies:
       arktype: 2.2.10
-      zod: 4.6.5
+      zod: 4.6.7
     transitivePeerDependencies:
       - '@alchemy.run/frontend-frameworks'
       - '@effect/platform-bun'
@@ -8877,12 +8874,14 @@ snapshots:
       postcss: 8.5.28
       tailwindcss: 4.3.3
 
-  '@tanstack/query-core@5.104.0': {}
+  '@tanstack/query-core@5.108.10': {}
 
-  '@tanstack/react-query@5.104.0(react@19.3.0)':
+  '@tanstack/react-query@5.108.10(@types/react@19.3.0)(react@19.3.0)':
     dependencies:
-      '@tanstack/query-core': 5.104.0
+      '@tanstack/query-core': 5.108.10
       react: 19.3.0
+    optionalDependencies:
+      '@types/react': 19.3.0
 
   '@tokenizer/token@0.3.0': {}
 
@@ -8925,33 +8924,24 @@ snapshots:
       - typescript
       - uuidv7
 
-  '@trpc/client@11.19.0(@trpc/server@11.19.0(typescript@7.0.2))(typescript@7.0.2)':
+  '@trpc/client@11.37.2(@trpc/server@11.37.2(@types/ws@8.18.2)(next@16.4.6(@types/node@20.19.43)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(typescript@7.0.2))(typescript@7.0.2)':
     dependencies:
-      '@trpc/server': 11.19.0(typescript@7.0.2)
+      '@trpc/server': 11.37.2(@types/ws@8.18.2)(next@16.4.6(@types/node@20.19.43)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(typescript@7.0.2)
       typescript: 7.0.2
 
-  '@trpc/next@11.19.0(@tanstack/react-query@5.104.0(react@19.3.0))(@trpc/client@11.19.0(@trpc/server@11.19.0(typescript@7.0.2))(typescript@7.0.2))(@trpc/react-query@11.19.0(@tanstack/react-query@5.104.0(react@19.3.0))(@trpc/client@11.19.0(@trpc/server@11.19.0(typescript@7.0.2))(typescript@7.0.2))(@trpc/server@11.19.0(typescript@7.0.2))(react@19.3.0)(typescript@7.0.2))(@trpc/server@11.19.0(typescript@7.0.2))(next@16.4.6(@types/node@20.19.43)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(typescript@7.0.2)':
+  '@trpc/server@11.37.2(@types/ws@8.18.2)(next@16.4.6(@types/node@20.19.43)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(typescript@7.0.2)':
     dependencies:
-      '@trpc/client': 11.19.0(@trpc/server@11.19.0(typescript@7.0.2))(typescript@7.0.2)
-      '@trpc/server': 11.19.0(typescript@7.0.2)
-      next: 16.4.6(@types/node@20.19.43)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
-      react: 19.3.0
-      react-dom: 19.3.0(react@19.3.0)
       typescript: 7.0.2
     optionalDependencies:
-      '@tanstack/react-query': 5.104.0(react@19.3.0)
-      '@trpc/react-query': 11.19.0(@tanstack/react-query@5.104.0(react@19.3.0))(@trpc/client@11.19.0(@trpc/server@11.19.0(typescript@7.0.2))(typescript@7.0.2))(@trpc/server@11.19.0(typescript@7.0.2))(react@19.3.0)(typescript@7.0.2)
+      '@types/ws': 8.18.2
+      next: 16.4.6(@types/node@20.19.43)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
 
-  '@trpc/react-query@11.19.0(@tanstack/react-query@5.104.0(react@19.3.0))(@trpc/client@11.19.0(@trpc/server@11.19.0(typescript@7.0.2))(typescript@7.0.2))(@trpc/server@11.19.0(typescript@7.0.2))(react@19.3.0)(typescript@7.0.2)':
+  '@trpc/tanstack-react-query@11.37.2(@tanstack/react-query@5.108.10(@types/react@19.3.0)(react@19.3.0))(@trpc/client@11.37.2(@trpc/server@11.37.2(@types/ws@8.18.2)(next@16.4.6(@types/node@20.19.43)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(typescript@7.0.2))(typescript@7.0.2))(@trpc/server@11.37.2(@types/ws@8.18.2)(next@16.4.6(@types/node@20.19.43)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(typescript@7.0.2))(react@19.3.0)(typescript@7.0.2)':
     dependencies:
-      '@tanstack/react-query': 5.104.0(react@19.3.0)
-      '@trpc/client': 11.19.0(@trpc/server@11.19.0(typescript@7.0.2))(typescript@7.0.2)
-      '@trpc/server': 11.19.0(typescript@7.0.2)
+      '@tanstack/react-query': 5.108.10(@types/react@19.3.0)(react@19.3.0)
+      '@trpc/client': 11.37.2(@trpc/server@11.37.2(@types/ws@8.18.2)(next@16.4.6(@types/node@20.19.43)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(typescript@7.0.2))(typescript@7.0.2)
+      '@trpc/server': 11.37.2(@types/ws@8.18.2)(next@16.4.6(@types/node@20.19.43)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(typescript@7.0.2)
       react: 19.3.0
-      typescript: 7.0.2
-
-  '@trpc/server@11.19.0(typescript@7.0.2)':
-    dependencies:
       typescript: 7.0.2
 
   '@turbo/darwin-64@2.11.6':
@@ -9694,30 +9684,30 @@ snapshots:
 
   baseline-browser-mapping@2.11.26: {}
 
-  better-auth@1.7.6(mysql2@3.26.1(@types/node@20.19.43))(next@16.4.6(@types/node@20.19.43)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(pg@8.22.0)(prisma@8.0.1(@effect/platform-bun@4.2.0(effect@4.2.0))(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.4.0))(@types/node@20.19.43)(@types/pg@8.20.4)(@types/react@19.3.0)(arktype@2.2.10)(magicast@0.5.5)(pg@8.22.0)(redis@6.4.0)(temporal-polyfill@1.0.9)(tsx@4.23.15)(typescript@7.0.2)(vite@8.3.2(@types/node@20.19.43)(esbuild@0.28.2)(jiti@1.21.7)(tsx@4.23.15)(yaml@2.9.1))(ws@8.22.0)(zod@4.6.5))(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(vitest@5.0.3(@types/node@20.19.43)(vite@8.3.2(@types/node@20.19.43)(esbuild@0.28.2)(jiti@1.21.7)(tsx@4.23.15)(yaml@2.9.1))):
+  better-auth@1.7.6(mysql2@3.26.1(@types/node@20.19.43))(next@16.4.6(@types/node@20.19.43)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(pg@8.22.0)(prisma@8.0.1(@effect/platform-bun@4.2.0(effect@4.2.0))(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.4.0))(@types/node@20.19.43)(@types/pg@8.20.4)(@types/react@19.3.0)(arktype@2.2.10)(magicast@0.5.5)(pg@8.22.0)(redis@6.4.0)(temporal-polyfill@1.0.9)(tsx@4.23.15)(typescript@7.0.2)(vite@8.3.2(@types/node@20.19.43)(esbuild@0.28.2)(jiti@1.21.7)(tsx@4.23.15)(yaml@2.9.1))(ws@8.22.0)(zod@4.6.7))(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(vitest@5.0.3(@types/node@20.19.43)(vite@8.3.2(@types/node@20.19.43)(esbuild@0.28.2)(jiti@1.21.7)(tsx@4.23.15)(yaml@2.9.1))):
     dependencies:
       '@better-auth/core': 1.7.6(@better-auth/utils@0.4.2)(@better-fetch/fetch@1.3.2)(better-call@1.4.0(zod@4.5.4))(jose@6.2.5)(kysely@0.29.6)(nanostores@1.5.4)
       '@better-auth/drizzle-adapter': 1.7.6(@better-auth/core@1.7.6(@better-auth/utils@0.4.2)(@better-fetch/fetch@1.3.2)(better-call@1.4.0(zod@4.5.4))(jose@6.2.5)(kysely@0.29.6)(nanostores@1.5.4))(@better-auth/utils@0.4.2)
       '@better-auth/kysely-adapter': 1.7.6(@better-auth/core@1.7.6(@better-auth/utils@0.4.2)(@better-fetch/fetch@1.3.2)(better-call@1.4.0(zod@4.5.4))(jose@6.2.5)(kysely@0.29.6)(nanostores@1.5.4))(@better-auth/utils@0.4.2)(kysely@0.29.6)
       '@better-auth/memory-adapter': 1.7.6(@better-auth/core@1.7.6(@better-auth/utils@0.4.2)(@better-fetch/fetch@1.3.2)(better-call@1.4.0(zod@4.5.4))(jose@6.2.5)(kysely@0.29.6)(nanostores@1.5.4))(@better-auth/utils@0.4.2)
       '@better-auth/mongo-adapter': 1.7.6(@better-auth/core@1.7.6(@better-auth/utils@0.4.2)(@better-fetch/fetch@1.3.2)(better-call@1.4.0(zod@4.5.4))(jose@6.2.5)(kysely@0.29.6)(nanostores@1.5.4))(@better-auth/utils@0.4.2)
-      '@better-auth/prisma-adapter': 1.7.6(@better-auth/core@1.7.6(@better-auth/utils@0.4.2)(@better-fetch/fetch@1.3.2)(better-call@1.4.0(zod@4.5.4))(jose@6.2.5)(kysely@0.29.6)(nanostores@1.5.4))(@better-auth/utils@0.4.2)(prisma@8.0.1(@effect/platform-bun@4.2.0(effect@4.2.0))(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.4.0))(@types/node@20.19.43)(@types/pg@8.20.4)(@types/react@19.3.0)(arktype@2.2.10)(magicast@0.5.5)(pg@8.22.0)(redis@6.4.0)(temporal-polyfill@1.0.9)(tsx@4.23.15)(typescript@7.0.2)(vite@8.3.2(@types/node@20.19.43)(esbuild@0.28.2)(jiti@1.21.7)(tsx@4.23.15)(yaml@2.9.1))(ws@8.22.0)(zod@4.6.5))
+      '@better-auth/prisma-adapter': 1.7.6(@better-auth/core@1.7.6(@better-auth/utils@0.4.2)(@better-fetch/fetch@1.3.2)(better-call@1.4.0(zod@4.5.4))(jose@6.2.5)(kysely@0.29.6)(nanostores@1.5.4))(@better-auth/utils@0.4.2)(prisma@8.0.1(@effect/platform-bun@4.2.0(effect@4.2.0))(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.4.0))(@types/node@20.19.43)(@types/pg@8.20.4)(@types/react@19.3.0)(arktype@2.2.10)(magicast@0.5.5)(pg@8.22.0)(redis@6.4.0)(temporal-polyfill@1.0.9)(tsx@4.23.15)(typescript@7.0.2)(vite@8.3.2(@types/node@20.19.43)(esbuild@0.28.2)(jiti@1.21.7)(tsx@4.23.15)(yaml@2.9.1))(ws@8.22.0)(zod@4.6.7))
       '@better-auth/telemetry': 1.7.6(@better-auth/core@1.7.6(@better-auth/utils@0.4.2)(@better-fetch/fetch@1.3.2)(better-call@1.4.0(zod@4.5.4))(jose@6.2.5)(kysely@0.29.6)(nanostores@1.5.4))(@better-auth/utils@0.4.2)(@better-fetch/fetch@1.3.2)
       '@better-auth/utils': 0.4.2
       '@better-fetch/fetch': 1.3.2
       '@noble/ciphers': 2.4.0
       '@noble/hashes': 2.4.0
-      better-call: 1.4.0(zod@4.6.5)
+      better-call: 1.4.0(zod@4.6.7)
       defu: 6.1.7
       jose: 6.2.5
       kysely: 0.29.6
       nanostores: 1.5.4
-      zod: 4.6.5
+      zod: 4.6.7
     optionalDependencies:
       mysql2: 3.26.1(@types/node@20.19.43)
       next: 16.4.6(@types/node@20.19.43)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
       pg: 8.22.0
-      prisma: 8.0.1(@effect/platform-bun@4.2.0(effect@4.2.0))(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.4.0))(@types/node@20.19.43)(@types/pg@8.20.4)(@types/react@19.3.0)(arktype@2.2.10)(magicast@0.5.5)(pg@8.22.0)(redis@6.4.0)(temporal-polyfill@1.0.9)(tsx@4.23.15)(typescript@7.0.2)(vite@8.3.2(@types/node@20.19.43)(esbuild@0.28.2)(jiti@1.21.7)(tsx@4.23.15)(yaml@2.9.1))(ws@8.22.0)(zod@4.6.5)
+      prisma: 8.0.1(@effect/platform-bun@4.2.0(effect@4.2.0))(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.4.0))(@types/node@20.19.43)(@types/pg@8.20.4)(@types/react@19.3.0)(arktype@2.2.10)(magicast@0.5.5)(pg@8.22.0)(redis@6.4.0)(temporal-polyfill@1.0.9)(tsx@4.23.15)(typescript@7.0.2)(vite@8.3.2(@types/node@20.19.43)(esbuild@0.28.2)(jiti@1.21.7)(tsx@4.23.15)(yaml@2.9.1))(ws@8.22.0)(zod@4.6.7)
       react: 19.3.0
       react-dom: 19.3.0(react@19.3.0)
       vitest: 5.0.3(@types/node@20.19.43)(vite@8.3.2(@types/node@20.19.43)(esbuild@0.28.2)(jiti@1.21.7)(tsx@4.23.15)(yaml@2.9.1))
@@ -9733,14 +9723,14 @@ snapshots:
     optionalDependencies:
       zod: 4.5.4
 
-  better-call@1.4.0(zod@4.6.5):
+  better-call@1.4.0(zod@4.6.7):
     dependencies:
       '@better-auth/utils': 0.5.3
       '@better-fetch/fetch': 1.3.1
       rou3: 0.9.2
       set-cookie-parser: 3.1.2
     optionalDependencies:
-      zod: 4.6.5
+      zod: 4.6.7
 
   better-call@2.0.2(zod@4.5.4):
     dependencies:
@@ -11601,13 +11591,13 @@ snapshots:
     dependencies:
       parse-ms: 4.0.0
 
-  prisma@8.0.1(@effect/platform-bun@4.2.0(effect@4.2.0))(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.4.0))(@types/node@20.19.43)(@types/pg@8.20.4)(@types/react@19.3.0)(arktype@2.2.10)(magicast@0.5.5)(pg@8.22.0)(redis@6.4.0)(temporal-polyfill@1.0.9)(tsx@4.23.15)(typescript@7.0.2)(vite@8.3.2(@types/node@20.19.43)(esbuild@0.28.2)(jiti@1.21.7)(tsx@4.23.15)(yaml@2.9.1))(ws@8.22.0)(zod@4.6.5):
+  prisma@8.0.1(@effect/platform-bun@4.2.0(effect@4.2.0))(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.4.0))(@types/node@20.19.43)(@types/pg@8.20.4)(@types/react@19.3.0)(arktype@2.2.10)(magicast@0.5.5)(pg@8.22.0)(redis@6.4.0)(temporal-polyfill@1.0.9)(tsx@4.23.15)(typescript@7.0.2)(vite@8.3.2(@types/node@20.19.43)(esbuild@0.28.2)(jiti@1.21.7)(tsx@4.23.15)(yaml@2.9.1))(ws@8.22.0)(zod@4.6.7):
     dependencies:
       '@manypkg/tools': 2.1.2
       '@prisma/cli-engine': 0.12.5(@prisma/management-api-sdk@1.128.0)(magicast@0.5.5)
-      '@prisma/composer': 0.47.0(@effect/platform-bun@4.2.0(effect@4.2.0))(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.4.0))(@types/react@19.3.0)(arktype@2.2.10)(vite@8.3.2(@types/node@20.19.43)(esbuild@0.28.2)(jiti@1.21.7)(tsx@4.23.15)(yaml@2.9.1))(ws@8.22.0)(zod@4.6.5)
-      '@prisma/composer-cli': 0.47.0(@effect/platform-bun@4.2.0(effect@4.2.0))(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.4.0))(@prisma/cli-engine@0.12.5(@prisma/management-api-sdk@1.128.0)(magicast@0.5.5))(@types/react@19.3.0)(arktype@2.2.10)(vite@8.3.2(@types/node@20.19.43)(esbuild@0.28.2)(jiti@1.21.7)(tsx@4.23.15)(yaml@2.9.1))(ws@8.22.0)(zod@4.6.5)
-      '@prisma/composer-prisma-cloud': 0.47.0(@prisma/cli-engine@0.12.5(@prisma/management-api-sdk@1.128.0)(magicast@0.5.5))(@prisma/orm-framework@8.0.1(typescript@7.0.2))(@prisma/orm-postgres@8.0.1(7ef0b01ac978774bd1a121205d61a903))(@types/pg@8.20.4)(@types/react@19.3.0)(magicast@0.5.5)(pg@8.22.0)(redis@6.4.0)(tsx@4.23.15)(typescript@7.0.2)(vite@8.3.2(@types/node@20.19.43)(esbuild@0.28.2)(jiti@1.21.7)(tsx@4.23.15)(yaml@2.9.1))(ws@8.22.0)(zod@4.6.5)
+      '@prisma/composer': 0.47.0(@effect/platform-bun@4.2.0(effect@4.2.0))(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.4.0))(@types/react@19.3.0)(arktype@2.2.10)(vite@8.3.2(@types/node@20.19.43)(esbuild@0.28.2)(jiti@1.21.7)(tsx@4.23.15)(yaml@2.9.1))(ws@8.22.0)(zod@4.6.7)
+      '@prisma/composer-cli': 0.47.0(@effect/platform-bun@4.2.0(effect@4.2.0))(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.4.0))(@prisma/cli-engine@0.12.5(@prisma/management-api-sdk@1.128.0)(magicast@0.5.5))(@types/react@19.3.0)(arktype@2.2.10)(vite@8.3.2(@types/node@20.19.43)(esbuild@0.28.2)(jiti@1.21.7)(tsx@4.23.15)(yaml@2.9.1))(ws@8.22.0)(zod@4.6.7)
+      '@prisma/composer-prisma-cloud': 0.47.0(@prisma/cli-engine@0.12.5(@prisma/management-api-sdk@1.128.0)(magicast@0.5.5))(@prisma/orm-framework@8.0.1(typescript@7.0.2))(@prisma/orm-postgres@8.0.1(7ef0b01ac978774bd1a121205d61a903))(@types/pg@8.20.4)(@types/react@19.3.0)(magicast@0.5.5)(pg@8.22.0)(redis@6.4.0)(tsx@4.23.15)(typescript@7.0.2)(vite@8.3.2(@types/node@20.19.43)(esbuild@0.28.2)(jiti@1.21.7)(tsx@4.23.15)(yaml@2.9.1))(ws@8.22.0)(zod@4.6.7)
       '@prisma/compute-sdk': 0.53.0(@prisma/management-api-sdk@1.128.0)
       '@prisma/management-api-sdk': 1.128.0
       '@prisma/orm-family-sql': 8.0.1(@prisma/orm-framework@8.0.1(typescript@7.0.2))(@prisma/orm-toolchain@8.0.1(@prisma/cli-engine@0.12.5(@prisma/management-api-sdk@1.128.0)(magicast@0.5.5))(@prisma/orm-framework@8.0.1(typescript@7.0.2))(magicast@0.5.5)(typescript@7.0.2))(typescript@7.0.2)
@@ -12755,4 +12745,4 @@ snapshots:
 
   zod@4.5.4: {}
 
-  zod@4.6.5: {}
+  zod@4.6.7: {}

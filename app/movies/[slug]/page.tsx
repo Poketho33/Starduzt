@@ -3,7 +3,7 @@ import 'server-only';
 import { cache } from "react";
 import { notFound, redirect } from "next/navigation";
 import { TRPCError } from "@trpc/server";
-import { trpc } from "@/trpc/server";
+import { caller } from "@/trpc/server";
 import { slugifyMedia } from '@/lib/tmdb/slugifyMedia';
 
 import MovieTabs from '@/components/common/MovieTabs';
@@ -42,7 +42,7 @@ export async function generateMetadata({ params }: Props, ): Promise<Metadata> {
 
 export const getMovie = cache(async (id: number) => {
     try {
-        return (await trpc.tmdb.getMovieDetails({ query: id })) as MovieByIdPartial;
+        return (await caller.tmdb.getMovieDetails({ query: id })) as MovieByIdPartial;
     } catch (e) {
         if (e instanceof TRPCError && (e.code === "NOT_FOUND" || e.code === "BAD_REQUEST")) notFound();
         throw e;
@@ -60,26 +60,13 @@ export default async function MoviePage({ params, }: Props) {
         redirect(`/movies/${correctSlug}`);
     }
 
-    // promises
-    const movieCreditsPromise = trpc.tmdb.getCredits({ query: id });
-    const movieLogoPromise = trpc.tmdb.getLogo({ query: id });
-    const movieVideosPromise = trpc.tmdb.getVideos({ query: id });
-    
-    let movieCollectionPromise = null;
-    if (movieDetails.belongs_to_collection != null) {
-        movieCollectionPromise = trpc.tmdb.getCollection({ 
-            query: movieDetails.belongs_to_collection.id 
-        });
-    }
+    // no promises for other data, instead fetch client side, see if it saves streaming cpu time
 
 
     return (
         <div className="relative">
             <Hero movie={movieDetails} />
-            <MovieTabs movieDetails={movieDetails} 
-                movieCreditsPromise={movieCreditsPromise} movieLogoPromise={movieLogoPromise} 
-                movieVideosPromise={movieVideosPromise} movieCollectionPromise={movieCollectionPromise}
-            />
+            <MovieTabs movieDetails={movieDetails} />
         </div>
     );
 }

@@ -1,9 +1,10 @@
 'use client'
 
 import type { MovieByIdPartial } from "@/lib/types/movie";
-import { trpc } from '@/trpc/client';
 import { useMemo, useState } from "react";
 import Image from "next/image";
+import { useQuery } from '@tanstack/react-query';
+import { useTRPC } from '@/trpc/client';
 
 import { biggestFlatrateProviders, ProviderItem } from "@/lib/types/availability";
 
@@ -55,15 +56,18 @@ function groupProviders(results: Record<string, any> = {}) {
 
 
 export default function Availability({ movie }: MovieTabsProps) {
+    const trpc = useTRPC();
+
     const [selected, setSelected] = useState<number[]>([8]);
 
-    const { data, isLoading } = trpc.tmdb.getAvailability.useQuery(
+    const query = useQuery(trpc.tmdb.getAvailability.queryOptions(
         { query: movie.id },
         { enabled: !!movie.id }
-    );
+    ));
 
     
     const { countriesById, extraProviders } = useMemo(() => {
+        const results = query.data?.results;
         const { countriesById, extraProvidersUnsorted } = groupProviders(data?.results);
 
         const extraProviders = extraProvidersUnsorted

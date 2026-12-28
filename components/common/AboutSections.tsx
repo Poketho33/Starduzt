@@ -1,22 +1,24 @@
 'use client'
 
 import Image from 'next/image';
-import type { Collection, Credits, MovieLogoPartial, TMDBVideo } from "@/lib/types/movie";
+import type { Collection, Credits, TMDBVideo } from "@/lib/types/movie";
 import { use, useLayoutEffect, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { useTRPC } from '@/trpc/client';
 
 import MovieCard from '../MediaCard';
 import { ArrowSVG } from '../commonSVG';
 
 
 type LogoProps = {
-    movieLogoPromise: Promise<MovieLogoPartial | null>;
     movieTitle: string;
 };
 
-export function Logo({ movieLogoPromise, movieTitle }: LogoProps) {
-    const logo = use(movieLogoPromise);
+export function Logo({ movieTitle }: LogoProps) {
+    const trpc = useTRPC();
+    const logo = useQuery(trpc.tmdb.getLogo.queryOptions({ query: 10 }));
 
-    if(!logo) return (
+    if(!logo.data) return (
         <div className="mr-10 mb-6 w-87.5 hidden lg:block"></div>
     );
 
@@ -24,8 +26,8 @@ export function Logo({ movieLogoPromise, movieTitle }: LogoProps) {
         <div
             className="relative mr-10 mb-6 max-w-full hidden lg:block"  
             style={{
-                width: `min(${21.875}rem, ${21.875 * logo.aspect_ratio}rem)`,
-                aspectRatio: logo.aspect_ratio,
+                width: `min(${21.875}rem, ${21.875 * logo.data.aspect_ratio}rem)`,
+                aspectRatio: logo.data.aspect_ratio,
             }}
         >
             <Image

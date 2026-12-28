@@ -1,6 +1,6 @@
 import 'server-only';
 
-import { trpc } from '@/trpc/server';
+import { caller } from '@/trpc/server';
 import type { Metadata } from 'next';
 import { connection } from 'next/server';
 import { Suspense } from 'react';
@@ -19,9 +19,9 @@ export default async function Home() {
   // add await connection or trpc context complains of cookies, maybe there is a better way of doing this?
   await connection();
 
-  const trendingPromise = trpc.tmdb.getTrending();
-  const trendingSeriesPromise = trpc.tmdb.getTrendingSeries();
-  const featuredUsersPromise = trpc.user.getFeatured();
+  const trendingPromise = caller.tmdb.getTrending();
+  const trendingSeriesPromise = caller.tmdb.getTrendingSeries();
+  const featuredUsersPromise = caller.user.getFeatured();
 
   return (
       <div className="w-full py-25 md:py-35 lg:py-40 xl:py-50 px-8 md:px-12 space-y-20">

@@ -2,7 +2,7 @@
 
 import React, { useState, useRef, useEffect, Suspense } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
-import type { Collection, Credits, MovieByIdPartial, MovieLogoPartial, TMDBVideo } from "@/lib/types/movie";
+import type { MovieByIdPartial } from "@/lib/types/movie";
 
 import AboutMovie from "./AboutMovie";
 import Availability from "./Availability";
@@ -17,13 +17,9 @@ export const isTabKey = (v: string | null): v is TabKey =>
 
 type MovieTabsProps = {
     movieDetails: MovieByIdPartial;
-    movieCreditsPromise: Promise<Credits>;
-    movieLogoPromise: Promise<MovieLogoPartial | null>;
-    movieVideosPromise: Promise<TMDBVideo[]>;
-    movieCollectionPromise: Promise<Collection> | null;
 };
 
-export default function MovieTabs({ movieDetails, movieCreditsPromise, movieLogoPromise, movieVideosPromise, movieCollectionPromise }: MovieTabsProps) {
+export default function MovieTabs({ movieDetails }: MovieTabsProps) {
     // tab selection
     const pathname = usePathname();
     const searchParams = useSearchParams();
@@ -87,10 +83,7 @@ export default function MovieTabs({ movieDetails, movieCreditsPromise, movieLogo
             />
 
             {activeTab === "about" &&
-                <AboutMovie setActiveTab={setActiveTab} movieDetails={movieDetails} 
-                    movieLogoPromise={movieLogoPromise} movieCreditsPromise={movieCreditsPromise} 
-                    movieVideosPromise={movieVideosPromise} movieCollectionPromise={movieCollectionPromise}
-                />
+                <AboutMovie setActiveTab={setActiveTab} movieDetails={movieDetails} />
             }
 
             {activeTab === "availability" &&
@@ -103,7 +96,7 @@ export default function MovieTabs({ movieDetails, movieCreditsPromise, movieLogo
                         <p className="">Loading credits...</p>
                     </>
                 }>
-                    <CreditsSection movieCreditsPromise={movieCreditsPromise} />
+                    <CreditsSection />
                 </Suspense>
             }
 

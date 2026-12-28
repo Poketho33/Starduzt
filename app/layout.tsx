@@ -2,11 +2,11 @@ import 'server-only'
 
 import Header from "../components/header/Header";
 import Footer from "../components/Footer";
-import Providers from "./providers";
 
 import type { Metadata } from 'next';
 import "./globals.css";
 import type { ReactNode } from 'react';
+import { TRPCReactProvider } from "@/trpc/client";
 
 // fonts
 import { Notable } from 'next/font/google';
@@ -67,13 +67,13 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
       <body
         className={`${notable.variable} antialiased`}
       >
-        <Providers>
+        <TRPCReactProvider>
           <div className="min-h-screen flex flex-col">
             <Header/>
             <main className="flex-1">{children}</main>
             <Footer/>
           </div>
-        </Providers>
+        </TRPCReactProvider>
       </body>
     </html>
   );
