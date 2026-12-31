@@ -13,11 +13,20 @@ type TmdbMovieSearchResponse = {
   results: MovieByIdPartial[];
 };
 
-export async function searchMovieByName({ title } : { title: string }){
+export async function searchMovieByName({ title, year } : { title: string; year?: string | null }){
   "use cache";
   cacheLife("hours");
-  // console.log("CACHE MISS:", tmdbId);
-  const url = `https://api.themoviedb.org/3/search/movie?query=${encodeURIComponent(title)}&include_adult=false`;
+  
+  const params = new URLSearchParams({
+    query: title.trim(),
+    include_adult: "false",
+  });
+
+  if (year?.trim()) {
+    params.set("primary_release_year", year.trim());
+  }
+
+  const url = `https://api.themoviedb.org/3/search/movie?${params.toString()}`;
   return await SearchByUrl<TmdbMovieSearchResponse>({ tmdbUrl: url });
 }
 

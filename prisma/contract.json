@@ -256,6 +256,13 @@
                   "kind": "scalar"
                 }
               },
+              "lettId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
               "title": {
                 "nullable": false,
                 "type": {
@@ -340,6 +347,9 @@
                 },
                 "imgURL": {
                   "column": "imgURL"
+                },
+                "lettId": {
+                  "column": "lettId"
                 },
                 "title": {
                   "column": "title"
@@ -1463,6 +1473,11 @@
                   "dataType": "pg/text",
                   "nullable": true
                 },
+                "lettId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
                 "title": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
@@ -1483,6 +1498,12 @@
                 "name": "Movie_pkey"
               },
               "uniques": [
+                {
+                  "columns": [
+                    "lettId"
+                  ],
+                  "name": "Movie_lettId_key"
+                },
                 {
                   "columns": [
                     "tmdbId"
@@ -2319,7 +2340,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "3a33159345f4ad0a7d1331d4ea56b50e0a4e7f178f35153a2d031ee34a93912e"
+    "storageHash": "afbaf5a5fac84fb95227bfbf85e981f7de060715880b181ae33ac22f3b235289"
   },
   "execution": {
     "executionHash": "a08eabab3b9db6bf3b14a356bc405c39fd2876b92ec254cf69f8cfa62573fec5",

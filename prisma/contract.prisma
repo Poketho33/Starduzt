@@ -62,6 +62,10 @@ model Movie {
   
   activityBy          Activity[]
 
+
+  // other id's
+  lettId              String?              @unique(map: "Movie_lettId_key")
+
   @@map("Movie")
 }
 

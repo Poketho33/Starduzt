@@ -19,7 +19,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'3a33159345f4ad0a7d1331d4ea56b50e0a4e7f178f35153a2d031ee34a93912e'>;
+  StorageHashBase<'afbaf5a5fac84fb95227bfbf85e981f7de060715880b181ae33ac22f3b235289'>;
 export type ExecutionHash =
   ExecutionHashBase<'a08eabab3b9db6bf3b14a356bc405c39fd2876b92ec254cf69f8cfa62573fec5'>;
 export type ProfileHash =
@@ -367,6 +367,7 @@ export namespace Models {
   export type public_Movie = {
     id: FieldOutputTypes['public']['Movie']['id'];
     imgURL: FieldOutputTypes['public']['Movie']['imgURL'];
+    lettId: FieldOutputTypes['public']['Movie']['lettId'];
     title: FieldOutputTypes['public']['Movie']['title'];
     tmdbId: FieldOutputTypes['public']['Movie']['tmdbId'];
     activityBy: public_Activity[];
@@ -666,6 +667,12 @@ type ContractBase = Omit<
                   readonly nullable: true;
                   readonly many: false;
                 };
+                readonly lettId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
                 readonly title: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
@@ -681,6 +688,7 @@ type ContractBase = Omit<
               };
               primaryKey: { readonly columns: readonly ['id']; readonly name: 'Movie_pkey' };
               uniques: readonly [
+                { readonly columns: readonly ['lettId']; readonly name: 'Movie_lettId_key' },
                 { readonly columns: readonly ['tmdbId']; readonly name: 'Movie_tmdbId_key' },
               ];
               indexes: readonly [];
@@ -1499,6 +1507,10 @@ type ContractBase = Omit<
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
+              readonly lettId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
               readonly title: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
@@ -1560,6 +1572,7 @@ type ContractBase = Omit<
               readonly fields: {
                 readonly id: { readonly column: 'id' };
                 readonly imgURL: { readonly column: 'imgURL' };
+                readonly lettId: { readonly column: 'lettId' };
                 readonly title: { readonly column: 'title' };
                 readonly tmdbId: { readonly column: 'tmdbId' };
               };

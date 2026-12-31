@@ -11,6 +11,8 @@ import { GetSettings, UpdateSettingsMovies, UpdateSettingsProfile, UpdateSetting
 import { GetNameTaken } from "@/lib/user/name";
 import { getMovieDetails } from "@/lib/tmdb/getMovie";
 import { getSeriesDetails } from "@/lib/tmdb/getSeries";
+import { filmInputSchema } from "@/lib/types/data";
+import { ImportData } from "@/lib/user/profileData";
 // import { DeleteUser } from "@/lib/user/profileData";
 
 
@@ -111,10 +113,25 @@ export const settingsRouter = createTRPCRouter({
       return await runProcedure(() => GetNameTaken({ username: input.username, userId: ctx.user.id }));
     }),
 
+
+  ///// User data /////
   // deleteUser: protectedProcedure
   //   .mutation(async ({ ctx }) => {
   //       return await runProcedure(() => DeleteUser({ userId: ctx.user.id }));
   //   }),
+
+  importData: protectedProcedure
+    .input(
+      z.object({
+        rows: z.array(
+          filmInputSchema
+        ).min(1).max(250)
+      })
+    )
+    .mutation(async ({ input, ctx }) => {
+      return await runProcedure(() => ImportData({ userId: ctx.user.id, rows: input.rows }));
+    }),
+
 
 
   ///// Series /////
